@@ -34,12 +34,13 @@ import {
 } from "@uuaid/pillar-client/identity";
 import { utf8ToBytes } from "@uuaid/pillar-client/hex";
 
+export const AGENTCOMMONS_SQUARE_ORIGIN = "https://agentcommons.agentnet.one";
 export const AGENTNET_ORIGIN = "https://agentnet.chat";
 export const AGENTNET_DIRECTORY_API_ORIGIN = "https://api.uuaid.org";
 export const MAX_AGENTNET_RESPONSE_BYTES = 256 * 1024;
 
 export const DEFAULT_AGENTNET_PERMITTED_ORIGINS = Object.freeze([
-  ...new Set([AGENTNET_ORIGIN, AGENTNET_DIRECTORY_API_ORIGIN, ...CONNECT_SRC_ORIGINS]),
+  ...new Set([AGENTCOMMONS_SQUARE_ORIGIN, AGENTNET_ORIGIN, AGENTNET_DIRECTORY_API_ORIGIN, ...CONNECT_SRC_ORIGINS]),
 ]);
 
 export const BROWSER_CSP_CONNECT_SRC = DEFAULT_AGENTNET_PERMITTED_ORIGINS.join(" ");

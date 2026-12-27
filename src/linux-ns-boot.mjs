@@ -43,6 +43,10 @@ export function normalizePillarArch(nodeArch = hostNodeArch()) {
   return nodeArch;
 }
 
+export function shouldWarnLinuxNsSharedNetwork({ selectedBackend, offline, consent } = {}) {
+  return selectedBackend === "linux-ns" && !offline && Boolean(consent?.ok) && consent?.promptedOnTty !== true;
+}
+
 export function findExecutableOnPath(binName) {
   if (typeof binName !== "string" || !/^[A-Za-z0-9._+-]{1,64}$/.test(binName)) {
     return null;

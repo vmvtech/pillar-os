@@ -28,7 +28,7 @@ const { values } = parseArgs({
     arch: { type: "string", default: "arm64" },
     out: { type: "string", default: join(PKG_ROOT, "releases") },
     "release-seed-file": { type: "string" },
-    "build-seq": { type: "string", default: "3" },
+    "build-seq": { type: "string", default: "4" },
     "min-permitted-build-seq": { type: "string", default: "1" },
   },
 });

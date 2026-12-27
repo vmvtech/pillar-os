@@ -871,6 +871,7 @@ function buildOAuthProfileLockKey(profile) {
 export function createOAuthRefreshCoordinator() {
   const flightSlots = new Map();
   const profileLocks = new Map();
+  const activeProfileBatches = new Map();
 
   function acquireFlightSlot(flightKey) {
     let slot = flightSlots.get(flightKey);
@@ -905,12 +906,25 @@ export function createOAuthRefreshCoordinator() {
     }
   }
 
+  /**
+   * Coalesces concurrent profile refresh+commit operations arriving in the same in-flight window (RedTeam-2 F1):
+   * all callers already waiting on an active refresh batch share the single outcome (both success and error)
+   * without serial `15s -> 30s -> 45s -> 60s` retry cascades, while subsequent arrivals start a fresh batch.
+   */
   function runProfileLock(profileKey, fn) {
+    const existingBatch = activeProfileBatches.get(profileKey);
+    if (existingBatch) {
+      return existingBatch;
+    }
     const prev = profileLocks.get(profileKey) ?? Promise.resolve();
     const run = prev.then(fn, fn);
+    activeProfileBatches.set(profileKey, run);
     const tail = run.catch(() => {});
     profileLocks.set(profileKey, tail);
     tail.finally(() => {
+      if (activeProfileBatches.get(profileKey) === run) {
+        activeProfileBatches.delete(profileKey);
+      }
       if (profileLocks.get(profileKey) === tail) {
         profileLocks.delete(profileKey);
       }
@@ -994,6 +1008,7 @@ export async function refreshOAuthProfileIfNeeded({
   nextProfiles[idx] = updatedProfile;
   return {
     refreshed: true,
+    usedRefreshToken: profile.refreshToken,
     profile: updatedProfile,
     store: {
       ...store,
@@ -1238,6 +1253,7 @@ export async function consultProviderLadder({
   onStoreUpdated = null,
   onProfileTokensRefreshed = null,
   reloadStore = null,
+  aroundProfileRefresh = null,
   refreshCoordinator = DEFAULT_OAUTH_REFRESH_COORDINATOR,
   assertActive = null,
   fallbackFloorBrain = null,
@@ -1266,7 +1282,8 @@ export async function consultProviderLadder({
     try {
       let activeProfile = null;
       if (candidate.authType === "oauth" && typeof reloadStore === "function") {
-        const refreshStep = await coordinator.runProfileLock(buildOAuthProfileLockKey(candidate), async () => {
+        if (typeof assertActive === "function") await assertActive();
+        const runRefreshCriticalSection = async () => {
           if (typeof assertActive === "function") await assertActive();
           store = normalizeBrainProvidersStore(await reloadStore());
           const latestCandidate = store.profiles.find(
@@ -1284,11 +1301,13 @@ export async function consultProviderLadder({
           });
           // RedTeam-2 J10: Re-verify active consent immediately after in-flight token refresh BEFORE saving vault or sending prompt!
           if (typeof assertActive === "function") await assertActive();
+          let finalProfile = ref.profile;
           if (ref.refreshed) {
             store = ref.store;
             if (typeof onProfileTokensRefreshed === "function") {
               const merged = await onProfileTokensRefreshed({
                 profileId: candidate.profileId,
+                expectedRefreshToken: ref.usedRefreshToken ?? latestCandidate.refreshToken ?? null,
                 accessToken: ref.profile.accessToken,
                 refreshToken: ref.profile.refreshToken,
                 expiresAt: ref.profile.expiresAt,
@@ -1299,12 +1318,21 @@ export async function consultProviderLadder({
                 return { profileDropped: true, profile: null };
               }
               if (merged?.store) store = normalizeBrainProvidersStore(merged.store);
+              if (merged?.profileReplaced && merged?.profile) {
+                finalProfile = merged.profile;
+              }
             } else if (typeof onStoreUpdated === "function") {
               await onStoreUpdated(store);
             }
           }
-          return { profileDropped: false, profile: ref.profile };
-        });
+          return { profileDropped: false, profile: finalProfile };
+        };
+        const refreshStep = await coordinator.runProfileLock(buildOAuthProfileLockKey(candidate), () =>
+          typeof aroundProfileRefresh === "function" && needsOAuthProfileRefresh(candidate, nowFn())
+            ? aroundProfileRefresh(candidate, runRefreshCriticalSection)
+            : runRefreshCriticalSection(),
+        );
+        if (typeof assertActive === "function") await assertActive();
         if (refreshStep.profileDropped) {
           attempts.push({
             profileId: candidate.profileId,
@@ -1339,11 +1367,13 @@ export async function consultProviderLadder({
         }
         // RedTeam-2 J10: Re-verify active consent immediately after in-flight token refresh BEFORE saving vault or sending prompt!
         if (typeof assertActive === "function") await assertActive();
+        let finalStatelessProfile = ref.profile;
         if (ref.refreshed) {
           store = ref.store;
           if (typeof onProfileTokensRefreshed === "function") {
             const merged = await onProfileTokensRefreshed({
               profileId: candidate.profileId,
+              expectedRefreshToken: ref.usedRefreshToken ?? snapshotProfile.refreshToken ?? null,
               accessToken: ref.profile.accessToken,
               refreshToken: ref.profile.refreshToken,
               expiresAt: ref.profile.expiresAt,
@@ -1360,11 +1390,14 @@ export async function consultProviderLadder({
               continue;
             }
             if (merged?.store) store = normalizeBrainProvidersStore(merged.store);
+            if (merged?.profileReplaced && merged?.profile) {
+              finalStatelessProfile = merged.profile;
+            }
           } else if (typeof onStoreUpdated === "function") {
             await onStoreUpdated(store);
           }
         }
-        activeProfile = ref.profile;
+        activeProfile = finalStatelessProfile;
       }
       const out = await callSingleProviderWire({
         profile: activeProfile,
@@ -1394,7 +1427,13 @@ export async function consultProviderLadder({
       };
     } catch (err) {
       const msg = String(err?.message ?? err);
-      if (msg.startsWith("FRONTIER_SECRET_EGRESS_BLOCKED") || msg.startsWith("CONSENT_REVOKED")) throw err;
+      if (
+        msg.startsWith("FRONTIER_SECRET_EGRESS_BLOCKED") ||
+        msg.startsWith("CONSENT_REVOKED") ||
+        msg.startsWith("CONSENT_EXPIRED")
+      ) {
+        throw err;
+      }
       attempts.push({
         profileId: candidate.profileId,
         authType: candidate.authType,
@@ -1405,27 +1444,38 @@ export async function consultProviderLadder({
   }
 
   if (fallbackFloorBrain && typeof fallbackFloorBrain.think === "function") {
-    const local = await fallbackFloorBrain.think({ prompt: String(prompt), task: "frontier-fallback" });
-    return {
-      ok: true,
-      tier: "local-floor",
-      degraded: true,
-      profileId: "local-floor",
-      provider: "local-floor",
-      authType: "local",
-      modelId: local.modelId,
-      text: stripThinking(local.text),
-      attempts,
-      canJudgeForRequester: false,
-      allowedUse: "untrusted-prose-only",
-    };
+    try {
+      const local = await fallbackFloorBrain.think({ prompt: String(prompt), task: "frontier-fallback" });
+      return {
+        ok: true,
+        tier: "local-floor",
+        degraded: true,
+        profileId: "local-floor",
+        provider: "local-floor",
+        authType: "local",
+        modelId: local.modelId,
+        text: stripThinking(local.text),
+        attempts,
+        canJudgeForRequester: false,
+        allowedUse: "untrusted-prose-only",
+      };
+    } catch (floorErr) {
+      const floorMsg = String(floorErr?.message ?? floorErr);
+      if (!floorMsg.startsWith("BRAIN_VOICE_ONLY_JUDGEMENT_FORBIDDEN")) {
+        throw floorErr;
+      }
+    }
   }
 
+  const detail = attempts.length
+    ? `: ${attempts.map((a) => `${a.profileId}: ${a.error}`).join("; ")}`
+    : "";
   return {
     ok: false,
     tier: "none",
     degraded: true,
-    error: "ALL_PROVIDERS_UNAVAILABLE",
+    error: `ALL_PROVIDERS_UNAVAILABLE${detail}`,
+    errorCode: "ALL_PROVIDERS_UNAVAILABLE",
     attempts,
   };
 }

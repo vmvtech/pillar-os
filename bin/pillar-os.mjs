@@ -10,14 +10,18 @@ import {
   createReadStream,
   existsSync,
   ftruncateSync,
+  linkSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  rmdirSync,
   rmSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
@@ -92,6 +96,7 @@ import {
   runPhysicalBleFirstContactHost,
   runPillarOsSelfTest,
   savePersistedReleaseFloor,
+  shouldWarnLinuxNsSharedNetwork,
   stageWllamaBrain,
   STANDING_SEED_RELAY,
   startBrainSlotServer,
@@ -114,9 +119,140 @@ import {
 } from "../src/index.mjs";
 import { createMeshInboxLog, deleteMeshInbox, MESH_INBOX_AWARE_BUILD_SEQ } from "../src/mesh-inbox.mjs";
 
+const PROVIDERS_RESCUE_AWARE_BUILD_SEQ = 3;
+
+function isProcessAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err?.code === "EPERM";
+  }
+}
+
+function isOAuthLockStale(lockPath, staleMs, emptyStaleMs = 500) {
+  let lst;
+  try {
+    lst = lstatSync(lockPath);
+  } catch (err) {
+    if (err?.code === "ENOENT") return false;
+    return true;
+  }
+  if (lst.isSymbolicLink() || !lst.isFile()) return true;
+  const now = Date.now();
+  const fileAgeMs = now - Number(lst.mtimeMs ?? 0);
+  try {
+    const raw = readFileSync(lockPath, "utf8");
+    if (!raw.trim()) {
+      return fileAgeMs > Math.min(staleMs, emptyStaleMs);
+    }
+    const meta = JSON.parse(raw);
+    const acquiredAt = Number(meta?.acquiredAt);
+    const ageMs = Number.isFinite(acquiredAt) && acquiredAt > 0 ? now - acquiredAt : fileAgeMs;
+    return ageMs > staleMs || !isProcessAlive(Number(meta?.pid));
+  } catch {
+    return lst.size === 0 ? fileAgeMs > Math.min(staleMs, emptyStaleMs) : fileAgeMs > staleMs;
+  }
+}
+
+async function withStateOAuthFileLock(
+  absState,
+  fn,
+  {
+    timeoutMs = Number(process.env.PILLAR_OAUTH_LOCK_WAIT_MS) > 0
+      ? Number(process.env.PILLAR_OAUTH_LOCK_WAIT_MS)
+      : 6_000,
+    staleMs = 30_000,
+    emptyStaleMs = 500,
+  } = {},
+) {
+  const lockPath = join(absState, ".oauth-refresh.lock");
+  const reclaimDir = join(absState, ".oauth-refresh.reclaim");
+  const nonce = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const tmpPath = join(absState, `.oauth-refresh.tmp.${nonce}`);
+  const deadline = Date.now() + timeoutMs;
+  let acquired = false;
+
+  const fd = openSync(tmpPath, "wx", 0o600);
+  try {
+    writeFileSync(fd, `${JSON.stringify({ pid: process.pid, nonce, acquiredAt: Date.now() })}\n`);
+  } finally {
+    closeSync(fd);
+  }
+
+  try {
+    while (Date.now() < deadline) {
+      try {
+        linkSync(tmpPath, lockPath);
+        acquired = true;
+        break;
+      } catch (err) {
+        if (err?.code !== "EEXIST") throw err;
+        if (isOAuthLockStale(lockPath, staleMs, emptyStaleMs)) {
+          let haveReclaim = false;
+          try {
+            mkdirSync(reclaimDir, { mode: 0o700 });
+            haveReclaim = true;
+          } catch (reclaimErr) {
+            if (reclaimErr?.code === "EEXIST") {
+              try {
+                const rst = lstatSync(reclaimDir);
+                if (Date.now() - Number(rst.mtimeMs ?? 0) > 5_000) {
+                  rmdirSync(reclaimDir);
+                }
+              } catch {}
+            }
+          }
+          if (haveReclaim) {
+            try {
+              if (isOAuthLockStale(lockPath, staleMs, emptyStaleMs)) {
+                rmSync(lockPath, { force: true });
+                try {
+                  linkSync(tmpPath, lockPath);
+                  acquired = true;
+                  break;
+                } catch (linkErr) {
+                  if (linkErr?.code !== "EEXIST") throw linkErr;
+                }
+              }
+            } finally {
+              try {
+                rmdirSync(reclaimDir);
+              } catch {}
+            }
+          }
+        }
+        await new Promise((r) => setTimeout(r, 25));
+      }
+    }
+  } finally {
+    try {
+      unlinkSync(tmpPath);
+    } catch {}
+  }
+
+  if (!acquired) {
+    throw new Error("BRAIN_OAUTH_LOCK_TIMEOUT: Timed out waiting for cross-process OAuth refresh lock");
+  }
+
+  try {
+    return await fn();
+  } finally {
+    try {
+      const cur = JSON.parse(readFileSync(lockPath, "utf8"));
+      if (cur?.nonce === nonce) {
+        unlinkSync(lockPath);
+      }
+    } catch {
+      // Lock already cleaned up.
+    }
+  }
+}
+
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-const HELP = `Pillar-OS v0.2.1 — Slim Linux agent home and self-propagation OS
+const HELP = `Pillar-OS v0.2.2 — Slim Linux agent home and self-propagation OS
 
 Usage:
   (Every command that opens or revives a home accepts [--keyfile FILE] and [--passphrase-fd FD].)
@@ -261,7 +397,7 @@ function defaultImageDir(mode = "wake") {
     return "/opt/pillar-os-meta";
   }
   const arch = process.arch === "arm64" ? "arm64" : "x64";
-  for (const ver of ["0.2.1", "0.2.0"]) {
+  for (const ver of ["0.2.2", "0.2.1", "0.2.0"]) {
     const rel = join(PKG_ROOT, "releases", `pillar-os-${ver}-linux-${arch}`);
     if (existsSync(join(rel, "manifest.json"))) {
       return rel;
@@ -691,7 +827,7 @@ async function main() {
             ok: false,
             code: "BOOT_KERNEL_IMAGE_REQUIRED",
             reason:
-              "Pass --image <DIR> pointing to an unpacked Pillar-OS Linux VM release (download pillar-os-0.2.1-linux-arm64.tar.xz or pillar-os-0.2.1-linux-x64.tar.xz from https://github.com/vmvtech/pillar-os/releases/tag/v0.2.1).",
+              "Pass --image <DIR> pointing to an unpacked Pillar-OS Linux VM release (download pillar-os-0.2.2-linux-arm64.tar.xz or pillar-os-0.2.2-linux-x64.tar.xz from https://github.com/vmvtech/pillar-os/releases/tag/v0.2.2).",
           },
           null,
           2,
@@ -829,6 +965,9 @@ async function main() {
         cleanupBoot();
         process.stderr.write(`${JSON.stringify(consent, null, 2)}\n`);
         process.exit(2);
+      }
+      if (shouldWarnLinuxNsSharedNetwork({ selectedBackend, offline: Boolean(values.offline), consent })) {
+        process.stderr.write(`pillar-os warning: ${netDesc}\n`);
       }
 
       // RedTeam R8(f): Attach persistent raw 64 MiB vault disk (/dev/vdb) + read-only boot-consent seed (/dev/vdc)
@@ -1382,6 +1521,12 @@ async function main() {
           );
         }
       }
+      if (res.ok && res.buildSeq < PROVIDERS_RESCUE_AWARE_BUILD_SEQ) {
+        res.providersRescueWarning = true;
+        process.stderr.write(
+          "pillar-os warning: builds older than v0.2.1 (buildSeq < 3) do not exclude brain/providers.secrets.json from rescue-init snapshots; remove provider keys before rolling back or do not create rescue packs while running the older build.\n",
+        );
+      }
       process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
       process.exit(res.ok ? 0 : 1);
     }
@@ -1825,6 +1970,7 @@ async function main() {
 
       const mergeRefreshedProfileTokens = ({
         profileId: refreshedId,
+        expectedRefreshToken = null,
         accessToken,
         refreshToken,
         expiresAt,
@@ -1842,6 +1988,9 @@ async function main() {
             );
             if (idx === -1) {
               return { profileDropped: true, store: latestStore };
+            }
+            if (expectedRefreshToken && latestStore.profiles[idx].refreshToken !== expectedRefreshToken) {
+              return { profileReplaced: true, profile: latestStore.profiles[idx], store: latestStore };
             }
             const nextProfiles = [...latestStore.profiles];
             nextProfiles[idx] = {
@@ -1886,8 +2035,9 @@ async function main() {
             }),
           onProfileTokensRefreshed: mergeRefreshedProfileTokens,
           reloadStore: withVaultRead,
+          aroundProfileRefresh: (_candidate, runSection) => withStateOAuthFileLock(absState, runSection),
           refreshCoordinator: oauthRefreshCoordinator,
-          fallbackFloorBrain: values["no-floor-fallback"] ? null : createLocalFloorBrain(),
+          fallbackFloorBrain: null,
         });
       };
 

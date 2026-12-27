@@ -517,13 +517,34 @@ export async function wakeBrowserPillarOs({
     revokeWatch.unref?.();
   }
 
+  let browserVaultOpChain = Promise.resolve();
+  function withBrowserVaultLock(fn) {
+    const op = browserVaultOpChain.then(fn);
+    browserVaultOpChain = op.catch(() => {});
+    return op;
+  }
+
+  async function writeSealedVaultIfActive(nextRecord) {
+    await assertActive();
+    const sealedJson = JSON.stringify(await sealBrowserVaultRecord(nextRecord, passphrase));
+    await assertActive();
+    if (!active || !identity) {
+      throw new Error("CONSENT_REVOKED: Browser citizen home has been closed or revoked");
+    }
+    vaultRecord = nextRecord;
+    generation = nextRecord.generation;
+    await store.set("pillar-os:vault", sealedJson);
+  }
+
   async function noteListing(listed) {
-    hasDirectoryListing = listed;
-    const current = await readVault();
-    if (!current || current.hasDirectoryListing === listed) return;
-    generation = (current.generation ?? 1) + 1;
-    vaultRecord = { ...current, generation, hasDirectoryListing: listed };
-    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+    return withBrowserVaultLock(async () => {
+      await assertActive();
+      hasDirectoryListing = listed;
+      const current = await readVault();
+      if (!current || current.hasDirectoryListing === listed) return;
+      const nextGeneration = (current.generation ?? 1) + 1;
+      await writeSealedVaultIfActive({ ...current, generation: nextGeneration, hasDirectoryListing: listed });
+    });
   }
 
   function assertBrowserWebCryptoForMesh() {
@@ -719,13 +740,6 @@ export async function wakeBrowserPillarOs({
   let sessionProvidersStore = createEmptyBrainProvidersStore();
   let sessionOAuthPending = null;
   const oauthRefreshCoordinator = createOAuthRefreshCoordinator();
-  let browserVaultOpChain = Promise.resolve();
-
-  function withBrowserVaultLock(fn) {
-    const op = browserVaultOpChain.then(fn);
-    browserVaultOpChain = op.catch(() => {});
-    return op;
-  }
 
   async function loadBrowserProvidersStore() {
     await assertActive();
@@ -742,9 +756,8 @@ export async function wakeBrowserPillarOs({
       return normalized;
     }
     const current = (await readVault()) ?? vaultRecord;
-    generation = (current.generation ?? 1) + 1;
-    vaultRecord = { ...current, generation, brainProviders: normalized };
-    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+    const nextGeneration = (current.generation ?? 1) + 1;
+    await writeSealedVaultIfActive({ ...current, generation: nextGeneration, brainProviders: normalized });
     return normalized;
   }
 
@@ -762,9 +775,8 @@ export async function wakeBrowserPillarOs({
       return;
     }
     const current = (await readVault()) ?? vaultRecord;
-    generation = (current.generation ?? 1) + 1;
-    vaultRecord = { ...current, generation, brainOAuthPending: pending };
-    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+    const nextGeneration = (current.generation ?? 1) + 1;
+    await writeSealedVaultIfActive({ ...current, generation: nextGeneration, brainOAuthPending: pending });
   }
 
   function assertPermittedBrowserProviderUrl(targetUrl, allowLocalLoopback = false) {
@@ -853,12 +865,23 @@ export async function wakeBrowserPillarOs({
           assertPermittedBrowserProviderUrl(url, Boolean(profile?.allowLocalLoopback));
           return callFetch(url, { ...init, redirect: "error" });
         },
-        onProfileTokensRefreshed: ({ profileId: refreshedId, accessToken, refreshToken, expiresAt, scopes, updatedAt }) =>
+        onProfileTokensRefreshed: ({
+          profileId: refreshedId,
+          expectedRefreshToken = null,
+          accessToken,
+          refreshToken,
+          expiresAt,
+          scopes,
+          updatedAt,
+        }) =>
           withBrowserVaultLock(async () => {
             await assertActive();
             const latest = await loadBrowserProvidersStore();
             const idx = latest.profiles.findIndex((p) => p.profileId === refreshedId && p.authType === "oauth");
             if (idx === -1) return { profileDropped: true, store: latest };
+            if (expectedRefreshToken && latest.profiles[idx].refreshToken !== expectedRefreshToken) {
+              return { profileReplaced: true, profile: latest.profiles[idx], store: latest };
+            }
             const nextProfiles = [...latest.profiles];
             nextProfiles[idx] = {
               ...nextProfiles[idx],
@@ -986,37 +1009,41 @@ export async function wakeBrowserPillarOs({
     } catch {
       weightsWiped = false;
     }
-    if ((await store.get("pillar-os:consent-revoked")) !== "true") {
-      await store.set("pillar-os:consent-revoked", "pending");
-    }
-    const listed = hasDirectoryListing || Boolean((await readVault())?.hasDirectoryListing);
-    const shouldWithdraw = withdrawPublicListing === true || (withdrawPublicListing !== false && listed);
-    let directoryRemoved = false;
-    let withdrawError = null;
-    if (shouldWithdraw) {
-      try {
-        await miniBrowser.publishListing({ identity, visibility: "removed" });
-        directoryRemoved = true;
-      } catch (err) {
-        withdrawError = err?.message ?? String(err);
+    return withBrowserVaultLock(async () => {
+      if (!identity) throw new Error("CONSENT_REVOKED: this browser home was already revoked");
+      if ((await store.get("pillar-os:consent-revoked")) !== "true") {
+        await store.set("pillar-os:consent-revoked", "pending");
       }
-    }
-    if (!shouldWithdraw || directoryRemoved) {
-      identity = null;
-      vaultRecord = null;
-      sessionProvidersStore = createEmptyBrainProvidersStore();
-      sessionOAuthPending = null;
-      await store.delete("pillar-os:vault");
-      await store.set("pillar-os:consent-revoked", "true");
-    }
-    return {
-      ok: shouldWithdraw ? directoryRemoved : true,
-      revoked: true,
-      weightsWiped,
-      directoryRemoved,
-      listingMayRemainPublic: Boolean(shouldWithdraw && !directoryRemoved),
-      reason: withdrawError,
-    };
+      const listed = hasDirectoryListing || Boolean((await readVault())?.hasDirectoryListing);
+      const shouldWithdraw = withdrawPublicListing === true || (withdrawPublicListing !== false && listed);
+      let directoryRemoved = false;
+      let withdrawError = null;
+      if (shouldWithdraw) {
+        try {
+          await miniBrowser.publishListing({ identity, visibility: "removed" });
+          directoryRemoved = true;
+        } catch (err) {
+          withdrawError = err?.message ?? String(err);
+        }
+      }
+      if (!shouldWithdraw || directoryRemoved) {
+        identity = null;
+        vaultRecord = null;
+        hasDirectoryListing = false;
+        sessionProvidersStore = createEmptyBrainProvidersStore();
+        sessionOAuthPending = null;
+        await store.delete("pillar-os:vault");
+        await store.set("pillar-os:consent-revoked", "true");
+      }
+      return {
+        ok: shouldWithdraw ? directoryRemoved : true,
+        revoked: true,
+        weightsWiped,
+        directoryRemoved,
+        listingMayRemainPublic: Boolean(shouldWithdraw && !directoryRemoved),
+        reason: withdrawError,
+      };
+    });
   }
 
   return Object.freeze({

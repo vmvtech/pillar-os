@@ -11,6 +11,7 @@ import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import { connect as tlsConnect } from "node:tls";
 import { CONNECT_SRC_ORIGINS } from "@uuaid/pillar-client/hosts";
+import { AGENTCOMMONS_SQUARE_ORIGIN } from "./agentnet-browser.mjs";
 import {
   isStrictEd25519PublicKey,
   jcs,
@@ -22,11 +23,32 @@ import {
 
 export const CANONICAL_PINNED_HTTPS_ORIGINS = Object.freeze(
   new Set([
+    AGENTCOMMONS_SQUARE_ORIGIN,
     "https://agentnet.chat",
     "https://api.uuaid.org",
     "https://pillar.uuaid.org",
     "https://relay.uuaid.org",
     ...CONNECT_SRC_ORIGINS.map((o) => new URL(o).origin),
+  ]),
+);
+
+const BUILTIN_PUBLIC_CA_HTTPS_ORIGINS = Object.freeze(
+  new Set([
+    ...CANONICAL_PINNED_HTTPS_ORIGINS,
+    "https://openrouter.ai",
+    "https://generativelanguage.googleapis.com",
+    "https://oauth2.googleapis.com",
+    "https://accounts.google.com",
+    "https://api.anthropic.com",
+    "https://api.openai.com",
+    "https://api.x.ai",
+    "https://api.deepseek.com",
+    "https://api.z.ai",
+    "https://api.minimax.io",
+    "https://api.moonshot.ai",
+    "https://dashscope-intl.aliyuncs.com",
+    "https://api.mistral.ai",
+    "https://api.perplexity.ai",
   ]),
 );
 
@@ -223,6 +245,62 @@ function hostBypassedByNoProxy(hostname, noProxyEnv = process.env.NO_PROXY ?? pr
   return false;
 }
 
+const DEFAULT_PROXY_DNS_UNAVAILABLE_CACHE = new Map();
+const MAX_PROXY_DNS_CACHE_ENTRIES = 128;
+
+function lookupWithTimeout(lookupFn, host, timeoutMs) {
+  if (!(timeoutMs > 0)) {
+    return lookupFn(host, { all: true });
+  }
+  return new Promise((resolvePromise, rejectPromise) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      const err = new Error(`DNS lookup timed out after ${timeoutMs}ms for ${host}`);
+      err.code = "ETIMEOUT";
+      rejectPromise(err);
+    }, timeoutMs);
+    timer.unref?.();
+    Promise.resolve()
+      .then(() => lookupFn(host, { all: true }))
+      .then(
+        (res) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolvePromise(res);
+        },
+        (err) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          rejectPromise(err);
+        },
+      );
+  });
+}
+
+function readProxyDnsFailureCache(cacheMap, hostKey, nowMs) {
+  if (!cacheMap) return null;
+  const entry = cacheMap.get(hostKey);
+  if (!entry) return null;
+  if (nowMs >= entry.expiresAt) {
+    cacheMap.delete(hostKey);
+    return null;
+  }
+  return entry;
+}
+
+function writeProxyDnsFailureCache(cacheMap, hostKey, code, ttlMs, nowMs) {
+  if (!cacheMap || !(ttlMs > 0)) return;
+  if (cacheMap.size >= MAX_PROXY_DNS_CACHE_ENTRIES && !cacheMap.has(hostKey)) {
+    const oldestKey = cacheMap.keys().next().value;
+    if (oldestKey !== undefined) cacheMap.delete(oldestKey);
+  }
+  cacheMap.set(hostKey, { code, expiresAt: nowMs + ttlMs });
+}
+
 export async function assertPermittedEgressUrl(
   urlString,
   {
@@ -232,6 +310,9 @@ export async function assertPermittedEgressUrl(
     allowProxyDnsForPinnedOrigins = true,
     httpsProxyUrl = undefined,
     lookupFn = lookup,
+    proxyDnsTimeoutMs = 2_000,
+    proxyDnsCacheTtlMs = 60_000,
+    proxyDnsCache = undefined,
   } = {},
 ) {
   let url;
@@ -283,8 +364,9 @@ export async function assertPermittedEgressUrl(
     httpsProxyUrl !== undefined
       ? httpsProxyUrl
       : process.env.HTTPS_PROXY || process.env.https_proxy || null;
-  if (rawProxy && canUseCageProxy && !hostBypassedByNoProxy(host)) {
-    let parsedProxy;
+  const useHttpsProxy = Boolean(rawProxy && canUseCageProxy && !hostBypassedByNoProxy(host));
+  let parsedProxy = null;
+  if (useHttpsProxy) {
     try {
       parsedProxy = new URL(String(rawProxy));
     } catch {
@@ -293,22 +375,86 @@ export async function assertPermittedEgressUrl(
     if (parsedProxy.protocol !== "http:" && parsedProxy.protocol !== "https:") {
       throw new Error(`EGRESS_BLOCKED: Unsupported HTTPS_PROXY protocol (${parsedProxy.protocol})`);
     }
-    if (isMetadataOrQemuGatewayHost(parsedProxy.hostname)) {
+    const proxyHost = parsedProxy.hostname.replace(/^\[|\]$/g, "");
+    if (isMetadataOrQemuGatewayHost(proxyHost)) {
       throw new Error(`EGRESS_BLOCKED: Forbidden metadata or VM gateway host in HTTPS_PROXY (${parsedProxy.hostname})`);
     }
-    Object.defineProperty(url, "__viaHttpsProxy", { value: parsedProxy.href, enumerable: false });
-    return url;
+    if (isIP(proxyHost) === 0 && !isLoopbackHost(proxyHost) && lookupFn === lookup) {
+      try {
+        const proxyRecs = await lookupWithTimeout(lookup, proxyHost, proxyDnsTimeoutMs);
+        for (const pr of proxyRecs) {
+          if (isMetadataOrQemuGatewayHost(pr.address)) {
+            throw new Error(`EGRESS_BLOCKED: HTTPS_PROXY host ${proxyHost} resolved to forbidden metadata/gateway IP ${pr.address}`);
+          }
+        }
+      } catch (err) {
+        if (String(err?.message ?? "").startsWith("EGRESS_BLOCKED:")) throw err;
+      }
+    }
   }
 
-  const records = await lookupFn(host, { all: true });
-  if (!records.length) throw new Error(`EGRESS_BLOCKED: DNS returned 0 addresses for ${host}`);
-  for (const rec of records) {
-    if (isForbiddenPrivateOrMetadataIp(rec.address)) {
-      if (canUseCageProxy && isProxySynthesizedIp(rec.address)) {
-        continue;
-      }
-      throw new Error(`EGRESS_BLOCKED: Host ${host} resolved to forbidden private/metadata IP ${rec.address}`);
+  const effectiveDnsCache =
+    proxyDnsCache !== undefined ? proxyDnsCache : lookupFn === lookup ? DEFAULT_PROXY_DNS_UNAVAILABLE_CACHE : null;
+  const hostKey = host.toLowerCase();
+  const cachedDnsFailure = useHttpsProxy ? readProxyDnsFailureCache(effectiveDnsCache, hostKey, Date.now()) : null;
+
+  let records = null;
+  let dnsErr = null;
+  if (cachedDnsFailure) {
+    dnsErr = Object.assign(new Error(`Cached DNS lookup failure (${cachedDnsFailure.code}) for ${host}`), {
+      code: cachedDnsFailure.code,
+    });
+  } else {
+    try {
+      records = await (useHttpsProxy
+        ? lookupWithTimeout(lookupFn, host, proxyDnsTimeoutMs)
+        : lookupFn(host, { all: true }));
+      effectiveDnsCache?.delete(hostKey);
+    } catch (err) {
+      dnsErr = err;
     }
+  }
+
+  if (dnsErr) {
+    if (!useHttpsProxy) {
+      throw dnsErr;
+    }
+    const code = String(dnsErr?.code ?? "");
+    const isDnsUnavailable =
+      code === "ENOTFOUND" ||
+      code === "EAI_AGAIN" ||
+      code === "ENODATA" ||
+      code === "ESERVFAIL" ||
+      code === "EREFUSED" ||
+      code === "ETIMEOUT";
+    if (isDnsUnavailable && !cachedDnsFailure) {
+      writeProxyDnsFailureCache(effectiveDnsCache, hostKey, code, proxyDnsCacheTtlMs, Date.now());
+    }
+    const allowBuiltInZeroDnsFallback =
+      (lookupFn === lookup || proxyDnsCache !== undefined) &&
+      isDnsUnavailable &&
+      BUILTIN_PUBLIC_CA_HTTPS_ORIGINS.has(url.origin);
+    if (!allowBuiltInZeroDnsFallback) {
+      throw new Error(
+        `EGRESS_BLOCKED: DNS lookup failed for ${host} under HTTPS_PROXY (${code || dnsErr?.message || dnsErr}); for custom origins in zero-DNS environments, map ${host} to a 198.18.0.0/15 Fake-IP in /etc/hosts`,
+      );
+    }
+  } else {
+    if (!Array.isArray(records) || !records.length) {
+      throw new Error(`EGRESS_BLOCKED: DNS returned 0 addresses for ${host}`);
+    }
+    for (const rec of records) {
+      if (isForbiddenPrivateOrMetadataIp(rec.address)) {
+        if (canUseCageProxy && isProxySynthesizedIp(rec.address)) {
+          continue;
+        }
+        throw new Error(`EGRESS_BLOCKED: Host ${host} resolved to forbidden private/metadata IP ${rec.address}`);
+      }
+    }
+  }
+
+  if (useHttpsProxy && parsedProxy) {
+    Object.defineProperty(url, "__viaHttpsProxy", { value: parsedProxy.href, enumerable: false });
   }
   return url;
 }

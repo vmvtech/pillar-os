@@ -261,31 +261,60 @@ export async function runPillarOsSelfTest({ imageDir = join(PKG_ROOT, "host-body
       assert.equal(snap.includes(fakeApiKey), false);
     });
 
-    // 6. Cage-proxy Fake-IP DNS guard (allows 198.18.0.0/15 on pinned HTTPS :443 hostname; blocks metadata/QEMU/unpinned)
+    // 6. Cage-proxy Fake-IP DNS & HTTPS_PROXY guard (allows 198.18.0.0/15 on pinned HTTPS :443 hostname; ALWAYS blocks metadata/QEMU/RFC1918/unpinned even under HTTPS_PROXY)
     await runCheck("cage-proxy-egress-ssrf-guard", async () => {
       const fakeIpLookup = async () => [{ address: "198.18.0.42", family: 4 }];
       const metaLookup = async () => [{ address: "169.254.169.254", family: 4 }];
-      const okPinned = await assertPermittedEgressUrl("https://pillar.uuaid.org/v1/square/listings", {
-        permittedOrigins: ["https://pillar.uuaid.org"],
-        lookupFn: fakeIpLookup,
-      });
-      assert.equal(okPinned.origin, "https://pillar.uuaid.org");
+      const rfc1918Lookup = async () => [{ address: "10.0.0.8", family: 4 }];
 
-      // Unpinned domain resolving to 198.18.0.42 MUST still fail
-      await assert.rejects(
-        () => assertPermittedEgressUrl("https://unpinned-attacker.example/x", { permittedOrigins: null, lookupFn: fakeIpLookup }),
-        /EGRESS_BLOCKED/,
-      );
-      // Raw IP https://198.18.0.42 MUST still fail even if listed
-      await assert.rejects(
-        () => assertPermittedEgressUrl("https://198.18.0.42/x", { permittedOrigins: ["https://198.18.0.42"], lookupFn: fakeIpLookup }),
-        /EGRESS_BLOCKED/,
-      );
-      // Cloud metadata 169.254.169.254 MUST always fail even on pinned origin
-      await assert.rejects(
-        () => assertPermittedEgressUrl("https://pillar.uuaid.org/v1/square/listings", { permittedOrigins: ["https://pillar.uuaid.org"], lookupFn: metaLookup }),
-        /EGRESS_BLOCKED/,
-      );
+      for (const proxyOpt of [undefined, null, "http://127.0.0.1:3128"]) {
+        const extra = proxyOpt === undefined ? {} : { httpsProxyUrl: proxyOpt };
+        const okPinned = await assertPermittedEgressUrl("https://pillar.uuaid.org/v1/square/listings", {
+          permittedOrigins: ["https://pillar.uuaid.org"],
+          lookupFn: fakeIpLookup,
+          ...extra,
+        });
+        assert.equal(okPinned.origin, "https://pillar.uuaid.org");
+
+        const okCanonicalSquare = await assertPermittedEgressUrl("https://agentcommons.agentnet.one/v1/square/directory", {
+          permittedOrigins: null,
+          lookupFn: fakeIpLookup,
+          ...extra,
+        });
+        assert.equal(okCanonicalSquare.origin, "https://agentcommons.agentnet.one");
+
+        // Unpinned domain resolving to 198.18.0.42 MUST still fail
+        await assert.rejects(
+          () => assertPermittedEgressUrl("https://unpinned-attacker.example/x", { permittedOrigins: null, lookupFn: fakeIpLookup, ...extra }),
+          /EGRESS_BLOCKED/,
+        );
+        // Raw IP https://198.18.0.42 MUST still fail even if listed
+        await assert.rejects(
+          () => assertPermittedEgressUrl("https://198.18.0.42/x", { permittedOrigins: ["https://198.18.0.42"], lookupFn: fakeIpLookup, ...extra }),
+          /EGRESS_BLOCKED/,
+        );
+        // Cloud metadata 169.254.169.254 and RFC1918 10.0.0.8 MUST ALWAYS fail even on pinned origin under HTTPS_PROXY!
+        for (const badLookup of [metaLookup, rfc1918Lookup]) {
+          await assert.rejects(
+            () =>
+              assertPermittedEgressUrl("https://pillar.uuaid.org/v1/square/listings", {
+                permittedOrigins: ["https://pillar.uuaid.org"],
+                lookupFn: badLookup,
+                ...extra,
+              }),
+            /EGRESS_BLOCKED/,
+          );
+          await assert.rejects(
+            () =>
+              assertPermittedEgressUrl("https://agentcommons.agentnet.one/v1/square/listings", {
+                permittedOrigins: null,
+                lookupFn: badLookup,
+                ...extra,
+              }),
+            /EGRESS_BLOCKED/,
+          );
+        }
+      }
     });
 
     // 7. Leased Brain over sealed in-memory pillar-mesh/1 + voice-only judgement refusal

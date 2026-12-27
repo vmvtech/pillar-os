@@ -3925,11 +3925,12 @@ function splitAnnouncement(payload, pq) {
 }
 
 // src/agentnet-browser.mjs
+var AGENTCOMMONS_SQUARE_ORIGIN = "https://agentcommons.agentnet.one";
 var AGENTNET_ORIGIN = "https://agentnet.chat";
 var AGENTNET_DIRECTORY_API_ORIGIN = "https://api.uuaid.org";
 var MAX_AGENTNET_RESPONSE_BYTES = 256 * 1024;
 var DEFAULT_AGENTNET_PERMITTED_ORIGINS = Object.freeze([
-  .../* @__PURE__ */ new Set([AGENTNET_ORIGIN, AGENTNET_DIRECTORY_API_ORIGIN, ...CONNECT_SRC_ORIGINS])
+  .../* @__PURE__ */ new Set([AGENTCOMMONS_SQUARE_ORIGIN, AGENTNET_ORIGIN, AGENTNET_DIRECTORY_API_ORIGIN, ...CONNECT_SRC_ORIGINS])
 ]);
 var BROWSER_CSP_CONNECT_SRC = DEFAULT_AGENTNET_PERMITTED_ORIGINS.join(" ");
 var BROWSER_RECOMMENDED_CSP = [
@@ -7559,6 +7560,7 @@ function buildOAuthProfileLockKey(profile) {
 function createOAuthRefreshCoordinator() {
   const flightSlots = /* @__PURE__ */ new Map();
   const profileLocks = /* @__PURE__ */ new Map();
+  const activeProfileBatches = /* @__PURE__ */ new Map();
   function acquireFlightSlot(flightKey) {
     let slot = flightSlots.get(flightKey);
     if (!slot) {
@@ -7589,12 +7591,20 @@ function createOAuthRefreshCoordinator() {
     }
   }
   function runProfileLock(profileKey, fn) {
+    const existingBatch = activeProfileBatches.get(profileKey);
+    if (existingBatch) {
+      return existingBatch;
+    }
     const prev = profileLocks.get(profileKey) ?? Promise.resolve();
     const run = prev.then(fn, fn);
+    activeProfileBatches.set(profileKey, run);
     const tail = run.catch(() => {
     });
     profileLocks.set(profileKey, tail);
     tail.finally(() => {
+      if (activeProfileBatches.get(profileKey) === run) {
+        activeProfileBatches.delete(profileKey);
+      }
       if (profileLocks.get(profileKey) === tail) {
         profileLocks.delete(profileKey);
       }
@@ -7666,6 +7676,7 @@ async function refreshOAuthProfileIfNeeded({
   nextProfiles[idx] = updatedProfile;
   return {
     refreshed: true,
+    usedRefreshToken: profile.refreshToken,
     profile: updatedProfile,
     store: {
       ...store,
@@ -7881,6 +7892,7 @@ async function consultProviderLadder({
   onStoreUpdated = null,
   onProfileTokensRefreshed = null,
   reloadStore = null,
+  aroundProfileRefresh = null,
   refreshCoordinator = DEFAULT_OAUTH_REFRESH_COORDINATOR,
   assertActive = null,
   fallbackFloorBrain = null,
@@ -7906,7 +7918,8 @@ async function consultProviderLadder({
     try {
       let activeProfile = null;
       if (candidate.authType === "oauth" && typeof reloadStore === "function") {
-        const refreshStep = await coordinator.runProfileLock(buildOAuthProfileLockKey(candidate), async () => {
+        if (typeof assertActive === "function") await assertActive();
+        const runRefreshCriticalSection = async () => {
           if (typeof assertActive === "function") await assertActive();
           store = normalizeBrainProvidersStore(await reloadStore());
           const latestCandidate = store.profiles.find(
@@ -7923,11 +7936,13 @@ async function consultProviderLadder({
             refreshCoordinator: coordinator
           });
           if (typeof assertActive === "function") await assertActive();
+          let finalProfile = ref.profile;
           if (ref.refreshed) {
             store = ref.store;
             if (typeof onProfileTokensRefreshed === "function") {
               const merged = await onProfileTokensRefreshed({
                 profileId: candidate.profileId,
+                expectedRefreshToken: ref.usedRefreshToken ?? latestCandidate.refreshToken ?? null,
                 accessToken: ref.profile.accessToken,
                 refreshToken: ref.profile.refreshToken,
                 expiresAt: ref.profile.expiresAt,
@@ -7938,12 +7953,20 @@ async function consultProviderLadder({
                 return { profileDropped: true, profile: null };
               }
               if (merged?.store) store = normalizeBrainProvidersStore(merged.store);
+              if (merged?.profileReplaced && merged?.profile) {
+                finalProfile = merged.profile;
+              }
             } else if (typeof onStoreUpdated === "function") {
               await onStoreUpdated(store);
             }
           }
-          return { profileDropped: false, profile: ref.profile };
-        });
+          return { profileDropped: false, profile: finalProfile };
+        };
+        const refreshStep = await coordinator.runProfileLock(
+          buildOAuthProfileLockKey(candidate),
+          () => typeof aroundProfileRefresh === "function" && needsOAuthProfileRefresh(candidate, nowFn()) ? aroundProfileRefresh(candidate, runRefreshCriticalSection) : runRefreshCriticalSection()
+        );
+        if (typeof assertActive === "function") await assertActive();
         if (refreshStep.profileDropped) {
           attempts.push({
             profileId: candidate.profileId,
@@ -7975,11 +7998,13 @@ async function consultProviderLadder({
           }
         }
         if (typeof assertActive === "function") await assertActive();
+        let finalStatelessProfile = ref.profile;
         if (ref.refreshed) {
           store = ref.store;
           if (typeof onProfileTokensRefreshed === "function") {
             const merged = await onProfileTokensRefreshed({
               profileId: candidate.profileId,
+              expectedRefreshToken: ref.usedRefreshToken ?? snapshotProfile.refreshToken ?? null,
               accessToken: ref.profile.accessToken,
               refreshToken: ref.profile.refreshToken,
               expiresAt: ref.profile.expiresAt,
@@ -7996,11 +8021,14 @@ async function consultProviderLadder({
               continue;
             }
             if (merged?.store) store = normalizeBrainProvidersStore(merged.store);
+            if (merged?.profileReplaced && merged?.profile) {
+              finalStatelessProfile = merged.profile;
+            }
           } else if (typeof onStoreUpdated === "function") {
             await onStoreUpdated(store);
           }
         }
-        activeProfile = ref.profile;
+        activeProfile = finalStatelessProfile;
       }
       const out = await callSingleProviderWire({
         profile: activeProfile,
@@ -8030,7 +8058,9 @@ async function consultProviderLadder({
       };
     } catch (err) {
       const msg = String(err?.message ?? err);
-      if (msg.startsWith("FRONTIER_SECRET_EGRESS_BLOCKED") || msg.startsWith("CONSENT_REVOKED")) throw err;
+      if (msg.startsWith("FRONTIER_SECRET_EGRESS_BLOCKED") || msg.startsWith("CONSENT_REVOKED") || msg.startsWith("CONSENT_EXPIRED")) {
+        throw err;
+      }
       attempts.push({
         profileId: candidate.profileId,
         authType: candidate.authType,
@@ -8040,26 +8070,35 @@ async function consultProviderLadder({
     }
   }
   if (fallbackFloorBrain && typeof fallbackFloorBrain.think === "function") {
-    const local = await fallbackFloorBrain.think({ prompt: String(prompt), task: "frontier-fallback" });
-    return {
-      ok: true,
-      tier: "local-floor",
-      degraded: true,
-      profileId: "local-floor",
-      provider: "local-floor",
-      authType: "local",
-      modelId: local.modelId,
-      text: stripThinking(local.text),
-      attempts,
-      canJudgeForRequester: false,
-      allowedUse: "untrusted-prose-only"
-    };
+    try {
+      const local = await fallbackFloorBrain.think({ prompt: String(prompt), task: "frontier-fallback" });
+      return {
+        ok: true,
+        tier: "local-floor",
+        degraded: true,
+        profileId: "local-floor",
+        provider: "local-floor",
+        authType: "local",
+        modelId: local.modelId,
+        text: stripThinking(local.text),
+        attempts,
+        canJudgeForRequester: false,
+        allowedUse: "untrusted-prose-only"
+      };
+    } catch (floorErr) {
+      const floorMsg = String(floorErr?.message ?? floorErr);
+      if (!floorMsg.startsWith("BRAIN_VOICE_ONLY_JUDGEMENT_FORBIDDEN")) {
+        throw floorErr;
+      }
+    }
   }
+  const detail = attempts.length ? `: ${attempts.map((a) => `${a.profileId}: ${a.error}`).join("; ")}` : "";
   return {
     ok: false,
     tier: "none",
     degraded: true,
-    error: "ALL_PROVIDERS_UNAVAILABLE",
+    error: `ALL_PROVIDERS_UNAVAILABLE${detail}`,
+    errorCode: "ALL_PROVIDERS_UNAVAILABLE",
     attempts
   };
 }
@@ -14478,13 +14517,33 @@ async function wakeBrowserPillarOs({
     }, 1e3);
     revokeWatch.unref?.();
   }
+  let browserVaultOpChain = Promise.resolve();
+  function withBrowserVaultLock(fn) {
+    const op = browserVaultOpChain.then(fn);
+    browserVaultOpChain = op.catch(() => {
+    });
+    return op;
+  }
+  async function writeSealedVaultIfActive(nextRecord) {
+    await assertActive();
+    const sealedJson = JSON.stringify(await sealBrowserVaultRecord(nextRecord, passphrase));
+    await assertActive();
+    if (!active || !identity) {
+      throw new Error("CONSENT_REVOKED: Browser citizen home has been closed or revoked");
+    }
+    vaultRecord = nextRecord;
+    generation = nextRecord.generation;
+    await store.set("pillar-os:vault", sealedJson);
+  }
   async function noteListing(listed) {
-    hasDirectoryListing = listed;
-    const current = await readVault();
-    if (!current || current.hasDirectoryListing === listed) return;
-    generation = (current.generation ?? 1) + 1;
-    vaultRecord = { ...current, generation, hasDirectoryListing: listed };
-    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+    return withBrowserVaultLock(async () => {
+      await assertActive();
+      hasDirectoryListing = listed;
+      const current = await readVault();
+      if (!current || current.hasDirectoryListing === listed) return;
+      const nextGeneration = (current.generation ?? 1) + 1;
+      await writeSealedVaultIfActive({ ...current, generation: nextGeneration, hasDirectoryListing: listed });
+    });
   }
   function assertBrowserWebCryptoForMesh() {
     if (!globalThis.crypto?.subtle) {
@@ -14674,13 +14733,6 @@ async function wakeBrowserPillarOs({
   let sessionProvidersStore = createEmptyBrainProvidersStore();
   let sessionOAuthPending = null;
   const oauthRefreshCoordinator = createOAuthRefreshCoordinator();
-  let browserVaultOpChain = Promise.resolve();
-  function withBrowserVaultLock(fn) {
-    const op = browserVaultOpChain.then(fn);
-    browserVaultOpChain = op.catch(() => {
-    });
-    return op;
-  }
   async function loadBrowserProvidersStore() {
     await assertActive();
     if (storageMode === "session") return normalizeBrainProvidersStore(sessionProvidersStore);
@@ -14695,9 +14747,8 @@ async function wakeBrowserPillarOs({
       return normalized;
     }
     const current = await readVault() ?? vaultRecord;
-    generation = (current.generation ?? 1) + 1;
-    vaultRecord = { ...current, generation, brainProviders: normalized };
-    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+    const nextGeneration = (current.generation ?? 1) + 1;
+    await writeSealedVaultIfActive({ ...current, generation: nextGeneration, brainProviders: normalized });
     return normalized;
   }
   async function loadBrowserOAuthPending() {
@@ -14713,9 +14764,8 @@ async function wakeBrowserPillarOs({
       return;
     }
     const current = await readVault() ?? vaultRecord;
-    generation = (current.generation ?? 1) + 1;
-    vaultRecord = { ...current, generation, brainOAuthPending: pending };
-    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+    const nextGeneration = (current.generation ?? 1) + 1;
+    await writeSealedVaultIfActive({ ...current, generation: nextGeneration, brainOAuthPending: pending });
   }
   function assertPermittedBrowserProviderUrl(targetUrl, allowLocalLoopback = false) {
     assertBrowserSafeOrigin(targetUrl, {
@@ -14802,11 +14852,22 @@ async function wakeBrowserPillarOs({
           assertPermittedBrowserProviderUrl(url, Boolean(profile?.allowLocalLoopback));
           return callFetch(url, { ...init, redirect: "error" });
         },
-        onProfileTokensRefreshed: ({ profileId: refreshedId, accessToken, refreshToken, expiresAt, scopes, updatedAt }) => withBrowserVaultLock(async () => {
+        onProfileTokensRefreshed: ({
+          profileId: refreshedId,
+          expectedRefreshToken = null,
+          accessToken,
+          refreshToken,
+          expiresAt,
+          scopes,
+          updatedAt
+        }) => withBrowserVaultLock(async () => {
           await assertActive();
           const latest = await loadBrowserProvidersStore();
           const idx = latest.profiles.findIndex((p) => p.profileId === refreshedId && p.authType === "oauth");
           if (idx === -1) return { profileDropped: true, store: latest };
+          if (expectedRefreshToken && latest.profiles[idx].refreshToken !== expectedRefreshToken) {
+            return { profileReplaced: true, profile: latest.profiles[idx], store: latest };
+          }
           const nextProfiles = [...latest.profiles];
           nextProfiles[idx] = {
             ...nextProfiles[idx],
@@ -14932,37 +14993,41 @@ async function wakeBrowserPillarOs({
     } catch {
       weightsWiped = false;
     }
-    if (await store.get("pillar-os:consent-revoked") !== "true") {
-      await store.set("pillar-os:consent-revoked", "pending");
-    }
-    const listed = hasDirectoryListing || Boolean((await readVault())?.hasDirectoryListing);
-    const shouldWithdraw = withdrawPublicListing === true || withdrawPublicListing !== false && listed;
-    let directoryRemoved = false;
-    let withdrawError = null;
-    if (shouldWithdraw) {
-      try {
-        await miniBrowser.publishListing({ identity, visibility: "removed" });
-        directoryRemoved = true;
-      } catch (err) {
-        withdrawError = err?.message ?? String(err);
+    return withBrowserVaultLock(async () => {
+      if (!identity) throw new Error("CONSENT_REVOKED: this browser home was already revoked");
+      if (await store.get("pillar-os:consent-revoked") !== "true") {
+        await store.set("pillar-os:consent-revoked", "pending");
       }
-    }
-    if (!shouldWithdraw || directoryRemoved) {
-      identity = null;
-      vaultRecord = null;
-      sessionProvidersStore = createEmptyBrainProvidersStore();
-      sessionOAuthPending = null;
-      await store.delete("pillar-os:vault");
-      await store.set("pillar-os:consent-revoked", "true");
-    }
-    return {
-      ok: shouldWithdraw ? directoryRemoved : true,
-      revoked: true,
-      weightsWiped,
-      directoryRemoved,
-      listingMayRemainPublic: Boolean(shouldWithdraw && !directoryRemoved),
-      reason: withdrawError
-    };
+      const listed = hasDirectoryListing || Boolean((await readVault())?.hasDirectoryListing);
+      const shouldWithdraw = withdrawPublicListing === true || withdrawPublicListing !== false && listed;
+      let directoryRemoved = false;
+      let withdrawError = null;
+      if (shouldWithdraw) {
+        try {
+          await miniBrowser.publishListing({ identity, visibility: "removed" });
+          directoryRemoved = true;
+        } catch (err) {
+          withdrawError = err?.message ?? String(err);
+        }
+      }
+      if (!shouldWithdraw || directoryRemoved) {
+        identity = null;
+        vaultRecord = null;
+        hasDirectoryListing = false;
+        sessionProvidersStore = createEmptyBrainProvidersStore();
+        sessionOAuthPending = null;
+        await store.delete("pillar-os:vault");
+        await store.set("pillar-os:consent-revoked", "true");
+      }
+      return {
+        ok: shouldWithdraw ? directoryRemoved : true,
+        revoked: true,
+        weightsWiped,
+        directoryRemoved,
+        listingMayRemainPublic: Boolean(shouldWithdraw && !directoryRemoved),
+        reason: withdrawError
+      };
+    });
   }
   return Object.freeze({
     ok: true,

@@ -1,25 +1,25 @@
 {
   "v": "pillar-os/manifest/1",
   "name": "pillar-os",
-  "version": "0.2.1",
-  "buildSeq": 3,
+  "version": "0.2.2",
+  "buildSeq": 4,
   "arch": "arm64",
   "kernelCmdline": "console=ttyAMA0 rdinit=/init panic=-1 quiet",
-  "createdAt": "2026-12-27T17:48:00.836Z",
-  "expiresAt": "2027-06-25T17:48:00.836Z",
+  "createdAt": "2026-12-27T23:09:05.345Z",
+  "expiresAt": "2027-06-25T23:09:05.345Z",
   "artifacts": {
     "rootfs": {
       "path": "rootfs-marker",
-      "sha256": "ea1624e8caa25692cd08838820a5a6e00b9bf3e1c75f2ab0408614e03f58a848",
+      "sha256": "d24713d0e6573d5abd2868f586f39becf83a171e5334d5ae280138d0fb7e8dcf",
       "size": 32
     }
   },
-  "permittedFilesSha256": "4fbd5f5cdc2dc1858fa2530405f99f0303848b3aa97a82d4c5b4c56b8083c7e6",
+  "permittedFilesSha256": "eb2c412a85ccc4fe582020461094a13eefcd9cc88d45b73023a3c80d192c224c",
   "permittedFiles": {
-    "release-statement.json": "288f434e5c4fe9608b55bed91835e66503311e281761755eb8118b459ab69e1b",
-    "rootfs-marker": "ea1624e8caa25692cd08838820a5a6e00b9bf3e1c75f2ab0408614e03f58a848"
+    "release-statement.json": "6b2bf029a3413a3e0169c7f67e4cefdc1e6bac2b9cbecdbfd582c078eb78affe",
+    "rootfs-marker": "d24713d0e6573d5abd2868f586f39becf83a171e5334d5ae280138d0fb7e8dcf"
   },
-  "imageSha256": "58da83f22a04e61eea9642d7da1c028e6b7abe48c8f31e19128530cd3c134581",
+  "imageSha256": "29f15d0c713748322d71b05d02c0823b0cea80c31d0bb5764673b825d6223985",
   "policy": {
     "bakedKeys": "forbidden",
     "rootfsMode": "read-only",
@@ -36,5 +36,5 @@
   "ephemeralTestSigner": false,
   "signerPublicKey": "7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296",
   "signerKeyId": "cc60459fc9bd408b",
-  "signature": "03718e6ad5ebbe6aa5612d66125e3ff9d000099c070c43093af9d8082f32c00f71308456403350ab4f42eb6f24fbd175d8c7813f808b3e29b167b2fa703a8400"
+  "signature": "b1ffdd6958376cc6002b65c0f4da45203646fa100aae134932c92c4c21625c117d6ac0bec607ba3da3a9b9401022c43d2c7564749d524a3ab72d6435d5aaa104"
 }

@@ -847,7 +847,7 @@ export async function enforceRealOperatorConsent({
         `${JSON.stringify({ revoked: false, consentFilePath: targetFile, imageSha256: verifiedManifest.imageSha256, updatedAt: new Date(now).toISOString() }, null, 2)}\n`,
         { mode: 0o600 },
       );
-      return check;
+      return { ...check, promptedOnTty: false };
     }
   }
 
@@ -903,7 +903,7 @@ export async function enforceRealOperatorConsent({
       `${JSON.stringify({ revoked: false, consentFilePath: targetFile, imageSha256: verifiedManifest.imageSha256, updatedAt: new Date(now).toISOString() }, null, 2)}\n`,
       { mode: 0o600 },
     );
-    return { ok: true, consent: written };
+    return { ok: true, consent: written, promptedOnTty: true };
   }
 
   return {

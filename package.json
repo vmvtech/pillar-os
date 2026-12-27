@@ -1,7 +1,7 @@
 {
   "name": "@uuaid/pillar-os",
-  "version": "0.2.1",
-  "description": "Pillar-OS 0.2.1: <45 MB Slim Linux & hypervisorless linux-ns agent home, cage-proxy egress, encrypted Subscription OAuth & multi-provider API Brain Vault, browser WASM Brain, hardened pillar-mesh/1, and built-in self-test.",
+  "version": "0.2.2",
+  "description": "Pillar-OS 0.2.2: <45 MB Slim Linux & hypervisorless linux-ns agent home, cage-proxy egress, encrypted Subscription OAuth & multi-provider API Brain Vault, browser WASM Brain, hardened pillar-mesh/1, and built-in self-test.",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./src/index.mjs",

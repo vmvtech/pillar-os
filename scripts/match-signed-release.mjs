@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * match-signed-release.mjs — Verify that an in-place release-signed Pillar-OS 0.2.1
+ * match-signed-release.mjs — Verify that an in-place release-signed Pillar-OS 0.2.2
  * bundle matches the exact reviewed inner binaries and package tree, differing ONLY
  * in outer Ed25519 release signatures (`manifest.json` + `release-statement.json`).
  *
@@ -19,6 +19,8 @@ import { verifySelfManifest } from "../src/manifest.mjs";
 
 export const TEST_SIGNER_PUBKEY = "bd5b55084499aaeee99c3cb34cb344a3960614655f46ddd494da9cbd7e1672c2";
 export const KNOWN_TEST_SIGNER_PUBKEYS = Object.freeze([
+  "d88834f1f86cd6905fd462117d92c32e3961b99f004387efd6bcf604dcf380d3",
+  "0a5bad91498bd4569b9665c003f745e73c6737238d8f267ec1e8674225e16286",
   "eb725e9b75e16ba021a6517028f31cfb47222fda8707f5e81f91ee56d658fa25",
   "84696c29d347882510472d5d1857f77bf5ce603143a134fb5ae8d71f7196170e",
   "a8cb51bd3d3d95e7f64ac6aaa87a98e72fcc726594c6b726be3d9b9696c50da9",
@@ -35,10 +37,10 @@ export const KNOWN_TEST_SIGNER_PUBKEYS = Object.freeze([
 ]);
 
 export const PINNED_REVIEWED_ARCHIVES = {
-  "pillar-os-0.2.1-linux-arm64.tar.xz": {
-    "archiveSha256": "91b2343a091baeec4dd7a1105e6e3e43666a5af1386410252a154f14ea93812a",
-    "imageSha256": "e38c0117feb9e108014202d78cd62546adf0defa28a8c6a9586944d759ae682b",
-    "rootfsContentsSha256": "993b635db8c7ebbd29d98e1e6d002a9972ea2ae96f6141c27ee9df43b3c8a3a9",
+  "pillar-os-0.2.2-linux-arm64.tar.xz": {
+    "archiveSha256": "1dd920a24f17af4f802eadf3c13281a4052fa43abbee50f7ed536efc9fa70263",
+    "imageSha256": "b93e54f5cf37cdd919fbc01401173f10619cd8d82cae9912cd2c68fc8f280d15",
+    "rootfsContentsSha256": "9ec82314ae3d9176f09d43c7376b8dc4f1f100cd7b196dd105bdad34912d2240",
     "kernelCmdline": "console=ttyAMA0 rdinit=/init panic=-1 quiet",
     "regularFileCount": 5,
     "binaries": {
@@ -47,19 +49,19 @@ export const PINNED_REVIEWED_ARCHIVES = {
         "size": 11092480
       },
       "boot/initramfs.cpio.xz": {
-        "sha256": "85ed67c9ffe1f116f404a1c0ffe93991a769d704fca040806e064fab252a19ec",
-        "size": 1934012
+        "sha256": "0a9a94d4bdbeac6411ec2e9603f9359c930ab3581c8fb1a4a29d68aaa4434dd2",
+        "size": 1934172
       },
       "rootfs.squashfs": {
-        "sha256": "0e2aefab57f4f845629e919d51112c6da8db55126cbf33b577f81c8d0e89c1b0",
-        "size": 24309760
+        "sha256": "a02cff1d0e69cadf939157784b09e6e48d59e3e863bdf29be7ee5cdb2ae23460",
+        "size": 24313856
       }
     }
   },
-  "pillar-os-0.2.1-linux-x64.tar.xz": {
-    "archiveSha256": "a49fb42a5e05be405db98809098ad0496ebf5f1512014c2361c047da2346b6ac",
-    "imageSha256": "b40425f0f0b94373c4b1a65714ede537bc227f294178475f507438972e40176f",
-    "rootfsContentsSha256": "935fc7ae87083d3d75954057366ad694ff105a52452f9065074669284b23f2e2",
+  "pillar-os-0.2.2-linux-x64.tar.xz": {
+    "archiveSha256": "07ccdfba36b7bfb999dcd619687771f9627fb3a98c4bc0a5fbb572349cd1eb33",
+    "imageSha256": "c4f2b5bf581de71faa4d38a4d2960c0c884e9500cd6e17bff993ad6553f5afba",
+    "rootfsContentsSha256": "85d73ea53cdd788de1cf60e21b126acd38001f008a92fc23d3b15371a78e43e1",
     "kernelCmdline": "console=ttyS0 rdinit=/init panic=-1 quiet",
     "regularFileCount": 5,
     "binaries": {
@@ -68,23 +70,23 @@ export const PINNED_REVIEWED_ARCHIVES = {
         "size": 13533696
       },
       "boot/initramfs.cpio.xz": {
-        "sha256": "ef65a1bb2980280ab8b97418fb6db4d803222bc51962f4f2a360e5ffd8dc5296",
-        "size": 2155348
+        "sha256": "6c5d8471108e85085f07a9e115d010180e73b53894bf2637d78d555a7a6dcb80",
+        "size": 2155784
       },
       "rootfs.squashfs": {
-        "sha256": "7fed34e6266cd526bbde2037b2806eb38c681564f8f30b8ea3eb3ad752f8d466",
-        "size": 25497600
+        "sha256": "38ff67fd32965d2dc83b14eb0c42ccdc4dfe6a27a3fe57ac0145b0787d53b553",
+        "size": 25501696
       }
     }
   },
-  "uuaid-pillar-os-0.2.1.tgz": {
-    "archiveSha256": "c7db4d06ee730927fb4a7e26f169c81d83616677e19486e83060329826998fea",
-    "imageSha256": "58da83f22a04e61eea9642d7da1c028e6b7abe48c8f31e19128530cd3c134581",
+  "uuaid-pillar-os-0.2.2.tgz": {
+    "archiveSha256": "a87ded86090bdc1505b472f27976b61ce2ea400fc21bf3c92af0671c9f30ec2e",
+    "imageSha256": "29f15d0c713748322d71b05d02c0823b0cea80c31d0bb5764673b825d6223985",
     "regularFileCount": 98,
-    "nonSignatureTreeSha256": "27feda789fc6c277f702a7d48dfc6418af8bfa9246f8d0db78e707f5c533c418",
+    "nonSignatureTreeSha256": "ec5fe95110188473433e34637fb29ae6430f086c50cf5b0e1e6443ee64684a2b",
     "binaries": {
       "rootfs-marker": {
-        "sha256": "ea1624e8caa25692cd08838820a5a6e00b9bf3e1c75f2ab0408614e03f58a848",
+        "sha256": "d24713d0e6573d5abd2868f586f39becf83a171e5334d5ae280138d0fb7e8dcf",
         "size": 32
       }
     }
@@ -293,8 +295,8 @@ async function checkSignedBundleDir(label, reviewedSubDir, signedSubDir, ownerKe
   if (sm.ephemeralTestSigner !== false) {
     errors.push(`${label}: still marked ephemeralTestSigner`);
   }
-  if (sm.buildSeq !== 3 || ss.minPermittedBuildSeq !== 1 || JSON.stringify(ss.revokedBuildSeqs) !== "[]") {
-    errors.push(`${label}: unexpected buildSeq (expected 3) or release floor fields (expected minPermittedBuildSeq 1)`);
+  if (sm.buildSeq !== 4 || ss.minPermittedBuildSeq !== 1 || JSON.stringify(ss.revokedBuildSeqs) !== "[]") {
+    errors.push(`${label}: unexpected buildSeq (expected 4) or release floor fields (expected minPermittedBuildSeq 1)`);
   }
   if (sm.imageSha256 !== pin.imageSha256) {
     errors.push(`${label}: imageSha256 mismatch (${sm.imageSha256} !== ${pin.imageSha256})`);
