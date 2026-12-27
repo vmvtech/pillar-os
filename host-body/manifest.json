@@ -1,0 +1,40 @@
+{
+  "v": "pillar-os/manifest/1",
+  "name": "pillar-os",
+  "version": "0.1.0",
+  "buildSeq": 1,
+  "arch": "arm64",
+  "kernelCmdline": "console=ttyAMA0 rdinit=/init panic=-1 quiet",
+  "createdAt": "2026-12-26T23:17:54.383Z",
+  "expiresAt": "2027-06-24T23:17:54.383Z",
+  "artifacts": {
+    "rootfs": {
+      "path": "rootfs-marker",
+      "sha256": "8acb2d32c9c3044b1ca6c1b6eeb03b6ad6343179aab8372d6b8b77bcc2f1f68b",
+      "size": 32
+    }
+  },
+  "permittedFilesSha256": "b6ca1c339b0f73bb0a920d074e1c39a1cb1896a24bac572b67049917a3428943",
+  "permittedFiles": {
+    "release-statement.json": "086594078b2657cd2bbf70b92f859b12a51a259fe70e909259604e7dbffc61f1",
+    "rootfs-marker": "8acb2d32c9c3044b1ca6c1b6eeb03b6ad6343179aab8372d6b8b77bcc2f1f68b"
+  },
+  "imageSha256": "472aa64e9e6bec385e5a84dc7d4056933a34f56f58945f7787b6450176ebf576",
+  "policy": {
+    "bakedKeys": "forbidden",
+    "rootfsMode": "read-only",
+    "homeMode": "encrypted-vault",
+    "networkMode": "outbound-allowlist-only",
+    "inboundPorts": 0,
+    "sshDefault": "absent",
+    "consentRequiredToWake": true
+  },
+  "noBakedKeysProof": {
+    "scannedFiles": 2,
+    "forbiddenPatternsMatched": 0
+  },
+  "ephemeralTestSigner": false,
+  "signerPublicKey": "7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296",
+  "signerKeyId": "cc60459fc9bd408b",
+  "signature": "409479ce1a0061af961194347e6abcf6e0ce787c28fa0e5b45349f87e95c98e1fd38d7c9c8e4de402f8f2e6a5efb721f64dde78c53839aacb72f559299425b05"
+}

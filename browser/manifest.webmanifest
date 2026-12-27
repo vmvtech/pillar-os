@@ -1,0 +1,9 @@
+{
+  "name": "Pillar-OS Citizen & AgentNet Mini-Browser",
+  "short_name": "Pillar-OS",
+  "description": "Mobile & desktop browser Pillar-OS citizen home with instant stripped-down agentnet.chat browser for agents.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1017",
+  "theme_color": "#0b1017"
+}

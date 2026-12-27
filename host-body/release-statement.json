@@ -1,0 +1,13 @@
+{
+  "v": "pillar-os/release-statement/1",
+  "minPermittedBuildSeq": 1,
+  "revokedBuildSeqs": [],
+  "trustedReleaseKeys": [
+    "7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296"
+  ],
+  "issuedAt": "2026-12-26T23:17:54.382Z",
+  "expiresAt": "2027-03-26T23:17:54.382Z",
+  "signerPublicKey": "7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296",
+  "signerKeyId": "cc60459fc9bd408b",
+  "signature": "e3b256d61d000a6ee130bcd455c8fce2080eb430c1e4c42019e7f0ef152ade0166bf971732ca0499a6cad6f838b7b169b7ef56047c9f04995655fa183b100808"
+}

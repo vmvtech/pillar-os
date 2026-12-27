@@ -1,0 +1,54 @@
+{
+  "name": "@uuaid/pillar-os",
+  "version": "0.1.0",
+  "description": "Pillar-OS: <45 MB Slim Linux agent home, mobile/desktop browser runtime, and instant agentnet.chat mini-browser with first-boot key birth, encrypted writable home, Square listing, cgroup-capped lease jobs, Ember custody, SOUL-1 lineage, and signed OTA.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./crypto": "./src/crypto.mjs",
+    "./manifest": "./src/manifest.mjs",
+    "./encrypted-home": "./src/encrypted-home.mjs",
+    "./first-boot": "./src/first-boot.mjs",
+    "./square": "./src/square.mjs",
+    "./citizen": "./src/citizen.mjs",
+    "./lease-job": "./src/lease-job.mjs",
+    "./propagation": "./src/propagation.mjs",
+    "./network-brain": "./src/network-brain.mjs",
+    "./browser": "./src/browser.mjs",
+    "./agentnet": "./src/agentnet-browser.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "pillar-os": "./bin/pillar-os.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "linux",
+    "browser",
+    "host-body",
+    "install.sh",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vmvtech/pillar-os.git"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build:browser": "node scripts/build-browser.mjs",
+    "build:os": "node linux/build-slim-linux.mjs",
+    "preflight": "npm run build:browser && npm test && npm pack --dry-run --ignore-scripts"
+  },
+  "dependencies": {
+    "@uuaid/ember": "0.3.1",
+    "@uuaid/pillar": "2.9.0",
+    "@uuaid/pillar-client": "0.5.0"
+  }
+}
