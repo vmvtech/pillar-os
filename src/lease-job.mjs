@@ -31,7 +31,7 @@ export const RUN_MODE_BOUNDARIES = Object.freeze({
     encryptedHome: "enforced (scrypt N=131072 + AES-256-GCM on ramfs, swap off, core dumps off; persistent /dev/vdb vault disk)",
     outboundNetworkFilter: "enforced (udhcpc IPv4 + kernel unreachable routes for 10.0.2.2, 169.254.0.0/16, fec0::/10 + DNS/IP SSRF block)",
     leasedJobSandbox:
-      "enforced (cgroup v2 + cgroup.kill + unshare user/net/pid/mnt/ipc + 16MiB tmpfs + setpriv --no-new-privs + SECBIT_NOROOT CapEff=0; no custom BPF seccomp filter in 0.1.0)",
+      "enforced (cgroup v2 + cgroup.kill + unshare user/net/pid/mnt/ipc + 16MiB tmpfs + setpriv --no-new-privs + SECBIT_NOROOT CapEff=0; no custom BPF seccomp filter in 0.2.0)",
   }),
   container: Object.freeze({
     readOnlyRootfs: "requires `--read-only`; refuses if writable root asserted as immutable",

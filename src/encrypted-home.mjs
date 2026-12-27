@@ -549,7 +549,7 @@ export class EncryptedHomeVault {
       if (existsSync("/run/pillar-vault-sync.sock") && existsSync("/opt/pillar-os/linux/vault-ab.mjs")) {
         const syncRes = spawnSync(process.execPath, ["/opt/pillar-os/linux/vault-ab.mjs", "client-sync"], {
           encoding: "utf8",
-          timeout: 10_000,
+          timeout: 60_000,
         });
         if (syncRes.status !== 0) {
           throw new Error(`VAULT_DISK_SYNC_FAILED: ${syncRes.stderr || "vault-ab sync daemon failed"}`);

@@ -28,7 +28,8 @@ const { values } = parseArgs({
     arch: { type: "string", default: "arm64" },
     out: { type: "string", default: join(PKG_ROOT, "releases") },
     "release-seed-file": { type: "string" },
-    "build-seq": { type: "string", default: "1" },
+    "build-seq": { type: "string", default: "2" },
+    "min-permitted-build-seq": { type: "string", default: "1" },
   },
 });
 
@@ -40,7 +41,7 @@ function run(cmd, args, opts = {}) {
 
 function stageCleanAppTree(destAppDir) {
   mkdirSync(destAppDir, { recursive: true });
-  for (const item of ["package.json", "LICENSE", "bin", "src", "linux", "browser"]) {
+  for (const item of ["package.json", "LICENSE", "bin", "src", "linux", "native", "browser"]) {
     cpSync(join(PKG_ROOT, item), join(destAppDir, item), { recursive: true });
   }
   cpSync(join(PKG_ROOT, "node_modules"), join(destAppDir, "node_modules"), {
@@ -71,14 +72,14 @@ function stageCleanAppTree(destAppDir) {
   pruneBloat(join(destAppDir, "node_modules"));
 }
 
-async function buildHostBodyBundle(releaseKeys, { buildSeq, ephemeralTestSigner }) {
+async function buildHostBodyBundle(releaseKeys, { buildSeq, minPermittedBuildSeq, ephemeralTestSigner }) {
   const hostBodyDir = join(PKG_ROOT, "host-body");
   rmSync(hostBodyDir, { recursive: true, force: true });
   mkdirSync(hostBodyDir, { recursive: true, mode: 0o755 });
   writeFileSync(join(hostBodyDir, "rootfs-marker"), `pillar-os-host-body-${PKG_JSON.version}-seq-${buildSeq}\n`);
 
   const releaseStatement = buildSignedReleaseStatement({
-    minPermittedBuildSeq: buildSeq,
+    minPermittedBuildSeq,
     revokedBuildSeqs: [],
     trustedReleaseKeys: [releaseKeys.publicKeyHex],
     signerSeedHex: releaseKeys.seedHex,
@@ -105,7 +106,7 @@ async function buildHostBodyBundle(releaseKeys, { buildSeq, ephemeralTestSigner 
   writeFileSync(join(hostBodyDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
-async function buildArch(arch, outRoot, releaseKeys, { buildSeq, ephemeralTestSigner }) {
+async function buildArch(arch, outRoot, releaseKeys, { buildSeq, minPermittedBuildSeq, ephemeralTestSigner }) {
   const dockerPlatform = arch === "arm64" ? "linux/arm64" : "linux/amd64";
   const sqBcj = arch === "arm64" ? "arm" : "x86";
   const xzFilter = arch === "arm64" ? "--arm64" : "--x86";
@@ -238,7 +239,7 @@ exec /usr/bin/node /opt/pillar-os/linux/vault-ab.mjs client-sync
         writeFileSync("/work/rootfs/opt/pillar-os-meta/rootfs-marker", "pillar-os-ro-squashfs-v1\\n");
         writeFileSync("/work/rootfs/opt/pillar-os-meta/signer.pub", kp.publicKeyHex + "\\n");
         const rs = buildSignedReleaseStatement({
-          minPermittedBuildSeq: ${buildSeq},
+          minPermittedBuildSeq: ${minPermittedBuildSeq},
           revokedBuildSeqs: [],
           trustedReleaseKeys: [kp.publicKeyHex],
           signerSeedHex: kp.seedHex,
@@ -296,7 +297,7 @@ exec /usr/bin/node /opt/pillar-os/linux/vault-ab.mjs client-sync
     rmSync(join(archStageDir, "rootfs-inventory-sha256.txt"), { force: true });
 
     const releaseStatement = buildSignedReleaseStatement({
-      minPermittedBuildSeq: buildSeq,
+      minPermittedBuildSeq,
       revokedBuildSeqs: [],
       trustedReleaseKeys: [releaseKeys.publicKeyHex],
       signerSeedHex: releaseKeys.seedHex,
@@ -395,6 +396,11 @@ async function main() {
   const outRoot = resolve(values.out);
   mkdirSync(outRoot, { recursive: true });
   const buildSeq = Number.parseInt(values["build-seq"], 10);
+  const minPermittedBuildSeq = Number.parseInt(values["min-permitted-build-seq"], 10);
+  if (!Number.isInteger(buildSeq) || buildSeq < 1) throw new Error("--build-seq must be a positive integer");
+  if (!Number.isInteger(minPermittedBuildSeq) || minPermittedBuildSeq < 1 || minPermittedBuildSeq > buildSeq) {
+    throw new Error("--min-permitted-build-seq must be an integer between 1 and --build-seq");
+  }
 
   let releaseKeys;
   let ephemeralTestSigner = true;
@@ -407,12 +413,12 @@ async function main() {
     ephemeralTestSigner = true;
   }
 
-  await buildHostBodyBundle(releaseKeys, { buildSeq, ephemeralTestSigner });
+  await buildHostBodyBundle(releaseKeys, { buildSeq, minPermittedBuildSeq, ephemeralTestSigner });
 
   const targets = values.arch === "all" ? ["arm64", "x64"] : [values.arch];
   const results = [];
   for (const arch of targets) {
-    results.push(await buildArch(arch, outRoot, releaseKeys, { buildSeq, ephemeralTestSigner }));
+    results.push(await buildArch(arch, outRoot, releaseKeys, { buildSeq, minPermittedBuildSeq, ephemeralTestSigner }));
   }
 
   const sumsLines = results.map((r) => `${r.archiveSha256}  pillar-os-${PKG_JSON.version}-linux-${r.arch}.tar.xz`);
@@ -423,6 +429,7 @@ async function main() {
       {
         version: PKG_JSON.version,
         buildSeq,
+        minPermittedBuildSeq,
         signerPublicKey: releaseKeys.publicKeyHex,
         signerKeyId: results[0]?.signerKeyId,
         ephemeralTestSigner,

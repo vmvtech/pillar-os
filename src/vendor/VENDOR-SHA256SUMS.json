@@ -1,8 +1,28 @@
 {
   "v": "pillar-os/vendor-sha256/1",
-  "source": "uuaid-soul-rc4@0.2.1-rc.4",
+  "source": "uuaid-soul-rc4@0.2.1-rc.4 + @uuaid/pillar-mesh",
   "authoritativeVerifier": "src/vendor/soul/soul.mjs#verifyChain",
   "files": {
+    "mesh/bytes.js": "a666d461d74f474961d6fb383f128f33a36b00593c041242e3197e762f1c0b00",
+    "mesh/courier.js": "11cad4b1f0060d4d45521552e788c4e6ed677e7280520740424699a077db1e91",
+    "mesh/egress.js": "4ce23a000dc813feee3da4291409018dbc8a9c891eab831c998188978d4b8e50",
+    "mesh/env.js": "026ce40a711bd10569577591630c458d7b37b923cfd56d3e49e9bdea952c3c8d",
+    "mesh/fragment.js": "6784019e7865dd128940412b1177a9a220f0bdb97a347e89e7cb2f28b1d9fdd0",
+    "mesh/frame.js": "e9c3f5c197a238f27846f4a69bd0b2354d6db094cf4f8034cc086b14a4d2b8c9",
+    "mesh/index.js": "15ee2d0b1be2a58e27dd23bc66a5e92361677ba17a937fc7dbebf992e9661c66",
+    "mesh/link.js": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+    "mesh/links/ble.js": "c1f3a95f50c8779dd008e7f5856957ab85c35345100605d77d6fcf7362f0451e",
+    "mesh/links/memory.js": "3066b50339d403a5bd82b90954c6e51b800373989cb76b6457e8cfa2916bfb62",
+    "mesh/links/rtc-connector.js": "4caf1f1ab87cbc4ece5216a2d7b7c0610f40454d3d5d2bdbb4c88778933f1851",
+    "mesh/links/rtc.js": "cc0ec862a6c25ea6f68737f08bb5f7969c467f1f02313da15af2e918692f621f",
+    "mesh/memory-contract.js": "22d037589b8546b3d2c564f174755e2d1d9ca89f5755d485b30b191ce68f74cc",
+    "mesh/ratelimit.js": "d247ef3c881a89b9846a4cb5bc4d09c1b675900a53c879399068c1fb3858f929",
+    "mesh/router.js": "9d00e85555742db31a55c23f93fb489bb166a85b5bbaa07eb89e4b044b9b4eaa",
+    "mesh/rtc-signal.js": "2eef7758b849fed7a21b894fec371b4fc5fa60ce14a8b5cbeb9d24b3f755fa25",
+    "mesh/seal.js": "9d24240fae5a2af520ff9dc556ae73a966f88a85df4195d2b18163418dbd3a3d",
+    "mesh/seen.js": "b756b50677863a38795ee3ee9904c930e3480769a12cc5ce454b08c7e0556ecf",
+    "mesh/signal.js": "f127f205fdef24535d243477b2de412eb9af7e0f4a447b0603b8be4be98d1cda",
+    "mesh/transport.js": "d0935d3ae2b2145033a4765e5c4f6f70cc1560a3def804cfae66e0b061e3aaca",
     "soul/agency.mjs": "d204857c4e64b4721d0fd14f051e956a67b9c9070cdacea1c243f502e8e85a44",
     "soul/attest.mjs": "b2b6108d580bdd2a33f9b904c5ed1c81b2faf26ed02966bede1885bf1abffaff",
     "soul/card.mjs": "a04c01be1ca2f3469510f5b08083d4a4730d5a18ef34ad44989a56640ec492ab",
@@ -34,5 +54,22 @@
     "templates/roles/operator.json": "45cbdeadb4563d0a93e114e66ef332fd299058d30460ab2a8e5d29f0d0c1b599",
     "templates/roles/verifier.json": "14101af61cd7c0cf8a3e353c7c71ab6eb6cd53d62aaaa6d45a49dea4495e84b6",
     "templates/roles/worker.json": "e5634b8f1b845e15ded59678f7a3875a198ccec4cc1a7b4e0c1c15931d6ea993"
+  },
+  "optionalStagedWllama": {
+    "package": "@wllama/wllama@4.1.0",
+    "license": "MIT",
+    "upstreamFiles": {
+      "esm/index.js": "39fe66c525981b00933f01f2d974cca051fd408cac27cf00720f8daf0421ac39",
+      "esm/wasm/wllama.wasm": "4479bbad00e1d88b434c846313ceac3e47b4fb96107e691546e78ea3d99f62f5"
+    },
+    "patchModule": "src/wllama-stage.mjs",
+    "patchModuleSha256": "bc97733d096160a65f811e0c8136f9e8c9c6bb7d6ea836b9f0054dade9e0afa6",
+    "stagedFiles": {
+      "index.js": "f535ba9b1c0b054fbbe46d66079977bef01cb7ceba3ab4bd223c4c7231504a66",
+      "wllama.wasm": "4479bbad00e1d88b434c846313ceac3e47b4fb96107e691546e78ea3d99f62f5",
+      "wllama-main-worker.js": "6e5868a96b7355da578ba81641204d3ff67e860f486c6246a49dff2495c1e034",
+      "wllama-pthread-worker.js": "7b03cb42193701f2046f70d8585ab36264d527d61710de4db802e5fb6ce59282",
+      "wllama-opfs-worker.js": "d1be48d1d83863b1415acb13ed7c4d073cb65d83eead29d6cffbef972e7ea341"
+    }
   }
 }

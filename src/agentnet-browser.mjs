@@ -59,6 +59,21 @@ export const BROWSER_RECOMMENDED_CSP = [
   "worker-src 'none'",
 ].join("; ");
 
+export const BROWSER_WASM_BRAIN_CSP = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  `connect-src 'self' ${BROWSER_CSP_CONNECT_SRC}`,
+  "font-src 'self'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+  "img-src 'self' data:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self'",
+  "worker-src 'self'",
+].join("; ");
+
 function isLoopbackHost(hostname) {
   return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]";
 }
@@ -527,6 +542,7 @@ export function createAgentNetMiniBrowser({
     threadId = null,
     inReplyTo = null,
     timeoutMs = 15_000,
+    onSealed = null,
   }) {
     if (!identity?.uuaid || !identity?.publicKeyHex || !identity?.seedHex) {
       throw new Error("AGENTNET_IDENTITY_REQUIRED: Wake an identity before sending Pillar messages");
@@ -543,10 +559,6 @@ export function createAgentNetMiniBrowser({
     if (!bind.ok) {
       throw new Error(`AGENTNET_RECIPIENT_KEY_MISMATCH: Refusing to seal to unverified key (${bind.reason})`);
     }
-    for (const c of carriers) {
-      assertBrowserSafeOrigin(c, { permittedOrigins: effectivePermitted, allowLoopbackInTests });
-    }
-
     let payload;
     if (body && typeof body === "object" && !Array.isArray(body)) {
       payload = body;
@@ -567,6 +579,11 @@ export function createAgentNetMiniBrowser({
       kind,
       payload,
     });
+    // The mesh gets the same envelope first, also when no carrier is permitted or reachable.
+    if (onSealed) await onSealed(envelope, bind.publicKeyHex);
+    for (const c of carriers) {
+      assertBrowserSafeOrigin(c, { permittedOrigins: effectivePermitted, allowLoopbackInTests });
+    }
     let delivery;
     {
       let firstOk = null;

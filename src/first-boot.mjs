@@ -507,6 +507,12 @@ export async function revokePillarOs({
     Buffer.from(`${JSON.stringify({ ...(prevCs ?? {}), revoked: true, revokedAt }, null, 2)}\n`, "utf8"),
     0o600,
   );
+  // V1 F3 / RedTeam-2 G2: unconditionally delete plaintext mesh-inbox.jsonl (& .tmp) on revoke.
+  for (const inboxFile of ["mesh-inbox.jsonl", "mesh-inbox.jsonl.tmp"]) {
+    try {
+      rmSync(join(absState, inboxFile), { force: true });
+    } catch {}
+  }
 
   let withdrawnUuaid = null;
   let squareWithdrawn = false;

@@ -17,31 +17,81 @@
  */
 import { bytesToHex, hexToBytes, utf8ToBytes } from "@uuaid/pillar-client/hex";
 import { CARRIERS } from "@uuaid/pillar-client/hosts";
-import { generateIdentity, identityFromSeed } from "@uuaid/pillar-client/identity";
+import { generateIdentity, identityFromSeed, signBytes } from "@uuaid/pillar-client/identity";
 import { jcs } from "@uuaid/pillar-client/jcs";
 import {
   AGENTNET_DIRECTORY_API_ORIGIN,
   AGENTNET_ORIGIN,
   BROWSER_CSP_CONNECT_SRC,
   BROWSER_RECOMMENDED_CSP,
+  BROWSER_WASM_BRAIN_CSP,
   createAgentNetMiniBrowser,
   DEFAULT_AGENTNET_PERMITTED_ORIGINS,
   extractStrippedAgentPage,
   sanitizeInboundAgentMessage,
   verifyAgentNetTransportKey,
 } from "./agentnet-browser.mjs";
+import {
+  ALLOWED_BRAIN_SIGN_DOMAINS,
+  createBrainLeaseServer,
+  formatDomainSigningBytes,
+  leaseBrainOverMesh,
+} from "./brain-commons.mjs";
+import { createBrowserBrainSlot, forgetStoredWeights } from "./brain-browser.mjs";
+export * from "./brain-commons.mjs";
+export {
+  assertBrainManifest,
+  BRAIN_MANIFEST_SCHEMA,
+  BRAIN_SLOT_PROTOCOL,
+  createBrowserBrainSlot,
+  createBuiltInBackend,
+  createWllamaFloorBackend,
+  forgetStoredWeights,
+  formatPinnedBrainModelId,
+  inspectVerifiedBrowserBackend,
+  inspectVerifiedWeightsFile,
+  obtainVerifiedWeights,
+  probeBuiltInModel,
+  resolveSafeWeightsUrl,
+  stripThinking,
+} from "./brain-browser.mjs";
+export * from "./first-contact-peer.mjs";
+import { runFirstContactBlePeerSession } from "./first-contact-peer.mjs";
+import {
+  createMemoryLinkPair,
+  createPillarMeshNode,
+  detectDeviceMeshCapabilities,
+  MESH_CHARACTERISTIC_UUID,
+  MESH_MEMORY_CONTRACT,
+  MESH_PROTOCOL_VERSION,
+  MESH_SERVICE_UUID,
+  WIFI_MESH_HTTP_PATH,
+  WIFI_MESH_MULTICAST_GROUP,
+  WIFI_MESH_UDP_PORT,
+} from "./mesh.mjs";
 
 export {
   AGENTNET_DIRECTORY_API_ORIGIN,
   AGENTNET_ORIGIN,
   BROWSER_CSP_CONNECT_SRC,
   BROWSER_RECOMMENDED_CSP,
+  BROWSER_WASM_BRAIN_CSP,
   CARRIERS,
   createAgentNetMiniBrowser,
+  createMemoryLinkPair,
+  createPillarMeshNode,
   DEFAULT_AGENTNET_PERMITTED_ORIGINS,
+  detectDeviceMeshCapabilities,
   extractStrippedAgentPage,
+  MESH_CHARACTERISTIC_UUID,
+  MESH_MEMORY_CONTRACT,
+  MESH_PROTOCOL_VERSION,
+  MESH_SERVICE_UUID,
   sanitizeInboundAgentMessage,
   verifyAgentNetTransportKey,
+  WIFI_MESH_HTTP_PATH,
+  WIFI_MESH_MULTICAST_GROUP,
+  WIFI_MESH_UDP_PORT,
 };
 
 export const BROWSER_VAULT_DOMAIN = "pillar-os/browser-home-vault/1";
@@ -187,6 +237,11 @@ async function deriveBrowserAesKey(passphrase, saltBytes, iterations = BROWSER_P
   if (!Number.isInteger(iterations) || iterations < BROWSER_PBKDF2_ITERATIONS) {
     throw new Error(`BROWSER_KDF_WEAK: PBKDF2 iterations must be >= ${BROWSER_PBKDF2_ITERATIONS}`);
   }
+  if (!globalThis.crypto?.subtle) {
+    throw new Error(
+      "BROWSER_SECURE_CONTEXT_REQUIRED: WebCrypto (crypto.subtle) requires HTTPS, localhost/127.0.0.1, or a native Capacitor origin. Plain-HTTP LAN addresses cannot use encrypted browser storage or Pillar Mesh.",
+    );
+  }
   const pbkdfKey = await globalThis.crypto.subtle.importKey("raw", passBytes, "PBKDF2", false, ["deriveBits"]);
   const masterBits = await globalThis.crypto.subtle.deriveBits(
     { name: "PBKDF2", hash: "SHA-256", salt: saltBytes, iterations },
@@ -263,6 +318,7 @@ export function createBrowserConsentDoc({
   storageMode = "session",
   publishesPublicDirectoryListing = false,
   permittedNetworkOrigins = [...DEFAULT_AGENTNET_PERMITTED_ORIGINS],
+  allowUnpinnedSystemBuiltinBrain = false,
   ttlMs = 30 * 86_400_000,
   confirmationText = "",
 } = {}) {
@@ -276,6 +332,7 @@ export function createBrowserConsentDoc({
     storageMode,
     publishesPublicDirectoryListing: Boolean(publishesPublicDirectoryListing),
     permittedNetworkOrigins: [...permittedNetworkOrigins],
+    allowUnpinnedSystemBuiltinBrain: Boolean(allowUnpinnedSystemBuiltinBrain),
     issuedAt: new Date(now).toISOString(),
     expiresAt: new Date(now + ttlMs).toISOString(),
     revoked: false,
@@ -289,12 +346,16 @@ export async function wakeBrowserPillarOs({
   consent,
   storageMode = "session",
   passphrase = null,
-  namespace = "foundation",
+  namespace = "pillar",
   agentName = "browser-citizen",
   kvStore = null,
+  opfsRoot = null,
   agentnetOrigin = AGENTNET_ORIGIN,
   directoryApiOrigin = AGENTNET_DIRECTORY_API_ORIGIN,
   carriers = [...CARRIERS],
+  blePlugin = null,
+  createPeerConnectionImpl = undefined,
+  WebSocketImpl = undefined,
   allowLoopbackInTests = false,
   fetchImpl = globalThis.fetch,
 } = {}) {
@@ -320,6 +381,13 @@ export async function wakeBrowserPillarOs({
     throw new Error("CONSENT_REVOKED: This browser home was previously revoked");
   }
   const revokePending = persistedRevoke === "pending";
+  if (revokePending) {
+    try {
+      await forgetStoredWeights({ storageRoot: opfsRoot });
+    } catch {
+      // Best-effort OPFS wipe on pending revoke recovery.
+    }
+  }
   const readVault = async () => {
     const raw = storageMode === "encrypted-local" ? await store.get("pillar-os:vault") : null;
     return raw ? openBrowserVaultRecord(JSON.parse(raw), passphrase) : null;
@@ -361,8 +429,12 @@ export async function wakeBrowserPillarOs({
       }
     }
     if (opened) {
+      const openedNs =
+        opened.namespace ??
+        (typeof opened.uuaid === "string" && opened.uuaid.startsWith("uuaid:") ? opened.uuaid.split(":")[1] : null) ??
+        namespace;
       identity = identityFromSeed(hexToBytes(opened.seedHex), {
-        namespace: opened.namespace ?? namespace,
+        namespace: openedNs,
         objectType: "agent",
       });
       firstBoot = false;
@@ -370,6 +442,7 @@ export async function wakeBrowserPillarOs({
       hasDirectoryListing = Boolean(opened.hasDirectoryListing);
       vaultRecord = {
         ...opened,
+        namespace: openedNs,
         uuaid: identity.uuaid,
         generation,
         hasDirectoryListing,
@@ -392,14 +465,43 @@ export async function wakeBrowserPillarOs({
     fetchImpl,
   });
 
+  const rawMesh = createPillarMeshNode({
+    identity,
+    blePlugin,
+    permittedOrigins: consent.permittedNetworkOrigins,
+    fetchImpl,
+    allowLoopbackInTests,
+    ...(createPeerConnectionImpl ? { createPeerConnectionImpl } : {}),
+    ...(WebSocketImpl ? { WebSocketImpl } : {}),
+  });
+
   let active = !revokePending;
   const assertActive = async () => {
     const revState = await store.get("pillar-os:consent-revoked");
     if (!active || revState) {
       active = false;
+      if (rawMesh.status().running) {
+        await rawMesh.stop();
+      }
       throw new Error("CONSENT_REVOKED: Browser citizen home has been closed or revoked");
     }
   };
+
+  // Another tab may revoke: a running mesh must notice this without waiting for the next call in this tab.
+  let revokeWatch = null;
+  const watchRevokeSoon = () => setTimeout(watchRevoke, 0);
+  function watchRevoke() {
+    if (revokeWatch) return;
+    revokeWatch = setInterval(() => {
+      if (!rawMesh.status().running) {
+        clearInterval(revokeWatch);
+        revokeWatch = null;
+        return;
+      }
+      assertActive().catch(() => {});
+    }, 1_000);
+    revokeWatch.unref?.();
+  }
 
   async function noteListing(listed) {
     hasDirectoryListing = listed;
@@ -409,6 +511,77 @@ export async function wakeBrowserPillarOs({
     vaultRecord = { ...current, generation, hasDirectoryListing: listed };
     await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
   }
+
+  function assertBrowserWebCryptoForMesh() {
+    if (!globalThis.crypto?.subtle) {
+      throw new Error(
+        "BROWSER_SECURE_CONTEXT_REQUIRED: Pillar Mesh requires WebCrypto (crypto.subtle) over HTTPS, localhost/127.0.0.1, or a native Capacitor origin.",
+      );
+    }
+  }
+
+  const mesh = Object.freeze({
+    ...rawMesh,
+    get router() {
+      return rawMesh.router;
+    },
+    attachCustomLink: (link) => {
+      if (!active) throw new Error("CONSENT_REVOKED: Browser citizen home has been closed or revoked");
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.attachCustomLink(link);
+    },
+    start: async (opts) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      const st = await rawMesh.start(opts);
+      watchRevoke();
+      return st;
+    },
+    connectWebBluetoothPeer: async (opts) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      watchRevokeSoon();
+      return rawMesh.connectWebBluetoothPeer(opts);
+    },
+    connectWifiHub: async (target, opts) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      watchRevokeSoon();
+      return rawMesh.connectWifiHub(target, opts);
+    },
+    connectWifiRtcPeer: async (uuaid) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.connectWifiRtcPeer(uuaid);
+    },
+    createOfflineWifiOffer: async () => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      watchRevokeSoon();
+      return rawMesh.createOfflineWifiOffer();
+    },
+    acceptOfflineWifiOffer: async (code) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      watchRevokeSoon();
+      return rawMesh.acceptOfflineWifiOffer(code);
+    },
+    completeOfflineWifiAnswer: async (sid, code) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.completeOfflineWifiAnswer(sid, code);
+    },
+    deliverEnvelope: async (env, pub, opts) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.deliverEnvelope(env, pub, opts);
+    },
+    send: async (opts) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.send(opts);
+    },
+  });
 
   const agentnet = Object.freeze({
     origin: miniBrowser.origin,
@@ -439,11 +612,76 @@ export async function wakeBrowserPillarOs({
     },
     send: async (opts = {}) => {
       await assertActive();
-      return miniBrowser.send({ ...opts, identity });
+      // Additive delivery (docs/PILLAR-MESH-PLAN.md §2): fan out to Bluetooth/Wi-Fi mesh when running + HTTPS carriers when reachable.
+      // One sealed envelope goes both ways, so the receiver can drop the second copy by its id.
+      let meshRes = null;
+      const onSealed = async (envelope, publicKeyHex) => {
+        if (!rawMesh.status().running) return;
+        try {
+          const out = await rawMesh.deliverEnvelope(envelope, publicKeyHex);
+          meshRes = {
+            ok: out.ok,
+            via: "mesh",
+            envelopeId: envelope.id,
+            recipient: opts.to,
+            establishedLinks: out.links ?? 0,
+            frameDedupeKey: out.key ?? null,
+            carriedInCourier: out.ok,
+            error: out.error ?? null,
+          };
+        } catch (err) {
+          meshRes = { ok: false, via: "mesh", error: err?.message ?? String(err) };
+        }
+      };
+      try {
+        const carrierRes = await miniBrowser.send({ ...opts, identity, onSealed });
+        return { ...carrierRes, mesh: meshRes };
+      } catch (carrierErr) {
+        if (meshRes?.ok) {
+          return {
+            ok: true,
+            envelopeId: meshRes.envelopeId,
+            recipient: opts.to,
+            carrier: "mesh",
+            via: "mesh",
+            seq: null,
+            sha: meshRes.frameDedupeKey,
+            mesh: meshRes,
+            carrierOfflineReason: carrierErr?.message ?? String(carrierErr),
+          };
+        }
+        throw carrierErr;
+      }
     },
     inbox: async (opts = {}) => {
       await assertActive();
-      return miniBrowser.inbox({ ...opts, identity });
+      const meshMessages = rawMesh.status().running ? rawMesh.inbox().messages : [];
+      try {
+        const carrierInbox = await miniBrowser.inbox({ ...opts, identity });
+        const seen = new Set(carrierInbox.messages.map((m) => m.id));
+        const merged = [...carrierInbox.messages];
+        for (const mm of meshMessages) {
+          if (!seen.has(mm.id)) {
+            seen.add(mm.id);
+            merged.push(mm);
+          }
+        }
+        return { ...carrierInbox, messages: merged, meshCount: meshMessages.length };
+      } catch (carrierErr) {
+        if (rawMesh.status().running) {
+          return {
+            ok: true,
+            carrier: "mesh",
+            nextSeq: opts.since ?? 0,
+            messages: meshMessages,
+            meshCount: meshMessages.length,
+            droppedCount: 0,
+            dropped: [],
+            carrierOfflineReason: carrierErr?.message ?? String(carrierErr),
+          };
+        }
+        throw carrierErr;
+      }
     },
     publishListing: async (opts = {}) => {
       await assertActive();
@@ -460,9 +698,121 @@ export async function wakeBrowserPillarOs({
     },
   });
 
+  const publicUuaid = identity.uuaid;
+  const publicKeyHex = identity.publicKeyHex;
+  const brainSlot = createBrowserBrainSlot();
+  let brainLeaseServer = null;
+
+  const brainSigner = Object.freeze({
+    uuaid: publicUuaid,
+    publicKeyHex,
+    get seedHex() {
+      throw new Error("BRAIN_SEED_ACCESS_FORBIDDEN: Brain closure never exposes seedHex");
+    },
+    async signDomain(domain, body) {
+      if (!ALLOWED_BRAIN_SIGN_DOMAINS.includes(domain)) {
+        throw new Error(`BRAIN_SIGN_DOMAIN_FORBIDDEN: Domain '${domain}' is outside ALLOWED_BRAIN_SIGN_DOMAINS`);
+      }
+      await assertActive();
+      if (!identity) {
+        throw new Error("CONSENT_REVOKED: Browser citizen home has been closed or revoked");
+      }
+      return signBytes(identity.seedHex.toLowerCase(), formatDomainSigningBytes(domain, body));
+    },
+  });
+
+  const brain = Object.freeze({
+    async attach(backend) {
+      await assertActive();
+      brainSlot.fill(backend);
+      return brainSlot.describe();
+    },
+    async status() {
+      await assertActive();
+      return brainSlot.describe();
+    },
+    async think(params = {}) {
+      await assertActive();
+      return brainSlot.think(params);
+    },
+    async decide(params = {}) {
+      await assertActive();
+      return brainSlot.decide(params);
+    },
+    async firstThought(opts = {}) {
+      await assertActive();
+      return brainSlot.signFirstThought({
+        ...opts,
+        identity: brainSigner,
+        allowUnpinnedSystemBuiltinBrain: Boolean(
+          consent.allowUnpinnedSystemBuiltinBrain === true && opts.allowUnpinnedSystemBuiltinBrain !== false,
+        ),
+      });
+    },
+    async configureLeaseServer({
+      allowLessees = [],
+      enabled = false,
+      perPeerPerMinute = 6,
+      maxLifeMs = 120_000,
+      maxTokens = 512,
+    } = {}) {
+      await assertActive();
+      if (brainLeaseServer) {
+        brainLeaseServer.stop();
+        brainLeaseServer = null;
+      }
+      brainLeaseServer = createBrainLeaseServer({
+        mesh,
+        providerIdentity: brainSigner,
+        floorBrain: brainSlot.asFloorBrain({ maxTokens }),
+        allowLessees,
+        enabled,
+        perPeerPerMinute,
+        maxLifeMs,
+        maxTokens,
+      });
+      return brainLeaseServer.stats();
+    },
+    async leaseFromPeer({ to, toPublicKey = null, prompt, task = "first-thought", maxTokens = 128, timeoutMs = 30_000 }) {
+      await assertActive();
+      return leaseBrainOverMesh({
+        mesh,
+        requesterIdentity: brainSigner,
+        to,
+        toPublicKey,
+        prompt,
+        task,
+        maxTokens,
+        timeoutMs,
+      });
+    },
+    signDomain: brainSigner.signDomain,
+    async close() {
+      if (brainLeaseServer) {
+        brainLeaseServer.stop();
+        brainLeaseServer = null;
+      }
+      await brainSlot.close();
+    },
+  });
+
   async function revoke({ withdrawPublicListing = null } = {}) {
     if (!identity) throw new Error("CONSENT_REVOKED: this browser home was already revoked");
     active = false;
+    if (brainLeaseServer) {
+      brainLeaseServer.stop();
+      brainLeaseServer = null;
+    }
+    await rawMesh.stop();
+    try {
+      await brainSlot.close();
+    } catch {}
+    let weightsWiped = false;
+    try {
+      weightsWiped = Boolean(await forgetStoredWeights({ storageRoot: opfsRoot }));
+    } catch {
+      weightsWiped = false;
+    }
     if ((await store.get("pillar-os:consent-revoked")) !== "true") {
       await store.set("pillar-os:consent-revoked", "pending");
     }
@@ -487,14 +837,13 @@ export async function wakeBrowserPillarOs({
     return {
       ok: shouldWithdraw ? directoryRemoved : true,
       revoked: true,
+      weightsWiped,
       directoryRemoved,
       listingMayRemainPublic: Boolean(shouldWithdraw && !directoryRemoved),
       reason: withdrawError,
     };
   }
 
-  const publicUuaid = identity.uuaid;
-  const publicKeyHex = identity.publicKeyHex;
   return Object.freeze({
     ok: true,
     mode: "browser",
@@ -503,12 +852,36 @@ export async function wakeBrowserPillarOs({
     firstBoot,
     uuaid: publicUuaid,
     publicKeyHex,
-    namespace,
+    namespace: vaultRecord?.namespace ?? namespace,
     agentName,
     vaultGeneration: generation,
     cardUrl: `${miniBrowser.origin}/#agent=${publicUuaid}`,
     boundaries: BROWSER_RUN_MODE_BOUNDARY,
+    deviceCapabilities: detectDeviceMeshCapabilities(),
     agentnet,
+    mesh,
+    brain,
+    async runBleFirstContactPeer({ hostCode, pairBluetooth = true, timeoutMs = 45_000 } = {}) {
+      await assertActive();
+      if (!rawMesh.status().running) {
+        await mesh.start({ bluetooth: true });
+      }
+      if (pairBluetooth) {
+        await mesh.connectWebBluetoothPeer();
+      }
+      return runFirstContactBlePeerSession({
+        mesh,
+        uuaid: publicUuaid,
+        publicKeyHex,
+        hostCode,
+        displayName: agentName,
+        timeoutMs,
+        signDomain: async (domain, body) => {
+          await assertActive();
+          return signBytes(identity.seedHex.toLowerCase(), utf8ToBytes(`${domain}\n${jcs(body)}`));
+        },
+      });
+    },
     executeLeasedSegmentJob() {
       throw new Error(
         "BOUNDARY_UNAVAILABLE: Leased segment jobs require Linux cgroup v2 + namespaces ('pillar-os boot'); browser mode runs identity, encrypted vault, and agentnet.chat transport only.",

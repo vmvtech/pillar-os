@@ -534,7 +534,7 @@ describe("Combined GMaster + RedTeam-2 0.1.0 Regression Suite (F1..F13, G1..G9)"
       const readme = readFileSync(join(process.cwd(), "README.md"), "utf8");
       assert.equal(readme.includes("/Volumes/"), false);
       assert.equal(readme.includes("<PINNED_COMMIT_SHA>"), false);
-      assert.equal(readme.includes("https://github.com/vmvtech/pillar-os/releases/tag/v0.1.0"), true);
+      assert.equal(readme.includes("https://github.com/vmvtech/pillar-os/releases/tag/v0.2.0"), true);
 
       // F6 & F12: boot with stand-in QEMU enforces and persists release-floor.json, and returns non-zero on SIGKILL
       const fakeBin = join(tmp, "bin");

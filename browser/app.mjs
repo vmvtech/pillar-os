@@ -11,6 +11,12 @@ import {
   createAgentNetMiniBrowser,
   createBrowserConsentDoc,
   createMemoryKvStore,
+  createMemoryLinkPair,
+  createPillarMeshNode,
+  detectDeviceMeshCapabilities,
+  MESH_CHARACTERISTIC_UUID,
+  MESH_MEMORY_CONTRACT,
+  MESH_SERVICE_UUID,
   wakeBrowserPillarOs,
 } from "./pillar-browser-runtime.mjs";
 
@@ -25,16 +31,27 @@ const readOnlyMiniBrowser = createAgentNetMiniBrowser({
 
 let activeHome = null;
 
+const deviceCapabilities = detectDeviceMeshCapabilities();
+
 // Expose `window.pillarOs` immediately so any AI agent controlling a mobile or desktop
-// browser has an instant stripped-down `agentnet.chat` API on page load.
+// browser has an instant stripped-down `agentnet.chat` API and Pillar BLE/Wi-Fi Mesh surface on page load.
 const pillarOsGlobal = {
-  version: "0.1.0",
+  version: "0.2.0",
   mode: "browser",
   recommendedCsp: BROWSER_RECOMMENDED_CSP,
   boundaries: BROWSER_RUN_MODE_BOUNDARY,
+  capabilities: deviceCapabilities,
+  meshConstants: Object.freeze({
+    serviceUuid: MESH_SERVICE_UUID,
+    characteristicUuid: MESH_CHARACTERISTIC_UUID,
+    memoryContract: MESH_MEMORY_CONTRACT,
+  }),
   readOnlyAgentnet: readOnlyMiniBrowser,
   get agentnet() {
     return activeHome ? activeHome.agentnet : readOnlyMiniBrowser;
+  },
+  get mesh() {
+    return activeHome ? activeHome.mesh : null;
   },
   get home() {
     return activeHome;
@@ -42,6 +59,9 @@ const pillarOsGlobal = {
   createAgentNetMiniBrowser,
   createBrowserConsentDoc,
   createMemoryKvStore,
+  createMemoryLinkPair,
+  createPillarMeshNode,
+  detectDeviceMeshCapabilities,
   async wake(options = {}) {
     const consent =
       options.consent ??
@@ -351,6 +371,132 @@ $("btn-poll-inbox").addEventListener("click", async () => {
   }
 });
 
-if (globalThis.location?.hash?.startsWith("#agent=")) {
+$("mesh-capabilities").textContent = JSON.stringify(deviceCapabilities, null, 2);
+
+function renderMeshStatus(extra = null) {
+  const box = $("mesh-status-box");
+  if (!activeHome) {
+    box.textContent = "Wake a citizen home first, then enable Bluetooth or Wi-Fi mesh.";
+    return;
+  }
+  const st = activeHome.mesh.status();
+  box.textContent = JSON.stringify(extra ? { ...st, lastAction: extra } : st, null, 2);
+}
+
+$("btn-mesh-start").addEventListener("click", async () => {
+  if (!activeHome) {
+    $("mesh-status-box").textContent = "Wake a citizen home in the Citizen tab first.";
+    return;
+  }
+  try {
+    const st = await activeHome.mesh.start({ bluetooth: true });
+    renderMeshStatus(st);
+  } catch (err) {
+    $("mesh-status-box").textContent = err?.message ?? String(err);
+  }
+});
+
+$("btn-mesh-stop").addEventListener("click", async () => {
+  if (!activeHome) return;
+  try {
+    const st = await activeHome.mesh.stop();
+    renderMeshStatus(st);
+  } catch (err) {
+    $("mesh-status-box").textContent = err?.message ?? String(err);
+  }
+});
+
+$("btn-mesh-ble-pair").addEventListener("click", async () => {
+  if (!activeHome) {
+    $("mesh-status-box").textContent = "Wake a citizen home first.";
+    return;
+  }
+  try {
+    const paired = await activeHome.mesh.connectWebBluetoothPeer();
+    renderMeshStatus(paired);
+  } catch (err) {
+    $("mesh-status-box").textContent = err?.message ?? String(err);
+  }
+});
+
+$("btn-mesh-wifi-hub").addEventListener("click", async () => {
+  if (!activeHome) {
+    $("mesh-status-box").textContent = "Wake a citizen home first.";
+    return;
+  }
+  try {
+    const linked = await activeHome.mesh.connectWifiHub();
+    renderMeshStatus(linked);
+  } catch (err) {
+    $("mesh-status-box").textContent = err?.message ?? String(err);
+  }
+});
+
+$("btn-wifi-offer").addEventListener("click", async () => {
+  if (!activeHome) {
+    $("mesh-status-box").textContent = "Wake a citizen home first.";
+    return;
+  }
+  try {
+    const res = await activeHome.mesh.createOfflineWifiOffer();
+    $("wifi-session-id").value = res.sessionId;
+    $("wifi-signal-code").value = res.offerCode;
+    renderMeshStatus({ step: "offer-created", sessionId: res.sessionId });
+  } catch (err) {
+    $("mesh-status-box").textContent = err?.message ?? String(err);
+  }
+});
+
+$("btn-wifi-accept").addEventListener("click", async () => {
+  if (!activeHome) {
+    $("mesh-status-box").textContent = "Wake a citizen home first.";
+    return;
+  }
+  try {
+    const res = await activeHome.mesh.acceptOfflineWifiOffer($("wifi-signal-code").value);
+    $("wifi-session-id").value = res.sessionId;
+    $("wifi-signal-code").value = res.answerCode;
+    renderMeshStatus({ step: "answer-created", sessionId: res.sessionId });
+  } catch (err) {
+    $("mesh-status-box").textContent = err?.message ?? String(err);
+  }
+});
+
+$("btn-wifi-complete").addEventListener("click", async () => {
+  if (!activeHome) {
+    $("mesh-status-box").textContent = "Wake a citizen home first.";
+    return;
+  }
+  try {
+    const res = await activeHome.mesh.completeOfflineWifiAnswer(
+      $("wifi-session-id").value.trim(),
+      $("wifi-signal-code").value.trim(),
+    );
+    renderMeshStatus({ step: "wifi-p2p-connecting", ...res });
+  } catch (err) {
+    $("mesh-status-box").textContent = err?.message ?? String(err);
+  }
+});
+
+if ($("btn-ble-first-contact-drill")) {
+  $("btn-ble-first-contact-drill").addEventListener("click", async () => {
+    if (!activeHome) {
+      $("mesh-status-box").textContent = "Wake a citizen home first.";
+      return;
+    }
+    try {
+      const code = $("ble-drill-host-code")?.value?.trim() ?? "";
+      const res = await activeHome.runBleFirstContactPeer({ hostCode: code, pairBluetooth: true });
+      $("mesh-status-box").textContent = JSON.stringify(res.log, null, 2);
+    } catch (err) {
+      $("mesh-status-box").textContent = err?.message ?? String(err);
+    }
+  });
+}
+
+if (globalThis.location?.hash?.startsWith("#drill=") && $("ble-drill-host-code")) {
+  $("ble-drill-host-code").value = decodeURIComponent(globalThis.location.hash.slice("#drill=".length));
+  switchTab("mesh");
+} else if (globalThis.location?.hash?.startsWith("#agent=")) {
   runBrowse(globalThis.location.hash);
 }

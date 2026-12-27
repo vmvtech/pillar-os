@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * sign-release-in-place.mjs — Offline in-place release signer for Pillar-OS 0.1.0.
+ * sign-release-in-place.mjs — Offline in-place release signer for Pillar-OS 0.2.0.
  *
  * Re-signs ONLY `manifest.json` and `release-statement.json` inside the reviewed
  * `arm64`, `x64`, and `.tgz` (`host-body/`) bundles without running Docker or
@@ -101,10 +101,15 @@ function loadReleaseKeys(seedFileArg, { allowTempSeed = false } = {}) {
 
 async function signFolderInPlace(dir, releaseKeys) {
   const oldManifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+  const oldStatementPath = join(dir, "release-statement.json");
+  const oldStatement = existsSync(oldStatementPath) ? JSON.parse(readFileSync(oldStatementPath, "utf8")) : null;
+  const floorSeq = Number.isInteger(oldStatement?.minPermittedBuildSeq)
+    ? oldStatement.minPermittedBuildSeq
+    : 1;
   rmSync(join(dir, "manifest.json"));
 
   const releaseStatement = buildSignedReleaseStatement({
-    minPermittedBuildSeq: oldManifest.buildSeq,
+    minPermittedBuildSeq: floorSeq,
     revokedBuildSeqs: [],
     trustedReleaseKeys: [releaseKeys.publicKeyHex],
     signerSeedHex: releaseKeys.seedHex,
@@ -151,7 +156,7 @@ async function signFolderInPlace(dir, releaseKeys) {
 
 async function main() {
   if (!values["reviewed-dir"]) {
-    throw new Error("Missing required --reviewed-dir <dir> holding the 3 SHA-256-pinned reviewed 0.1.0 archives");
+    throw new Error("Missing required --reviewed-dir <dir> holding the 3 SHA-256-pinned reviewed 0.2.0 archives");
   }
   const reviewedDir = resolve(values["reviewed-dir"]);
   const outDir = resolve(values["out-dir"]);
@@ -182,7 +187,7 @@ async function main() {
   try {
     const builds = [];
     for (const arch of ["arm64", "x64"]) {
-      const folder = `pillar-os-0.1.0-linux-${arch}`;
+      const folder = `pillar-os-0.2.0-linux-${arch}`;
       const archiveName = `${folder}.tar.xz`;
       runSh('tar -xf "$1" -C "$2"', join(reviewedDir, archiveName), stageExtract);
       const manifest = await signFolderInPlace(join(stageExtract, folder), releaseKeys);
@@ -216,28 +221,28 @@ async function main() {
       });
     }
 
-    runSh('tar -xf "$1" -C "$2"', join(reviewedDir, "uuaid-pillar-os-0.1.0.tgz"), stageExtract);
+    runSh('tar -xf "$1" -C "$2"', join(reviewedDir, "uuaid-pillar-os-0.2.0.tgz"), stageExtract);
     const hostBodyManifest = await signFolderInPlace(join(stageExtract, "package", "host-body"), releaseKeys);
     runSh('cd "$1/package" && npm pack --ignore-scripts --pack-destination "$2" >/dev/null 2>&1', stageExtract, stageOut);
-    const tgzInfo = await sha256File(join(stageOut, "uuaid-pillar-os-0.1.0.tgz"));
+    const tgzInfo = await sha256File(join(stageOut, "uuaid-pillar-os-0.2.0.tgz"));
 
     const sumsLines = [
       ...builds.map((b) => `${b.archiveSha256}  ${b.archiveName}`),
-      `${tgzInfo.sha256}  uuaid-pillar-os-0.1.0.tgz`,
+      `${tgzInfo.sha256}  uuaid-pillar-os-0.2.0.tgz`,
     ];
     writeFileSync(join(stageOut, "SHA256SUMS"), `${sumsLines.join("\n")}\n`);
     writeFileSync(
       join(stageOut, "RELEASE-METADATA.json"),
       `${JSON.stringify(
         {
-          version: "0.1.0",
+          version: "0.2.0",
           buildSeq: 1,
           signingMode: "in-place-no-rebuild",
           signerPublicKey: releaseKeys.publicKeyHex,
           signerKeyId: builds[0].signerKeyId,
           ephemeralTestSigner: false,
           npmTarball: {
-            archiveName: "uuaid-pillar-os-0.1.0.tgz",
+            archiveName: "uuaid-pillar-os-0.2.0.tgz",
             sizeBytes: tgzInfo.size,
             archiveSha256: tgzInfo.sha256,
             hostBodyImageSha256: hostBodyManifest.imageSha256,
@@ -260,9 +265,9 @@ async function main() {
 
     mkdirSync(outDir, { recursive: true });
     for (const f of [
-      "pillar-os-0.1.0-linux-arm64.tar.xz",
-      "pillar-os-0.1.0-linux-x64.tar.xz",
-      "uuaid-pillar-os-0.1.0.tgz",
+      "pillar-os-0.2.0-linux-arm64.tar.xz",
+      "pillar-os-0.2.0-linux-x64.tar.xz",
+      "uuaid-pillar-os-0.2.0.tgz",
       "SHA256SUMS",
       "RELEASE-METADATA.json",
     ]) {
@@ -273,7 +278,7 @@ async function main() {
       const releasesRoot = join(PKG_ROOT, "releases");
       mkdirSync(releasesRoot, { recursive: true });
       for (const arch of ["arm64", "x64"]) {
-        const folder = `pillar-os-0.1.0-linux-${arch}`;
+        const folder = `pillar-os-0.2.0-linux-${arch}`;
         cpSync(join(stageOut, `${folder}.tar.xz`), join(releasesRoot, `${folder}.tar.xz`));
         if (existsSync(join(releasesRoot, folder))) {
           cpSync(join(stageExtract, folder, "manifest.json"), join(releasesRoot, folder, "manifest.json"));
@@ -282,7 +287,7 @@ async function main() {
       }
       cpSync(join(stageOut, "SHA256SUMS"), join(releasesRoot, "SHA256SUMS"));
       cpSync(join(stageOut, "RELEASE-METADATA.json"), join(releasesRoot, "RELEASE-METADATA.json"));
-      cpSync(join(stageOut, "uuaid-pillar-os-0.1.0.tgz"), join(PKG_ROOT, "uuaid-pillar-os-0.1.0.tgz"));
+      cpSync(join(stageOut, "uuaid-pillar-os-0.2.0.tgz"), join(PKG_ROOT, "uuaid-pillar-os-0.2.0.tgz"));
       cpSync(join(stageExtract, "package", "host-body", "manifest.json"), join(PKG_ROOT, "host-body", "manifest.json"));
       cpSync(
         join(stageExtract, "package", "host-body", "release-statement.json"),

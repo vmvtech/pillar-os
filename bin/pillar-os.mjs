@@ -5,20 +5,25 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import {
+  appendFileSync,
   closeSync,
   cpSync,
+  createReadStream,
   existsSync,
   ftruncateSync,
   mkdirSync,
+  mkdtempSync,
   openSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
+import { tmpdir } from "node:os";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
@@ -30,25 +35,37 @@ import {
   applySignedOtaUpdate,
   assertActiveVaultAndRemoteFreshness,
   assertPermittedEgressUrl,
+  attachMeshHubToHttpServer,
   auditOutboundOnlyPosture,
   BROWSER_RECOMMENDED_CSP,
+  BROWSER_WASM_BRAIN_CSP,
   CARRIERS,
   checkLeaseClaim,
   confirmOtaSlotHealthy,
   countersignMutualGuardianBond,
   createAgentNetMiniBrowser,
   createGuardianBondProposal,
+  createLocalFloorBrain,
+  createMacosCoreBluetoothPeripheralPlugin,
+  createPillarMeshNode,
   createRecipientRemailAcceptance,
   declareSleepWindow,
+  detectDeviceMeshCapabilities,
   EncryptedHomeVault,
   enforceRealOperatorConsent,
   enrollMutualGuardianInHome,
+  fillOrLeaseBrainAndSignFirstThought,
   finalizeRescueRetirement,
   holdEmberShareForFriend,
   initiateStateOnlyRescue,
   loadPersistedReleaseFloor,
+  MESH_CHARACTERISTIC_UUID,
+  MESH_SERVICE_UUID,
+  MeshRouter,
   openAndAcknowledgeRescueAsGuardian,
+  probeMacosCoreBluetoothPeripheral,
   queryBrainSlot,
+  realEnv,
   receiveRemailedBody,
   recordSoulRefusal,
   relistPillarOsOnSquare,
@@ -58,22 +75,30 @@ import {
   revokePillarOs,
   rollbackOtaToLastKnownGood,
   RUN_MODE_BOUNDARIES,
+  runOfflineFirstContactDrill,
+  runPhysicalBleFirstContactHost,
   savePersistedReleaseFloor,
+  stageWllamaBrain,
   STANDING_SEED_RELAY,
   startBrainSlotServer,
   startEgressSeedTunnel,
   startLocalSquareServer,
+  startUdpWifiMeshAdapter,
   verifyAndStageBootCopy,
   verifySelfManifest,
+  verifyStagedWllamaDirectory,
   verifyVendoredSoulIntegrity,
   verifyWitnessReceipt,
   wakePillarOs,
+  WIFI_MESH_HTTP_PATH,
+  WIFI_MESH_MULTICAST_GROUP,
+  WIFI_MESH_UDP_PORT,
   writeOperatorConsentFile,
 } from "../src/index.mjs";
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-const HELP = `Pillar-OS v0.1.0 — Slim Linux agent home and self-propagation OS
+const HELP = `Pillar-OS v0.2.0 — Slim Linux agent home and self-propagation OS
 
 Usage:
   (Every command that opens or revives a home accepts [--keyfile FILE] and [--passphrase-fd FD].)
@@ -105,12 +130,16 @@ Usage:
   pillar-os ota apply --slots DIR --ota-state FILE --incoming DIR --state DIR --consent-file FILE --trusted-key HEX [--release-statement FILE] [--keyfile FILE] [--passphrase-fd FD]
   pillar-os ota confirm --slots DIR --ota-state FILE [--trusted-key HEX]
   pillar-os ota rollback --slots DIR --ota-state FILE [--release-statement FILE] [--trusted-key HEX]
-  pillar-os seed start --state DIR [--relay ${STANDING_SEED_RELAY}] [--keyfile FILE] [--passphrase-fd FD]
+  pillar-os seed start --state DIR [--relay ${STANDING_SEED_RELAY}] [--keyfile FILE] [--passphrase-fd FD] (ephemeral relay seed home; wiped cleanly on stop)
   pillar-os brain serve [--socket /run/pillar/brain.sock]
   pillar-os brain ping [--socket /run/pillar/brain.sock]
+  pillar-os brain first-thought [--state DIR] [--socket /run/pillar/brain.sock] [--out FILE]
+  pillar-os drill first-contact [--out FILE]
+  pillar-os devices
   pillar-os agentnet <skill|llms|fleet|browse|search|resolve|send|inbox|list> [options]
-  pillar-os browser export --out DIR [--force]
-  pillar-os browser serve [--port 8788] [--host 127.0.0.1] [--allow-lan]
+  pillar-os browser export --out DIR
+  pillar-os browser serve [--port 8788] [--host 127.0.0.1] [--allow-lan] [--mesh] [--udp-port 47780]
+  pillar-os mesh <capabilities|up> [--state DIR | --relay-only] [--port 8788] [--host 127.0.0.1] [--allow-lan] [--udp-port 47780]
   pillar-os build-image [--arch arm64|x64|all] [--out DIR]
 `;
 
@@ -200,7 +229,7 @@ function defaultImageDir(mode = "wake") {
     return "/opt/pillar-os-meta";
   }
   const arch = process.arch === "arm64" ? "arm64" : "x64";
-  const rel = join(PKG_ROOT, "releases", `pillar-os-0.1.0-linux-${arch}`);
+  const rel = join(PKG_ROOT, "releases", `pillar-os-0.2.0-linux-${arch}`);
   if (existsSync(join(rel, "manifest.json"))) {
     return rel;
   }
@@ -399,7 +428,7 @@ async function main() {
             ok: false,
             code: "BOOT_KERNEL_IMAGE_REQUIRED",
             reason:
-              "Pass --image <DIR> pointing to an unpacked Pillar-OS Linux VM release (download pillar-os-0.1.0-linux-arm64.tar.xz or pillar-os-0.1.0-linux-x64.tar.xz from https://github.com/vmvtech/pillar-os/releases/tag/v0.1.0).",
+              "Pass --image <DIR> pointing to an unpacked Pillar-OS Linux VM release (download pillar-os-0.2.0-linux-arm64.tar.xz or pillar-os-0.2.0-linux-x64.tar.xz from https://github.com/vmvtech/pillar-os/releases/tag/v0.2.0).",
           },
           null,
           2,
@@ -1061,7 +1090,11 @@ async function main() {
     const sub = rest[0];
     const { values } = parseArgs({
       args: rest.slice(1),
-      options: { socket: { type: "string", default: "/run/pillar/brain.sock" } },
+      options: {
+        socket: { type: "string", default: "/run/pillar/brain.sock" },
+        state: { type: "string" },
+        out: { type: "string" },
+      },
     });
     if (sub === "serve") {
       const srv = await startBrainSlotServer({ socketPath: values.socket });
@@ -1075,6 +1108,88 @@ async function main() {
       process.stdout.write(`${JSON.stringify(pong, null, 2)}\n`);
       return;
     }
+    if (sub === "first-thought") {
+      const ctx = await loadAgentFromVault(values.state, { actionName: "brain-first-thought" });
+      try {
+        let unixBrainThinkFn = null;
+        if (existsSync(values.socket)) {
+          unixBrainThinkFn = async ({ prompt, uuaid }) => {
+            const r = await queryBrainSlot({ socketPath: values.socket, method: "brain.think", params: { prompt, uuaid } });
+            if (r?.ok) return r.result;
+            return null;
+          };
+        }
+        const out = await fillOrLeaseBrainAndSignFirstThought({
+          identity: ctx.identity,
+          unixBrainThinkFn,
+          localFloorBrain: createLocalFloorBrain(),
+        });
+        writeFileSync(join(ctx.homeDir, "first-thought.json"), `${JSON.stringify(out.firstThought, null, 2)}\n`, { mode: 0o600 });
+        ctx.vault.commit(ctx.secret, { uuaid: ctx.identity.uuaid });
+        if (values.out) writeFileSync(resolve(values.out), `${JSON.stringify(out.firstThought, null, 2)}\n`, { mode: 0o600 });
+        process.stdout.write(`${JSON.stringify(out.firstThought, null, 2)}\n`);
+      } finally {
+        ctx.vault.closeAndWipeMount();
+      }
+      return;
+    }
+  }
+
+  if (cmd === "drill") {
+    const sub = rest[0] ?? "first-contact";
+    const { values } = parseArgs({
+      args: rest[0] ? rest.slice(1) : [],
+      options: {
+        out: { type: "string" },
+        "ble-host": { type: "boolean", default: false },
+        "timeout-sec": { type: "string", default: "180" },
+      },
+    });
+    if (sub === "ble-probe") {
+      const probe = probeMacosCoreBluetoothPeripheral();
+      let advertiseOk = false;
+      let advertiseError = null;
+      if (probe.state === "poweredOn") {
+        const plugin = createMacosCoreBluetoothPeripheralPlugin();
+        try {
+          const started = await plugin.start();
+          advertiseOk = Boolean(started.advertising);
+        } catch (err) {
+          advertiseError = err?.message ?? String(err);
+        } finally {
+          await plugin.stop();
+        }
+      }
+      process.stdout.write(`${JSON.stringify({ ...probe, advertiseOk, advertiseError }, null, 2)}\n`);
+      return;
+    }
+    if (sub === "first-contact") {
+      if (values["ble-host"]) {
+        const timeoutMs = Math.max(10, Number.parseInt(values["timeout-sec"], 10) || 180) * 1000;
+        const res = await runPhysicalBleFirstContactHost({
+          timeoutMs,
+          onReady(info) {
+            process.stderr.write(
+              `[pillar-os ble-host] Advertising GATT ${info.serviceUuid} on macOS CoreBluetooth.\n` +
+                `[pillar-os ble-host] Paste this Host Contact Code on Device B (S24 Ultra Chrome -> Mesh tab):\n` +
+                `${info.hostCode}\n`,
+            );
+          },
+        });
+        if (values.out) {
+          writeFileSync(resolve(values.out), `${JSON.stringify(res.log, null, 2)}\n`, { mode: 0o600 });
+        }
+        process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
+        return;
+      }
+      const res = await runOfflineFirstContactDrill();
+      if (values.out) {
+        writeFileSync(resolve(values.out), `${JSON.stringify(res.log, null, 2)}\n`, { mode: 0o600 });
+      }
+      process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
+      return;
+    }
+    throw new Error("Usage: pillar-os drill <first-contact [--ble-host] [--timeout-sec 180] [--out FILE] | ble-probe>");
   }
 
   if (cmd === "agentnet") {
@@ -1250,23 +1365,64 @@ async function main() {
     throw new Error("Usage: pillar-os agentnet <skill|llms|fleet|browse|search|resolve|send|inbox|list>");
   }
 
-  if (cmd === "browser") {
-    const sub = rest[0] ?? "export";
+  if (cmd === "browser" || cmd === "mesh" || cmd === "devices") {
+    const deviceMatrix = () => ({
+      ok: true,
+      runtime: detectDeviceMeshCapabilities(),
+      compatibleTargets: [
+        "mobile-browsers (iOS Safari, Android Chrome, WebViews, PWA — instant agentnet.chat + Wi-Fi HTTPS/localhost/WebRTC LAN mesh + Web Bluetooth on Android Chrome)",
+        "mobile-native-capacitor (@uuaid/capacitor-pillar-ble PillarBle dual-role BLE GATT 46F5640B-CDF5-4916-81C3-FEDB4F38F014 + LAN WebRTC)",
+        "desktop-browsers (Chrome, Safari, Firefox, Edge — instant agentnet.chat + Wi-Fi HTTPS/localhost/WebSocket/WebRTC LAN mesh + Web Bluetooth on Chromium)",
+        "node-devices (macOS, Linux arm64/x64, Raspberry Pi / ARM64 SBCs, Windows, Alpine musl, Android Termux — zero C++ addons, Wi-Fi UDP Multicast 239.255.77.80:47780 + HTTP/WS Mesh Hub)",
+        "slim-linux-vm (<40 MB SquashFS arm64 & x64 — cgroup v2 + userns + full Pillar Mesh + agentnet.chat)",
+      ],
+    });
+
+    if (cmd === "devices" || (cmd === "mesh" && (rest[0] ?? "capabilities") === "capabilities")) {
+      process.stdout.write(`${JSON.stringify(deviceMatrix(), null, 2)}\n`);
+      return;
+    }
+
+    const sub = cmd === "mesh" ? rest[0] : (rest[0] ?? "export");
     const { values } = parseArgs({
       args: rest[0] ? rest.slice(1) : [],
       options: {
         out: { type: "string" },
         force: { type: "boolean", default: false },
+        state: { type: "string" },
+        "relay-only": { type: "boolean", default: false },
         port: { type: "string", default: "8788" },
         host: { type: "string", default: "127.0.0.1" },
         "allow-lan": { type: "boolean", default: false },
+        mesh: { type: "boolean", default: cmd === "mesh" },
+        "udp-port": { type: "string", default: String(WIFI_MESH_UDP_PORT) },
+        "no-udp": { type: "boolean", default: false },
+        "ble-macos": { type: "boolean", default: false },
+        "with-wasm-brain": { type: "boolean", default: false },
+        "brain-threads": { type: "boolean", default: false },
+        "weights-dir": { type: "string" },
+        "wllama-dir": { type: "string" },
+        "wllama-tarball": { type: "string" },
+        peer: { type: "string", multiple: true },
       },
     });
+    if (values["brain-threads"] && !values["with-wasm-brain"]) {
+      throw new Error("BROWSER_BRAIN_THREADS_REQUIRES_WASM_BRAIN: Pass --with-wasm-brain alongside --brain-threads");
+    }
+    const withWasmBrain = Boolean(values["with-wasm-brain"]);
+    const brainThreads = Boolean(values["brain-threads"]);
+    const activeCsp = withWasmBrain ? BROWSER_WASM_BRAIN_CSP : BROWSER_RECOMMENDED_CSP;
+    const rewriteIndexHtmlCspMeta = (htmlText, cspValue) =>
+      htmlText.replace(
+        /(<meta\s+http-equiv="Content-Security-Policy"\s+content=")[^"]*(")/i,
+        `$1${cspValue}$2`,
+      );
+
     const browserSrc = join(PKG_ROOT, "browser");
     if (!existsSync(join(browserSrc, "index.html"))) {
       throw new Error(`BROWSER_BUNDLE_MISSING: Expected static bundle at ${browserSrc}`);
     }
-    if (sub === "export") {
+    if (cmd === "browser" && sub === "export") {
       if (!values.out) throw new Error("Usage: pillar-os browser export --out <DIR> [--force]");
       const outDir = resolve(values.out);
       if (existsSync(join(outDir, "index.html")) && !values.force) {
@@ -1274,23 +1430,55 @@ async function main() {
       }
       mkdirSync(outDir, { recursive: true });
       cpSync(browserSrc, outDir, { recursive: true });
-      const headersFile = [
+      let stagedWllama = null;
+      if (withWasmBrain) {
+        const indexPath = join(outDir, "index.html");
+        writeFileSync(indexPath, rewriteIndexHtmlCspMeta(readFileSync(indexPath, "utf8"), activeCsp));
+        if (values["wllama-dir"] || values["wllama-tarball"]) {
+          stagedWllama = await stageWllamaBrain({
+            targetBrowserDir: outDir,
+            wllamaSourceDir: values["wllama-dir"] ?? null,
+            wllamaTarball: values["wllama-tarball"] ?? null,
+          });
+        } else if (existsSync(join(outDir, "vendor", "wllama"))) {
+          verifyStagedWllamaDirectory(join(outDir, "vendor", "wllama"));
+        }
+      }
+      const headerLines = [
         "/*",
-        `  Content-Security-Policy: ${BROWSER_RECOMMENDED_CSP}`,
+        `  Content-Security-Policy: ${activeCsp}`,
         "  Referrer-Policy: no-referrer",
         "  X-Content-Type-Options: nosniff",
         "  X-Frame-Options: DENY",
         "  Cross-Origin-Opener-Policy: same-origin",
-        "",
-      ].join("\n");
-      writeFileSync(join(outDir, "_headers"), headersFile);
+      ];
+      if (withWasmBrain) {
+        headerLines.push("  Cross-Origin-Resource-Policy: same-origin");
+      }
+      if (brainThreads) {
+        headerLines.push("  Cross-Origin-Embedder-Policy: require-corp");
+      }
+      headerLines.push("");
+      writeFileSync(join(outDir, "_headers"), headerLines.join("\n"));
       process.stdout.write(
-        `${JSON.stringify({ ok: true, outDir, files: readdirSync(outDir).sort(), csp: BROWSER_RECOMMENDED_CSP }, null, 2)}\n`,
+        `${JSON.stringify(
+          {
+            ok: true,
+            outDir,
+            files: readdirSync(outDir).sort(),
+            csp: activeCsp,
+            withWasmBrain,
+            brainThreads,
+            stagedWllama: stagedWllama ? stagedWllama.digests : null,
+          },
+          null,
+          2,
+        )}\n`,
       );
       return;
     }
 
-    if (sub === "serve") {
+    if ((cmd === "browser" && sub === "serve") || (cmd === "mesh" && sub === "up")) {
       const host = values.host;
       const isLoopback = host === "127.0.0.1" || host === "localhost" || host === "::1";
       if (!isLoopback && !values["allow-lan"]) {
@@ -1298,36 +1486,255 @@ async function main() {
           `BROWSER_SERVE_LOOPBACK_ONLY: Refusing to bind non-loopback host '${host}' without --allow-lan`,
         );
       }
+      if (values["weights-dir"] && (!isLoopback || values["allow-lan"])) {
+        throw new Error(
+          "BROWSER_WEIGHTS_LOOPBACK_ONLY: --weights-dir requires loopback host (127.0.0.1/localhost/::1) without --allow-lan",
+        );
+      }
+      let realWeightsRoot = null;
+      if (values["weights-dir"]) {
+        const resolvedWeights = resolve(values["weights-dir"]);
+        if (!existsSync(resolvedWeights) || !statSync(resolvedWeights).isDirectory()) {
+          throw new Error(`BROWSER_WEIGHTS_DIR_INVALID: Directory does not exist: ${resolvedWeights}`);
+        }
+        realWeightsRoot = realpathSync(resolvedWeights);
+      }
+
+      let tempWllamaOverlayDir = null;
+      let realWllamaRoot = null;
+      if (withWasmBrain) {
+        if (values["wllama-dir"] || values["wllama-tarball"]) {
+          tempWllamaOverlayDir = mkdtempSync(join(tmpdir(), "pillar-serve-wllama-"));
+          await stageWllamaBrain({
+            targetBrowserDir: tempWllamaOverlayDir,
+            wllamaSourceDir: values["wllama-dir"] ?? null,
+            wllamaTarball: values["wllama-tarball"] ?? null,
+          });
+          realWllamaRoot = realpathSync(join(tempWllamaOverlayDir, "vendor", "wllama"));
+        } else if (existsSync(join(browserSrc, "vendor", "wllama"))) {
+          verifyStagedWllamaDirectory(join(browserSrc, "vendor", "wllama"));
+          realWllamaRoot = realpathSync(join(browserSrc, "vendor", "wllama"));
+        }
+      }
+
+      const enableMesh = Boolean(values.mesh || cmd === "mesh");
+      let meshNode = null;
+      let assertMeshConsent = null;
+      let router = null;
+      let uuaid = null;
+
+      if (enableMesh) {
+        if (cmd === "mesh" && !values["relay-only"] && (values.state || existsSync(join(defaultStateDir(), "home.vault.enc")))) {
+          const absMeshState = resolve(values.state ?? defaultStateDir());
+          assertMeshConsent = () => {
+            const csPath = join(absMeshState, "consent-state.json");
+            if (existsSync(csPath)) {
+              const cs = JSON.parse(readFileSync(csPath, "utf8"));
+              if (cs.revoked === true) throw new Error("CONSENT_REVOKED: Pillar-OS stateDir consent was revoked");
+            }
+            const recorded = existsSync(csPath) ? JSON.parse(readFileSync(csPath, "utf8")).consentFilePath : null;
+            const consentPath = [recorded, join(absMeshState, "operator-consent.json")].find((p) => p && existsSync(p));
+            if (consentPath) {
+              const mc = JSON.parse(readFileSync(consentPath, "utf8"));
+              if (mc.revoked === true) throw new Error("CONSENT_REVOKED: Operator consent file is marked revoked");
+              if (mc.expiresAt && (!Number.isFinite(Date.parse(mc.expiresAt)) || Date.now() >= Date.parse(mc.expiresAt))) {
+                throw new Error("CONSENT_EXPIRED: Operator consent has expired");
+              }
+            }
+          };
+          assertMeshConsent();
+          const ctx = await loadAgentFromVault(values.state, { actionName: "mesh-up" });
+          const idCopy = { ...ctx.identity };
+          ctx.vault.closeAndWipeMount();
+          const inboxPath = join(absMeshState, "mesh-inbox.jsonl");
+          const MAX_MESH_INBOX_BYTES = 256 * 1024;
+          const MAX_INBOX_SENDER_PEERS = 256;
+          const MAX_INBOX_PER_SENDER_PER_MIN = 30;
+          const inboxRateBySender = new Map();
+          const macBlePlugin = values["ble-macos"] ? createMacosCoreBluetoothPeripheralPlugin() : null;
+          meshNode = createPillarMeshNode({
+            identity: idCopy,
+            allowLoopbackInTests: isLoopback,
+            ...(macBlePlugin ? { blePlugin: macBlePlugin } : {}),
+          });
+          meshNode.onMessage((msg) => {
+            const nowMs = Date.now();
+            for (const [k, stamps] of inboxRateBySender.entries()) {
+              const fresh = stamps.filter((t) => nowMs - t < 60_000);
+              if (fresh.length === 0) inboxRateBySender.delete(k);
+              else inboxRateBySender.set(k, fresh);
+            }
+            const senderKey = String(msg?.sender ?? "unknown");
+            const prevStamps = inboxRateBySender.get(senderKey);
+            const allowDiskWrite =
+              (prevStamps || inboxRateBySender.size < MAX_INBOX_SENDER_PEERS) &&
+              (prevStamps?.length ?? 0) < MAX_INBOX_PER_SENDER_PER_MIN;
+            if (allowDiskWrite) {
+              inboxRateBySender.set(senderKey, prevStamps ? [...prevStamps, nowMs] : [nowMs]);
+              const rowBuf = Buffer.from(`${JSON.stringify({ receivedAt: new Date(nowMs).toISOString(), ...msg })}\n`, "utf8");
+              if (rowBuf.length <= MAX_MESH_INBOX_BYTES) {
+                try {
+                  const curSize = existsSync(inboxPath) ? statSync(inboxPath).size : 0;
+                  if (curSize + rowBuf.length <= MAX_MESH_INBOX_BYTES) {
+                    appendFileSync(inboxPath, rowBuf, { mode: 0o600 });
+                  } else {
+                    const budget = MAX_MESH_INBOX_BYTES - rowBuf.length;
+                    const oldLines = existsSync(inboxPath)
+                      ? readFileSync(inboxPath, "utf8").split("\n").filter(Boolean)
+                      : [];
+                    const kept = [];
+                    let used = 0;
+                    for (let i = oldLines.length - 1; i >= 0; i -= 1) {
+                      const lineBytes = Buffer.byteLength(oldLines[i], "utf8") + 1;
+                      if (used + lineBytes > budget) break;
+                      kept.push(oldLines[i]);
+                      used += lineBytes;
+                    }
+                    kept.reverse();
+                    const nextBuf = Buffer.concat([
+                      kept.length ? Buffer.from(`${kept.join("\n")}\n`, "utf8") : Buffer.alloc(0),
+                      rowBuf,
+                    ]);
+                    const tmpInbox = `${inboxPath}.tmp`;
+                    writeFileSync(tmpInbox, nextBuf, { mode: 0o600 });
+                    renameSync(tmpInbox, inboxPath);
+                  }
+                } catch {}
+              }
+            }
+            process.stdout.write(`${JSON.stringify({ event: "mesh-message", message: msg })}\n`);
+          });
+          await meshNode.start({ bluetooth: Boolean(macBlePlugin) });
+          router = meshNode.router;
+          uuaid = idCopy.uuaid;
+        } else {
+          router = new MeshRouter({ env: realEnv(), opener: () => null, relayAlways: true });
+        }
+      }
 
       const realRoot = realpathSync(browserSrc);
+      const STREAM_THRESHOLD_BYTES = 8 * 1024 * 1024;
       const mimeByExt = {
         ".html": "text/html; charset=utf-8",
         ".css": "text/css; charset=utf-8",
         ".mjs": "text/javascript; charset=utf-8",
         ".js": "text/javascript; charset=utf-8",
         ".json": "application/json; charset=utf-8",
+        ".wasm": "application/wasm",
+        ".gguf": "application/octet-stream",
         ".webmanifest": "application/manifest+json; charset=utf-8",
       };
 
+      const serveVerifiedFile = (req, res, realFile) => {
+        const st = statSync(realFile);
+        const mime = mimeByExt[extname(realFile)] ?? "application/octet-stream";
+        res.writeHead(200, { "Content-Type": mime, "Content-Length": st.size });
+        if (req.method === "HEAD") {
+          res.end();
+          return;
+        }
+        if (st.size > STREAM_THRESHOLD_BYTES) {
+          const stream = createReadStream(realFile);
+          res.on("close", () => stream.destroy());
+          stream.on("error", () => {
+            if (!res.headersSent) res.writeHead(500);
+            res.destroy();
+          });
+          stream.pipe(res);
+          return;
+        }
+        res.end(readFileSync(realFile));
+      };
+
+      let meshHub = null;
       const srv = createHttpServer((req, res) => {
-        res.setHeader("Content-Security-Policy", BROWSER_RECOMMENDED_CSP);
+        res.setHeader("Content-Security-Policy", activeCsp);
         res.setHeader("Referrer-Policy", "no-referrer");
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("X-Frame-Options", "DENY");
         res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+        if (withWasmBrain) {
+          res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+        }
+        if (brainThreads) {
+          res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+        }
+
+        if (meshHub && meshHub.handleHttpMeshRequest(req, res)) {
+          return;
+        }
+
+        const rawReqUrl = req.url ?? "/";
+        if (rawReqUrl.includes("\0") || /%00/i.test(rawReqUrl) || !URL.canParse(rawReqUrl, "http://127.0.0.1")) {
+          res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end("Bad Request");
+          return;
+        }
 
         if (req.method !== "GET" && req.method !== "HEAD") {
           res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
           res.end("Method Not Allowed");
           return;
         }
-        if (!URL.canParse(req.url ?? "/", "http://127.0.0.1")) {
-          res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-          res.end("Bad Request");
-          return;
-        }
         try {
-          const pathname = decodeURIComponent(new URL(req.url ?? "/", "http://127.0.0.1").pathname);
+          const rawPathOnly = rawReqUrl.split("?")[0];
+          const parsedUrl = new URL(rawReqUrl, "http://127.0.0.1");
+          const rawPathname = parsedUrl.pathname;
+          const pathname = decodeURIComponent(rawPathname);
+
+          if (rawPathOnly.startsWith("/weights/") || rawPathname.startsWith("/weights/") || pathname.startsWith("/weights/")) {
+            res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+            if (!realWeightsRoot) {
+              res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end("Not Found");
+              return;
+            }
+            const rawMatch = /^\/weights\/([A-Za-z0-9._-]{1,128}\.(?:gguf|json))$/.exec(rawPathOnly);
+            const decMatch = /^\/weights\/([A-Za-z0-9._-]{1,128}\.(?:gguf|json))$/.exec(pathname);
+            if (!rawMatch || !decMatch || rawMatch[1] !== decMatch[1] || rawMatch[1].includes("..")) {
+              res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end("Forbidden");
+              return;
+            }
+            const weightCandidate = resolve(realWeightsRoot, decMatch[1]);
+            if (!weightCandidate.startsWith(realWeightsRoot + sep) || !existsSync(weightCandidate)) {
+              res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end("Not Found");
+              return;
+            }
+            const realWeightFile = realpathSync(weightCandidate);
+            if (!realWeightFile.startsWith(realWeightsRoot + sep) || !statSync(realWeightFile).isFile()) {
+              res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end("Forbidden");
+              return;
+            }
+            serveVerifiedFile(req, res, realWeightFile);
+            return;
+          }
+
+          if (realWllamaRoot && pathname.startsWith("/vendor/wllama/")) {
+            const wRel = pathname.slice("/vendor/wllama/".length);
+            if (!/^[A-Za-z0-9._-]{1,128}$/.test(wRel) || wRel.includes("..")) {
+              res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end("Forbidden");
+              return;
+            }
+            const wCand = resolve(realWllamaRoot, wRel);
+            if (!existsSync(wCand) || !statSync(wCand).isFile()) {
+              res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end("Not Found");
+              return;
+            }
+            const realWFile = realpathSync(wCand);
+            if (!realWFile.startsWith(realWllamaRoot + sep)) {
+              res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+              res.end("Forbidden");
+              return;
+            }
+            serveVerifiedFile(req, res, realWFile);
+            return;
+          }
+
           const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
           const candidate = resolve(realRoot, rel);
           if (candidate !== realRoot && !candidate.startsWith(realRoot + sep)) {
@@ -1346,15 +1753,33 @@ async function main() {
             res.end("Forbidden");
             return;
           }
-          const mime = mimeByExt[extname(realFile)] ?? "application/octet-stream";
-          const bytes = readFileSync(realFile);
-          res.writeHead(200, { "Content-Type": mime, "Content-Length": bytes.length });
-          res.end(req.method === "HEAD" ? undefined : bytes);
+          if (withWasmBrain && rel === "index.html") {
+            const rewritten = Buffer.from(rewriteIndexHtmlCspMeta(readFileSync(realFile, "utf8"), activeCsp), "utf8");
+            res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Length": rewritten.length });
+            res.end(req.method === "HEAD" ? undefined : rewritten);
+            return;
+          }
+          serveVerifiedFile(req, res, realFile);
         } catch {
           res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
           res.end("Bad Request");
         }
       });
+
+      if (enableMesh && router) {
+        meshHub = attachMeshHubToHttpServer({ server: srv, router, pathPrefix: WIFI_MESH_HTTP_PATH });
+      }
+
+      let udpAdapter = null;
+      if (enableMesh && router && !values["no-udp"]) {
+        udpAdapter = await startUdpWifiMeshAdapter({
+          router,
+          multicastGroup: isLoopback ? null : WIFI_MESH_MULTICAST_GROUP,
+          port: Number.parseInt(values["udp-port"], 10),
+          bindHost: isLoopback ? "127.0.0.1" : "0.0.0.0",
+          unicastPeers: values.peer ?? [],
+        });
+      }
 
       await new Promise((r, rej) => {
         srv.once("error", rej);
@@ -1367,16 +1792,46 @@ async function main() {
           ok: true,
           origin: `http://${host}:${boundPort}`,
           port: boundPort,
+          meshEnabled: enableMesh,
+          uuaid,
+          meshHttpPath: enableMesh ? WIFI_MESH_HTTP_PATH : null,
+          meshWsUrl: enableMesh ? `ws://${host}:${boundPort}${WIFI_MESH_HTTP_PATH}` : null,
+          udpWifiPort: udpAdapter ? udpAdapter.port : null,
+          bleServiceUuid: MESH_SERVICE_UUID,
+          bleCharacteristicUuid: MESH_CHARACTERISTIC_UUID,
         })}\n`,
       );
-      const shutdown = () => {
+      const shutdown = async () => {
+        if (udpAdapter) await udpAdapter.close();
+        if (meshHub) meshHub.close();
+        if (meshNode) await meshNode.stop();
+        else if (router) router.close();
+        if (tempWllamaOverlayDir) {
+          rmSync(tempWllamaOverlayDir, { recursive: true, force: true });
+        }
         srv.close(() => process.exit(0));
       };
+      if (assertMeshConsent) {
+        // A revoke or an expiry must also stop a mesh that is already running.
+        const watch = setInterval(async () => {
+          try {
+            assertMeshConsent();
+          } catch (err) {
+            clearInterval(watch);
+            process.stderr.write(`pillar-os error: ${err?.message ?? err}; mesh stopped\n`);
+            process.exitCode = 1;
+            if (udpAdapter) await udpAdapter.close();
+            if (meshHub) meshHub.close();
+            if (meshNode) await meshNode.stop();
+            process.exit(1);
+          }
+        }, 1_000);
+      }
       process.on("SIGINT", shutdown);
       process.on("SIGTERM", shutdown);
       return;
     }
-    throw new Error("Usage: pillar-os browser <export|serve>");
+    throw new Error("Usage: pillar-os browser <export|serve> | pillar-os mesh <capabilities|up>");
   }
 
   throw new Error(`Unknown command '${cmd}'. Run 'pillar-os --help'.`);

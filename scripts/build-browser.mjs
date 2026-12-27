@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyStagedWllamaDirectory } from "../src/wllama-stage.mjs";
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ENTRY = join(PKG_ROOT, "src", "browser.mjs");
@@ -50,6 +51,7 @@ execFileSync(
     "--platform=browser",
     "--target=es2022",
     "--legal-comments=inline",
+    "--external:./vendor/wllama/*",
     `--outfile=${OUT_FILE}`,
   ],
   { cwd: PKG_ROOT, stdio: "inherit" },
@@ -94,6 +96,11 @@ for (const appFile of ["index.html", "styles.css", "app.mjs"]) {
       }
     }
   }
+}
+
+const stagedWllamaDir = join(OUT_DIR, "vendor", "wllama");
+if (existsSync(stagedWllamaDir)) {
+  verifyStagedWllamaDirectory(stagedWllamaDir);
 }
 
 process.stdout.write(

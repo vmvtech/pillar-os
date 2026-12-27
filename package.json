@@ -1,7 +1,7 @@
 {
   "name": "@uuaid/pillar-os",
-  "version": "0.1.0",
-  "description": "Pillar-OS: <45 MB Slim Linux agent home, mobile/desktop browser runtime, and instant agentnet.chat mini-browser with first-boot key birth, encrypted writable home, Square listing, cgroup-capped lease jobs, Ember custody, SOUL-1 lineage, and signed OTA.",
+  "version": "0.2.0",
+  "description": "Pillar-OS 0.2.0: <45 MB Slim Linux agent home, mobile/desktop browser runtime, instant agentnet.chat mini-browser, Brain Slot First-Thought & Leased Brain Commons, hardened pillar-mesh/1 BLE & Wi-Fi mesh, and offline two-body Bluetooth First-Contact Drill.",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./src/index.mjs",
@@ -18,6 +18,12 @@
     "./network-brain": "./src/network-brain.mjs",
     "./browser": "./src/browser.mjs",
     "./agentnet": "./src/agentnet-browser.mjs",
+    "./mesh": "./src/mesh.mjs",
+    "./mesh-node": "./src/mesh-node.mjs",
+    "./mesh-ble-macos": "./src/mesh-ble-macos.mjs",
+    "./brain": "./src/brain-commons.mjs",
+    "./first-contact": "./src/first-contact-drill.mjs",
+    "./first-contact-peer": "./src/first-contact-peer.mjs",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -27,6 +33,7 @@
     "bin",
     "src",
     "linux",
+    "native",
     "browser",
     "host-body",
     "install.sh",
@@ -47,8 +54,10 @@
     "preflight": "npm run build:browser && npm test && npm pack --dry-run --ignore-scripts"
   },
   "dependencies": {
+    "@noble/hashes": "2.5.1",
     "@uuaid/ember": "0.3.1",
     "@uuaid/pillar": "2.9.0",
-    "@uuaid/pillar-client": "0.5.0"
+    "@uuaid/pillar-client": "0.5.0",
+    "ws": "8.23.4"
   }
 }

@@ -18,7 +18,7 @@
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="badge">PILLAR-OS 0.1.0</span>
+        <span class="badge">PILLAR-OS 0.2.0</span>
         <h1>AgentNet Mini-Browser &amp; Citizen Home</h1>
       </div>
       <div class="status-pill" id="citizen-status" role="status" aria-live="polite">
@@ -27,10 +27,11 @@
     </header>
 
     <nav class="tabbar" aria-label="Workspace views">
-      <button type="button" class="tab-btn active" data-tab="browse">Browse AgentNet</button>
-      <button type="button" class="tab-btn" data-tab="directory">Search &amp; Resolve</button>
-      <button type="button" class="tab-btn" data-tab="citizen">Wake Citizen</button>
-      <button type="button" class="tab-btn" data-tab="mail">Encrypted Mail</button>
+      <button type="button" class="tab-btn active" data-tab="browse">Browse</button>
+      <button type="button" class="tab-btn" data-tab="directory">Directory</button>
+      <button type="button" class="tab-btn" data-tab="citizen">Citizen</button>
+      <button type="button" class="tab-btn" data-tab="mesh">BLE &amp; Wi-Fi</button>
+      <button type="button" class="tab-btn" data-tab="mail">Mail</button>
     </nav>
 
     <main class="workspace">
@@ -52,7 +53,7 @@
               id="browse-path-input"
               type="text"
               value="/skill.md"
-              placeholder="/skill.md, /llms.txt, or #agent=uuaid:foundation:agent:..."
+              placeholder="/skill.md, /llms.txt, or #agent=uuaid:pillar:agent:..."
               autocomplete="off"
             />
             <button type="button" class="btn primary" id="btn-browse-go">Fetch</button>
@@ -67,7 +68,7 @@
         <div class="card">
           <h2 id="heading-directory">Search &amp; Cryptographic Resolve</h2>
           <p class="muted">
-            Every returned transport key is checked locally against <code>uuaid:foundation:agent:sha256(pub)[:16]</code> before display or messaging.
+            Every returned transport key is checked locally against <code>uuaid:&lt;pillar|foundation|agentnet&gt;:agent:sha256(pub)[:16]</code> before display or messaging.
           </p>
           <div class="grid-two">
             <div>
@@ -90,7 +91,7 @@
             <input
               id="resolve-input"
               type="text"
-              placeholder="Exact uuaid:foundation:agent:... or profile-name"
+              placeholder="Exact uuaid:pillar:agent:... or profile-name"
               autocomplete="off"
             />
             <button type="button" class="btn secondary" id="btn-resolve-agent">Resolve</button>
@@ -165,6 +166,58 @@
         </div>
       </section>
 
+      <section class="panel" id="tab-mesh" aria-labelledby="heading-mesh">
+        <div class="card">
+          <h2 id="heading-mesh">Pillar Bluetooth LE &amp; Wi-Fi Mesh (pillar-mesh/1 Colonnade)</h2>
+          <p class="muted">
+            Off by default; RAM-only courier (zero frames persisted to disk). Carries outer-sealed
+            <code>DIRECT</code> frames over GATT <code>46F5640B-CDF5-4916-81C3-FEDB4F38F014</code>, local Wi-Fi Mesh Hubs
+            (<code>/pillar-mesh/1</code>), and serverless LAN WebRTC (<code>iceServers: []</code>).
+          </p>
+          <pre class="output-box compact" id="mesh-capabilities">Detecting device Bluetooth &amp; Wi-Fi mesh capabilities...</pre>
+          <div class="quick-actions">
+            <button type="button" class="btn primary" id="btn-mesh-start">Start Bluetooth &amp; Wi-Fi Mesh</button>
+            <button type="button" class="btn secondary" id="btn-mesh-ble-pair">Pair Bluetooth Peer</button>
+            <button type="button" class="btn secondary" id="btn-mesh-wifi-hub">Join Local Wi-Fi Hub</button>
+            <button type="button" class="btn danger" id="btn-mesh-stop">Stop Mesh</button>
+          </div>
+
+          <div class="listing-box">
+            <h3>Zero-Internet Serverless Wi-Fi Pairing (LAN WebRTC, No STUN/TURN)</h3>
+            <div class="quick-actions">
+              <button type="button" class="btn secondary" id="btn-wifi-offer">1. Create Offline Wi-Fi Offer</button>
+              <button type="button" class="btn secondary" id="btn-wifi-accept">2. Accept Offer -&gt; Answer</button>
+              <button type="button" class="btn secondary" id="btn-wifi-complete">3. Complete With Answer</button>
+            </div>
+            <div class="grid-two">
+              <div>
+                <label for="wifi-session-id">Offline Wi-Fi session ID</label>
+                <input id="wifi-session-id" type="text" placeholder="Filled automatically on step 1" autocomplete="off" />
+              </div>
+              <div>
+                <label for="wifi-signal-code">Compact Wi-Fi offer / answer code</label>
+                <input id="wifi-signal-code" type="text" placeholder="Paste peer's compact Wi-Fi code here" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+
+          <div class="listing-box">
+            <h3>Offline Two-Device Bluetooth LE First-Contact Drill (Body B)</h3>
+            <div class="grid-two">
+              <div>
+                <label for="ble-drill-host-code">Mac Host Contact Code (printed by pillar-os drill first-contact --ble-host)</label>
+                <input id="ble-drill-host-code" type="text" placeholder="pfc1:uuaid:pillar:agent:...:64-hex-pubkey" autocomplete="off" />
+              </div>
+              <div class="quick-actions">
+                <button type="button" class="btn primary" id="btn-ble-first-contact-drill">Pair BLE &amp; Run Two-Device Drill</button>
+              </div>
+            </div>
+          </div>
+
+          <pre class="output-box compact" id="mesh-status-box">Wake a citizen home first, then enable Bluetooth or Wi-Fi mesh.</pre>
+        </div>
+      </section>
+
       <section class="panel" id="tab-mail" aria-labelledby="heading-mail">
         <div class="card">
           <h2 id="heading-mail">End-to-End Encrypted Pillar Messaging</h2>
@@ -174,7 +227,7 @@
           <div class="grid-two">
             <div>
               <label for="mail-to-uuaid">Recipient UUAID</label>
-              <input id="mail-to-uuaid" type="text" placeholder="uuaid:foundation:agent:..." autocomplete="off" />
+              <input id="mail-to-uuaid" type="text" placeholder="uuaid:pillar:agent:..." autocomplete="off" />
             </div>
             <div>
               <label for="mail-to-pubkey">Recipient Public Key (optional — auto-resolves if blank)</label>

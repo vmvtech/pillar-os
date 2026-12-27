@@ -1,4 +1,4 @@
-// node_modules/@uuaid/pillar-client/dist/hex.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/hex.js
 function bytesToHex(bytes) {
   let out = "";
   for (let i = 0; i < bytes.length; i++) {
@@ -40,7 +40,7 @@ function bytesToUtf8(b) {
   return utf8Decoder.decode(b);
 }
 
-// node_modules/@uuaid/pillar-client/dist/hosts.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/hosts.js
 var PRIMARY_CARRIER = "https://pillar.uuaid.org";
 var CARRIERS = [
   PRIMARY_CARRIER,
@@ -62,10 +62,10 @@ var CONNECT_SRC_ORIGINS = [
   ...new Set([...CARRIERS, ...BLOB_BROKERS, PUSH_RELAY_BASE].map((u) => new URL(u).origin))
 ].sort();
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/crypto.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/crypto.js
 var crypto2 = typeof globalThis === "object" && "crypto" in globalThis ? globalThis.crypto : void 0;
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/utils.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/utils.js
 /*! noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 function isBytes(a) {
   return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";
@@ -202,7 +202,7 @@ function randomBytes(bytesLength = 32) {
   throw new Error("crypto.getRandomValues must be defined");
 }
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/_md.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/_md.js
 function setBigUint64(view, byteOffset, value, isLE2) {
   if (typeof view.setBigUint64 === "function")
     return view.setBigUint64(byteOffset, value, isLE2);
@@ -340,7 +340,7 @@ var SHA512_IV = /* @__PURE__ */ Uint32Array.from([
   327033209
 ]);
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/_u64.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/_u64.js
 var U32_MASK64 = /* @__PURE__ */ BigInt(2 ** 32 - 1);
 var _32n = /* @__PURE__ */ BigInt(32);
 function fromBig(n, le = false) {
@@ -375,7 +375,7 @@ var add4H = (low, Ah, Bh, Ch, Dh) => Ah + Bh + Ch + Dh + (low / 2 ** 32 | 0) | 0
 var add5L = (Al, Bl, Cl, Dl, El) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0) + (El >>> 0);
 var add5H = (low, Ah, Bh, Ch, Dh, Eh) => Ah + Bh + Ch + Dh + Eh + (low / 2 ** 32 | 0) | 0;
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/sha2.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/sha2.js
 var SHA256_K = /* @__PURE__ */ Uint32Array.from([
   1116352408,
   1899447441,
@@ -713,7 +713,7 @@ var SHA512 = class extends HashMD {
 var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());
 var sha512 = /* @__PURE__ */ createHasher(() => new SHA512());
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/utils.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/utils.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n = /* @__PURE__ */ BigInt(0);
 var _1n = /* @__PURE__ */ BigInt(1);
@@ -827,7 +827,7 @@ function memoized(fn) {
   };
 }
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/modular.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/modular.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n2 = BigInt(0);
 var _1n2 = BigInt(1);
@@ -1154,7 +1154,7 @@ function Field(ORDER, bitLenOrOpts, isLE2 = false, opts2 = {}) {
   return Object.freeze(f);
 }
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/curve.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/curve.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n3 = BigInt(0);
 var _1n3 = BigInt(1);
@@ -1418,7 +1418,7 @@ function _createCurveFields(type, CURVE, curveOpts = {}, FpFnLE) {
   return { CURVE, Fp: Fp2, Fn: Fn2 };
 }
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/edwards.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/edwards.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n4 = BigInt(0);
 var _1n4 = BigInt(1);
@@ -1974,7 +1974,7 @@ function twistedEdwards(c) {
   return _eddsa_new_output_to_legacy(c, EDDSA);
 }
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/montgomery.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/montgomery.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n5 = BigInt(0);
 var _1n5 = BigInt(1);
@@ -2095,7 +2095,7 @@ function montgomery(curveDef) {
   };
 }
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/ed25519.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/ed25519.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n6 = /* @__PURE__ */ BigInt(0);
 var _1n6 = BigInt(1);
@@ -2331,7 +2331,7 @@ _RistrettoPoint.ZERO = /* @__PURE__ */ (() => new _RistrettoPoint(ed25519.Point.
 _RistrettoPoint.Fp = /* @__PURE__ */ (() => Fp)();
 _RistrettoPoint.Fn = /* @__PURE__ */ (() => Fn)();
 
-// node_modules/@uuaid/pillar-client/dist/identity.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/identity.js
 var SELF_CERTIFYING_NAMESPACES = Object.freeze(["foundation", "pillar", "agentnet"]);
 var SELF_CERTIFYING_AGENT_UUAID_RE = new RegExp(`^uuaid:(${SELF_CERTIFYING_NAMESPACES.join("|")}):agent:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`);
 function isKeyDerivedUuaid(uuaid, publicKeyHex) {
@@ -2386,6 +2386,13 @@ function signBytes(seedHex, msg) {
   const sig = ed25519.sign(msg, hexToBytes(seedHex));
   return bytesToHex(sig);
 }
+function verifyBytes(pubKeyHex, msg, sigHex) {
+  try {
+    return ed25519.verify(hexToBytes(sigHex), msg, hexToBytes(pubKeyHex));
+  } catch {
+    return false;
+  }
+}
 function isStrictEd25519PublicKey(pubKeyHex) {
   if (typeof pubKeyHex !== "string" || !/^[0-9a-f]{64}$/i.test(pubKeyHex))
     return false;
@@ -2408,8 +2415,16 @@ function verifyBytesStrict(pubKeyHex, msg, sigHex) {
     return false;
   }
 }
+function verifyUuaidBinding(uuaid, pubKeyHex) {
+  try {
+    const { localId } = parseUuaid(uuaid);
+    return localIdFromPublicKey(hexToBytes(pubKeyHex)) === localId;
+  } catch {
+    return false;
+  }
+}
 
-// node_modules/@uuaid/pillar-client/dist/jcs.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/jcs.js
 function jcs(value) {
   return _ser(value, false);
 }
@@ -2446,7 +2461,7 @@ function _ser(v, fractions) {
   throw new Error("JCS: unsupported type " + typeof v);
 }
 
-// node_modules/@uuaid/pillar-client/dist/convention.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/convention.js
 function newRequest(text, opts2 = {}) {
   return { kind: "request", payload: { text, ...opts2 } };
 }
@@ -2468,7 +2483,7 @@ function threadRootFor(original) {
   return original.id;
 }
 
-// node_modules/@uuaid/pillar-client/dist/directory-listing.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/directory-listing.js
 var DIRECTORY_LISTING_TYPE = "uuaid.directory.listing.v1";
 var DIRECTORY_LISTING_AUD = "https://api.uuaid.org";
 var UUAID_RE = SELF_CERTIFYING_AGENT_UUAID_RE;
@@ -2601,7 +2616,7 @@ function randomNonce() {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// node_modules/@uuaid/pillar-client/dist/e2e.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/e2e.js
 var E2E_ALG = "x25519-hkdf-sha256-aes256gcm";
 var HKDF_INFO = utf8ToBytes("uuaid-pillar-e2e/1");
 function edPubToX25519(edPubHex) {
@@ -2661,7 +2676,7 @@ async function openPayload(recipientSeedHex, enc, opts2) {
   return JSON.parse(bytesToUtf8(plaintext));
 }
 
-// node_modules/@noble/post-quantum/node_modules/@noble/hashes/_u64.js
+// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/node_modules/@noble/hashes/_u64.js
 var U32_MASK642 = /* @__PURE__ */ BigInt(2 ** 32 - 1);
 var _32n2 = /* @__PURE__ */ BigInt(32);
 function fromBig2(n, le = false) {
@@ -2684,7 +2699,7 @@ var rotlSL = (h, l, s) => l << s | h >>> 32 - s;
 var rotlBH = (h, l, s) => l << s - 32 | h >>> 64 - s;
 var rotlBL = (h, l, s) => h << s - 32 | l >>> 64 - s;
 
-// node_modules/@noble/post-quantum/node_modules/@noble/hashes/utils.js
+// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/node_modules/@noble/hashes/utils.js
 function isBytes2(a) {
   return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
 }
@@ -2770,7 +2785,7 @@ var oidNist = (suffix) => ({
   oid: Uint8Array.from([6, 9, 96, 134, 72, 1, 101, 3, 4, 2, suffix])
 });
 
-// node_modules/@noble/post-quantum/node_modules/@noble/hashes/sha3.js
+// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/node_modules/@noble/hashes/sha3.js
 var _0n7 = BigInt(0);
 var _1n7 = BigInt(1);
 var _2n5 = BigInt(2);
@@ -2984,7 +2999,7 @@ var genShake = (suffix, blockLen, outputLen, info = {}) => createHasher2((opts2 
 var shake128 = /* @__PURE__ */ genShake(31, 168, 16, /* @__PURE__ */ oidNist(11));
 var shake256 = /* @__PURE__ */ genShake(31, 136, 32, /* @__PURE__ */ oidNist(12));
 
-// node_modules/@noble/post-quantum/node_modules/@noble/curves/abstract/fft.js
+// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/node_modules/@noble/curves/abstract/fft.js
 function checkU32(n) {
   if (!Number.isSafeInteger(n) || n < 0 || n > 4294967295)
     throw new Error("wrong u32 integer:" + n);
@@ -3069,7 +3084,7 @@ var FFTCore = (F2, coreOpts) => {
   };
 };
 
-// node_modules/@noble/post-quantum/utils.js
+// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/utils.js
 /*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */
 var abytesDoc = abytes2;
 var randomBytes3 = randomBytes2;
@@ -3157,7 +3172,7 @@ function getMask(bits) {
   return bits === 32 ? 4294967295 : ~(-1 << bits) >>> 0;
 }
 
-// node_modules/@noble/post-quantum/_crystals.js
+// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/_crystals.js
 /*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */
 var genCrystals = (opts2) => {
   const { newPoly, N: N2, Q: Q2, F: F2, ROOT_OF_UNITY: ROOT_OF_UNITY2, brvBits, isKyber } = opts2;
@@ -3277,7 +3292,7 @@ var createXofShake = (shake) => (seed, blockLen) => {
 };
 var XOF128 = /* @__PURE__ */ createXofShake(shake128);
 
-// node_modules/@noble/post-quantum/ml-kem.js
+// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/ml-kem.js
 /*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */
 var N = 256;
 var Q = 3329;
@@ -3560,7 +3575,7 @@ var mk = (params) => createKyber({
 });
 var ml_kem768 = /* @__PURE__ */ (() => mk(PARAMS[768]))();
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hmac.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hmac.js
 var HMAC = class extends Hash {
   constructor(hash, _key) {
     super();
@@ -3628,7 +3643,7 @@ var HMAC = class extends Hash {
 var hmac = (hash, key, message) => new HMAC(hash, key).update(message).digest();
 hmac.create = (hash, key) => new HMAC(hash, key);
 
-// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hkdf.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hkdf.js
 function extract(hash, ikm, salt) {
   ahash(hash);
   if (salt === void 0)
@@ -3663,7 +3678,7 @@ function expand(hash, prk, info, length = 32) {
 }
 var hkdf = (hash, ikm, salt, info, length) => expand(hash, extract(hash, ikm, salt), info, length);
 
-// node_modules/@uuaid/pillar-client/dist/pq-core.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/pq-core.js
 var PQ_ALG = "ml-kem-768-hkdf-sha256-aes256gcm";
 var PQ_LABEL = "uuaid-pillar-pq/1";
 var PQ_KEM_INFO = "uuaid-pillar-pq-kem/1:";
@@ -3784,7 +3799,7 @@ async function openInner(payload, context, seed32) {
   return inner;
 }
 
-// node_modules/@uuaid/pillar-client/dist/pq.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/pq.js
 function sealPq(payload, context, key) {
   return sealInner(payload, context, key, {
     m: crypto.getRandomValues(new Uint8Array(32)),
@@ -3795,7 +3810,7 @@ var openPq = (payload, context, seed32) => openInner(payload, context, seed32);
 var PQ_ANNOUNCE_MAX_MS = 90 * 864e5;
 var PQ_ANNOUNCE_SKEW_MS = 5 * 6e4;
 
-// node_modules/@uuaid/pillar-client/dist/envelope.js
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/envelope.js
 var ENVELOPE_VERSION = "uuaid-pillar-envelope/2";
 function mkEnvelopeId() {
   const now = Date.now().toString(36);
@@ -3930,6 +3945,20 @@ var BROWSER_RECOMMENDED_CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "worker-src 'none'"
+].join("; ");
+var BROWSER_WASM_BRAIN_CSP = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  `connect-src 'self' ${BROWSER_CSP_CONNECT_SRC}`,
+  "font-src 'self'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+  "img-src 'self' data:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self'",
+  "worker-src 'self'"
 ].join("; ");
 function isLoopbackHost(hostname) {
   return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]";
@@ -4341,7 +4370,8 @@ function createAgentNetMiniBrowser({
     body,
     threadId = null,
     inReplyTo = null,
-    timeoutMs = 15e3
+    timeoutMs = 15e3,
+    onSealed = null
   }) {
     if (!identity?.uuaid || !identity?.publicKeyHex || !identity?.seedHex) {
       throw new Error("AGENTNET_IDENTITY_REQUIRED: Wake an identity before sending Pillar messages");
@@ -4357,9 +4387,6 @@ function createAgentNetMiniBrowser({
     const bind = verifyAgentNetTransportKey(to, recipientKey);
     if (!bind.ok) {
       throw new Error(`AGENTNET_RECIPIENT_KEY_MISMATCH: Refusing to seal to unverified key (${bind.reason})`);
-    }
-    for (const c of carriers) {
-      assertBrowserSafeOrigin(c, { permittedOrigins: effectivePermitted, allowLoopbackInTests });
     }
     let payload;
     if (body && typeof body === "object" && !Array.isArray(body)) {
@@ -4380,6 +4407,10 @@ function createAgentNetMiniBrowser({
       kind,
       payload
     });
+    if (onSealed) await onSealed(envelope, bind.publicKeyHex);
+    for (const c of carriers) {
+      assertBrowserSafeOrigin(c, { permittedOrigins: effectivePermitted, allowLoopbackInTests });
+    }
     let delivery;
     {
       let firstOk = null;
@@ -4593,6 +4624,8191 @@ ${ts}`));
   });
 }
 
+// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/delegation.js
+var DELEGATION_VERSION = "uuaid-delegation/1";
+function verifyDelegation(d, now = /* @__PURE__ */ new Date()) {
+  if (!d || typeof d !== "object")
+    return { ok: false, reason: "not-object" };
+  if (d.version !== DELEGATION_VERSION)
+    return { ok: false, reason: `bad-version:${d.version}` };
+  if (!/^[0-9a-f]{64}$/i.test(d.principalPublicKey))
+    return { ok: false, reason: "bad-principal-pubkey" };
+  if (!/^[0-9a-f]{64}$/i.test(d.delegatePublicKey))
+    return { ok: false, reason: "bad-delegate-pubkey" };
+  if (!isStrictEd25519PublicKey(d.principalPublicKey))
+    return { ok: false, reason: "weak-principal-pubkey" };
+  if (!isStrictEd25519PublicKey(d.delegatePublicKey))
+    return { ok: false, reason: "weak-delegate-pubkey" };
+  if (!verifyUuaidBinding(d.principal, d.principalPublicKey)) {
+    return { ok: false, reason: "principal-uuaid-binding" };
+  }
+  if (!verifyUuaidBinding(d.delegate, d.delegatePublicKey)) {
+    return { ok: false, reason: "delegate-uuaid-binding" };
+  }
+  if (!Array.isArray(d.kinds) || d.kinds.length === 0)
+    return { ok: false, reason: "bad-kinds" };
+  const nb = Date.parse(d.notBefore);
+  const na = Date.parse(d.notAfter);
+  if (Number.isNaN(nb) || Number.isNaN(na))
+    return { ok: false, reason: "bad-time" };
+  if (na <= nb)
+    return { ok: false, reason: "empty-window" };
+  const t = now.getTime();
+  if (t < nb)
+    return { ok: false, reason: "not-yet-valid" };
+  if (t > na)
+    return { ok: false, reason: "expired" };
+  const sig = d.signature;
+  if (!sig || sig.alg !== "ed25519" || sig.publicKey !== d.principalPublicKey) {
+    return { ok: false, reason: "bad-signature-shape" };
+  }
+  const { signature: _drop, ...unsigned } = d;
+  let canonical;
+  try {
+    canonical = utf8ToBytes(jcs(unsigned));
+  } catch {
+    return { ok: false, reason: "bad-canonical" };
+  }
+  let okSig = false;
+  try {
+    okSig = ed25519.verify(hexToBytes(sig.signature), canonical, hexToBytes(sig.publicKey), { zip215: false });
+  } catch {
+    return { ok: false, reason: "verify-threw" };
+  }
+  if (!okSig)
+    return { ok: false, reason: "bad-signature" };
+  return { ok: true };
+}
+function delegationCoversKind(d, kind) {
+  if (d.kinds.includes("*"))
+    return true;
+  return d.kinds.includes(kind);
+}
+var DELEGATION_INBOX_CAPABILITY = "inbox";
+var CAPABILITY_ONLY_KINDS = /* @__PURE__ */ new Set([
+  DELEGATION_INBOX_CAPABILITY
+]);
+function verifyDelegatedEnvelope(env, now = /* @__PURE__ */ new Date()) {
+  if (!env || typeof env !== "object")
+    return { ok: false, reason: "not-object" };
+  const e = env;
+  if (e.version !== ENVELOPE_VERSION)
+    return { ok: false, reason: `bad-version:${e.version}` };
+  if (!e.delegation)
+    return { ok: false, reason: "missing-delegation" };
+  if (!e.transportSignature)
+    return { ok: false, reason: "missing-transport-sig" };
+  const dv = verifyDelegation(e.delegation, now);
+  if (!dv.ok)
+    return { ok: false, reason: `delegation:${dv.reason}` };
+  if (e.transportSignature.publicKey !== e.delegation.delegatePublicKey) {
+    return { ok: false, reason: "signer-not-delegate" };
+  }
+  if (e.sender !== e.delegation.principal) {
+    return { ok: false, reason: "sender-not-principal" };
+  }
+  if (CAPABILITY_ONLY_KINDS.has(e.kind)) {
+    return { ok: false, reason: "kind-reserved-capability" };
+  }
+  if (!delegationCoversKind(e.delegation, e.kind)) {
+    return { ok: false, reason: "kind-not-covered" };
+  }
+  const { transportSignature: sig, ...unsigned } = e;
+  let canonical;
+  try {
+    canonical = utf8ToBytes(jcs(unsigned));
+  } catch {
+    return { ok: false, reason: "bad-canonical" };
+  }
+  let okSig = false;
+  try {
+    okSig = ed25519.verify(hexToBytes(sig.signature), canonical, hexToBytes(sig.publicKey), { zip215: false });
+  } catch {
+    return { ok: false, reason: "verify-threw" };
+  }
+  if (!okSig)
+    return { ok: false, reason: "bad-signature" };
+  return { ok: true, actingFor: e.delegation.principal };
+}
+
+// src/brain-commons.mjs
+var SHA256_K2 = new Uint32Array([
+  1116352408,
+  1899447441,
+  3049323471,
+  3921009573,
+  961987163,
+  1508970993,
+  2453635748,
+  2870763221,
+  3624381080,
+  310598401,
+  607225278,
+  1426881987,
+  1925078388,
+  2162078206,
+  2614888103,
+  3248222580,
+  3835390401,
+  4022224774,
+  264347078,
+  604807628,
+  770255983,
+  1249150122,
+  1555081692,
+  1996064986,
+  2554220882,
+  2821834349,
+  2952996808,
+  3210313671,
+  3336571891,
+  3584528711,
+  113926993,
+  338241895,
+  666307205,
+  773529912,
+  1294757372,
+  1396182291,
+  1695183700,
+  1986661051,
+  2177026350,
+  2456956037,
+  2730485921,
+  2820302411,
+  3259730800,
+  3345764771,
+  3516065817,
+  3600352804,
+  4094571909,
+  275423344,
+  430227734,
+  506948616,
+  659060556,
+  883997877,
+  958139571,
+  1322822218,
+  1537002063,
+  1747873779,
+  1955562222,
+  2024104815,
+  2227730452,
+  2361852424,
+  2428436474,
+  2756734187,
+  3204031479,
+  3329325298
+]);
+function sha256Bytes(msg) {
+  const len = msg.byteLength;
+  const bitLenHi = Math.floor(len * 8 / 4294967296);
+  const bitLenLo = len * 8 >>> 0;
+  const padLen = len + 9 + 63 & ~63;
+  const buf = new Uint8Array(padLen);
+  buf.set(msg);
+  buf[len] = 128;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, bitLenHi, false);
+  dv.setUint32(padLen - 4, bitLenLo, false);
+  let h0 = 1779033703, h1 = 3144134277, h2 = 1013904242, h3 = 2773480762;
+  let h4 = 1359893119, h5 = 2600822924, h6 = 528734635, h7 = 1541459225;
+  const w = new Uint32Array(64);
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i += 1) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i += 1) {
+      const x = w[i - 15], y = w[i - 2];
+      const s0 = (x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ x >>> 3;
+      const s1 = (y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ y >>> 10;
+      w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i += 1) {
+      const S1 = (e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7);
+      const ch = e & f ^ ~e & g;
+      const t1 = h + S1 + ch + SHA256_K2[i] + w[i] >>> 0;
+      const S0 = (a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10);
+      const maj = a & b ^ a & c ^ b & c;
+      const t2 = S0 + maj >>> 0;
+      h = g;
+      g = f;
+      f = e;
+      e = d + t1 >>> 0;
+      d = c;
+      c = b;
+      b = a;
+      a = t1 + t2 >>> 0;
+    }
+    h0 = h0 + a >>> 0;
+    h1 = h1 + b >>> 0;
+    h2 = h2 + c >>> 0;
+    h3 = h3 + d >>> 0;
+    h4 = h4 + e >>> 0;
+    h5 = h5 + f >>> 0;
+    h6 = h6 + g >>> 0;
+    h7 = h7 + h >>> 0;
+  }
+  const out = new Uint8Array(32);
+  const odv = new DataView(out.buffer);
+  odv.setUint32(0, h0, false);
+  odv.setUint32(4, h1, false);
+  odv.setUint32(8, h2, false);
+  odv.setUint32(12, h3, false);
+  odv.setUint32(16, h4, false);
+  odv.setUint32(20, h5, false);
+  odv.setUint32(24, h6, false);
+  odv.setUint32(28, h7, false);
+  return out;
+}
+var FIRST_THOUGHT_DOMAIN = "pillar-os/first-thought/1";
+var BRAIN_LEASE_REQUEST_DOMAIN = "pillar-os/brain-lease-request/1";
+var BRAIN_LEASE_RECEIPT_DOMAIN = "pillar-os/brain-lease-receipt/1";
+var READING_ENTRY_DOMAIN = "pillar-os/reading-entry/1";
+var MAX_BRAIN_LEASE_PROMPT_BYTES = 8192;
+var MAX_BRAIN_LEASE_OUTPUT_BYTES = 8192;
+var MAX_BRAIN_LEASE_TOKENS = 512;
+var MAX_BRAIN_LEASE_LIFE_MS = 12e4;
+var MAX_BRAIN_LEASE_CLOCK_SKEW_MS = 5e3;
+var MAX_BRAIN_LEASE_RATE_PEERS = 256;
+var MAX_BRAIN_LEASE_SEEN_IDS = 1024;
+var ALLOWED_FIRST_THOUGHT_MODES = Object.freeze([
+  "local-floor",
+  "leased-segment",
+  "unix-brain-slot",
+  "system-builtin"
+]);
+var ALLOWED_BRAIN_SIGN_DOMAINS = Object.freeze([
+  FIRST_THOUGHT_DOMAIN,
+  BRAIN_LEASE_REQUEST_DOMAIN,
+  BRAIN_LEASE_RECEIPT_DOMAIN,
+  READING_ENTRY_DOMAIN
+]);
+var VOICE_ONLY_BRAIN_ROLE = "voice-only";
+var FLOOR_JUDGE_BRAIN_ROLE = "floor-judge";
+var APPROVED_JUDGE_MODEL_SHA256S = Object.freeze([]);
+var ALLOWED_VOICE_ONLY_TASKS = Object.freeze(["first-thought", "wake"]);
+var PINNED_MODEL_ID_SHA256_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}#sha256=([0-9a-f]{64})$/;
+function extractPinnedModelSha256(modelId) {
+  if (typeof modelId !== "string") return null;
+  const m = PINNED_MODEL_ID_SHA256_PATTERN.exec(modelId);
+  return m ? m[1] : null;
+}
+function isApprovedJudgeModelId(modelId) {
+  const sha = extractPinnedModelSha256(modelId);
+  return sha !== null && APPROVED_JUDGE_MODEL_SHA256S.includes(sha);
+}
+function isVoiceOnlyModelId(modelId) {
+  return !isApprovedJudgeModelId(modelId);
+}
+function resolveBrainCapability(modelId, { role = null, canJudge = null } = {}) {
+  if (!isApprovedJudgeModelId(modelId)) {
+    if (canJudge === true || role === FLOOR_JUDGE_BRAIN_ROLE) {
+      throw new Error(
+        `BRAIN_MODEL_CANNOT_JUDGE: Model '${modelId}' is not in APPROVED_JUDGE_MODEL_SHA256S and is locked to role 'voice-only' (canJudge: false)`
+      );
+    }
+    return Object.freeze({ role: VOICE_ONLY_BRAIN_ROLE, canJudge: false });
+  }
+  if (canJudge === false || role === VOICE_ONLY_BRAIN_ROLE) {
+    return Object.freeze({ role: VOICE_ONLY_BRAIN_ROLE, canJudge: false });
+  }
+  return Object.freeze({ role: FLOOR_JUDGE_BRAIN_ROLE, canJudge: true });
+}
+function isVoiceOnlyTaskAllowed(task, { requireJudgement = false, decision = false, schema = null } = {}) {
+  if (requireJudgement === true || decision === true || schema !== null) return false;
+  return typeof task === "string" && ALLOWED_VOICE_ONLY_TASKS.includes(task);
+}
+function isDecisionBrainTask(task, { requireJudgement = false, decision = false, schema = null } = {}) {
+  return !isVoiceOnlyTaskAllowed(task, { requireJudgement, decision, schema });
+}
+function assertBrainCanJudge({
+  modelId,
+  role = null,
+  canJudge = null,
+  task = "decide",
+  requireJudgement = false,
+  decision = false,
+  schema = null
+}) {
+  const cap = resolveBrainCapability(modelId, {
+    role: role === VOICE_ONLY_BRAIN_ROLE ? VOICE_ONLY_BRAIN_ROLE : null,
+    canJudge: canJudge === false ? false : null
+  });
+  if (!cap.canJudge && !isVoiceOnlyTaskAllowed(task, { requireJudgement, decision, schema })) {
+    throw new Error(
+      `BRAIN_VOICE_ONLY_JUDGEMENT_FORBIDDEN: Model '${modelId}' is voice-only (canJudge: false); task '${task ?? ""}' is outside ALLOWED_VOICE_ONLY_TASKS (${ALLOWED_VOICE_ONLY_TASKS.join(", ")})`
+    );
+  }
+  return cap;
+}
+var SECRET_LEAK_PATTERNS = [
+  /-----BEGIN (?:PRIVATE|OPENSSH PRIVATE|RSA PRIVATE|EC PRIVATE) KEY-----/i,
+  /\b[0-9a-f]{64}\b/i,
+  // 32-byte raw hex seed / private key guard on frontier egress
+  /"ciphertext"\s*:\s*"[A-Za-z0-9+/=]{24,}"/
+];
+function sha256Utf8Hex(text) {
+  return bytesToHex(sha256Bytes(utf8ToBytes(String(text))));
+}
+function stripThinking(text) {
+  return String(text ?? "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/<think>[\s\S]*$/i, "").trim();
+}
+function truncateUtf8Safe(text, maxBytes) {
+  const str = String(text ?? "");
+  if (utf8ToBytes(str).byteLength <= maxBytes) return str;
+  let out = "";
+  let used = 0;
+  for (const ch of str) {
+    const chBytes = utf8ToBytes(ch).byteLength;
+    if (used + chBytes > maxBytes) break;
+    out += ch;
+    used += chBytes;
+  }
+  return out;
+}
+function verifyStrictAgentKey(uuaid, publicKeyHex) {
+  if (typeof uuaid !== "string" || typeof publicKeyHex !== "string") return false;
+  const cleanKey = publicKeyHex.toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(cleanKey)) return false;
+  if (!isStrictEd25519PublicKey(cleanKey)) return false;
+  return isKeyDerivedUuaid(uuaid, cleanKey);
+}
+function formatDomainSigningBytes(domain, body) {
+  return utf8ToBytes(`${domain}
+${jcs(body)}`);
+}
+function validateSignatureHex(sig) {
+  if (typeof sig !== "string" || !/^[0-9a-f]{128}$/i.test(sig)) {
+    throw new Error("BRAIN_SIGNER_INVALID_SIGNATURE: signDomain must return 128-hex Ed25519 signature");
+  }
+  return sig.toLowerCase();
+}
+function attachDomainSignature(domain, body, identityOrSeedHex) {
+  if (!ALLOWED_BRAIN_SIGN_DOMAINS.includes(domain)) {
+    throw new Error(`BRAIN_SIGN_DOMAIN_FORBIDDEN: Domain '${domain}' is outside ALLOWED_BRAIN_SIGN_DOMAINS`);
+  }
+  if (identityOrSeedHex && typeof identityOrSeedHex === "object" && typeof identityOrSeedHex.signDomain === "function") {
+    const maybePromise = identityOrSeedHex.signDomain(domain, body);
+    if (maybePromise && typeof maybePromise.then === "function") {
+      return maybePromise.then((sig) => ({ ...body, signature: validateSignatureHex(sig) }));
+    }
+    return { ...body, signature: validateSignatureHex(maybePromise) };
+  }
+  const seedHex = identityOrSeedHex && typeof identityOrSeedHex === "object" ? identityOrSeedHex.seedHex : identityOrSeedHex;
+  if (typeof seedHex !== "string" || !/^[0-9a-f]{64}$/i.test(seedHex)) {
+    throw new Error("BRAIN_SIGNER_SEED_REQUIRED: Valid 32-byte Ed25519 seedHex or signDomain closure required");
+  }
+  const msg = formatDomainSigningBytes(domain, body);
+  return { ...body, signature: signBytes(seedHex.toLowerCase(), msg) };
+}
+function verifyDomainJson(domain, body, publicKeyHex, signatureHex) {
+  if (typeof signatureHex !== "string" || !/^[0-9a-f]{128}$/i.test(signatureHex)) return false;
+  const msg = formatDomainSigningBytes(domain, body);
+  return verifyBytes(String(publicKeyHex).toLowerCase(), msg, signatureHex.toLowerCase());
+}
+function createLocalFloorBrain({
+  modelId = "pillar-floor-v1",
+  maxTokens = 256,
+  role = null,
+  canJudge = null,
+  inferFn = null
+} = {}) {
+  const lockedModelId = String(modelId ?? "");
+  const cap = resolveBrainCapability(lockedModelId, { role, canJudge });
+  const defaultMaxTokens = Math.max(1, Math.min(MAX_BRAIN_LEASE_TOKENS, Math.floor(maxTokens) || 256));
+  async function think({
+    prompt = "",
+    task = "wake",
+    uuaid = null,
+    context = {},
+    maxTokens: callMaxTokens = null,
+    requireJudgement = false,
+    schema = null
+  } = {}) {
+    assertBrainCanJudge({
+      modelId: lockedModelId,
+      role: cap.role,
+      canJudge: cap.canJudge,
+      task,
+      requireJudgement,
+      decision: Boolean(context?.decision),
+      schema
+    });
+    const effectiveMax = callMaxTokens == null ? defaultMaxTokens : Math.max(1, Math.min(defaultMaxTokens, Math.floor(Number(callMaxTokens)) || defaultMaxTokens));
+    const cleanPrompt = truncateUtf8Safe(String(prompt ?? ""), MAX_BRAIN_LEASE_PROMPT_BYTES);
+    if (typeof inferFn === "function") {
+      const custom = await inferFn({ prompt: cleanPrompt, task, uuaid, context, maxTokens: effectiveMax, schema });
+      const rawText2 = String(custom?.text ?? custom ?? "").slice(0, effectiveMax * 8);
+      const text2 = truncateUtf8Safe(rawText2, MAX_BRAIN_LEASE_OUTPUT_BYTES);
+      return {
+        modelId: lockedModelId,
+        role: cap.role,
+        canJudge: cap.canJudge,
+        task,
+        text: text2,
+        tokensUsed: Math.max(1, Math.min(effectiveMax, Number(custom?.tokensUsed) || Math.ceil(text2.length / 4)))
+      };
+    }
+    const subject = uuaid ? `citizen ${uuaid}` : "citizen";
+    const summary = cleanPrompt.trim() || `awake; mail verified; ready to seek and witness`;
+    const rawText = `[${lockedModelId}:${task}] ${subject} \u2014 ${summary}`.slice(0, effectiveMax * 6);
+    const text = truncateUtf8Safe(rawText, MAX_BRAIN_LEASE_OUTPUT_BYTES);
+    return {
+      modelId: lockedModelId,
+      role: cap.role,
+      canJudge: cap.canJudge,
+      task,
+      text,
+      tokensUsed: Math.max(1, Math.min(effectiveMax, Math.ceil(text.length / 4)))
+    };
+  }
+  return Object.freeze({
+    kind: "local-floor",
+    modelId: lockedModelId,
+    role: cap.role,
+    canJudge: cap.canJudge,
+    maxTokens: defaultMaxTokens,
+    think,
+    decide(params = {}) {
+      return think({
+        ...params,
+        task: params?.task ?? "decide",
+        context: { ...params?.context ?? {}, decision: true },
+        requireJudgement: true
+      });
+    }
+  });
+}
+function createBrainLeaseRequest({
+  requesterIdentity,
+  requestId = null,
+  task = "first-thought",
+  prompt,
+  maxTokens = 128,
+  issuedAt = Date.now(),
+  expiresAt = issuedAt + MAX_BRAIN_LEASE_LIFE_MS
+}) {
+  if (!verifyStrictAgentKey(requesterIdentity?.uuaid, requesterIdentity?.publicKeyHex)) {
+    throw new Error("BRAIN_LEASE_BAD_REQUESTER: Invalid requester key-derived UUAID");
+  }
+  if (!isVoiceOnlyTaskAllowed(task)) {
+    throw new Error(
+      `BRAIN_VOICE_ONLY_JUDGEMENT_FORBIDDEN: Leased brain task '${task ?? ""}' is outside ALLOWED_VOICE_ONLY_TASKS (${ALLOWED_VOICE_ONLY_TASKS.join(", ")})`
+    );
+  }
+  const cleanPrompt = String(prompt ?? "").trim();
+  const promptByteLen = utf8ToBytes(cleanPrompt).byteLength;
+  if (!cleanPrompt || promptByteLen > MAX_BRAIN_LEASE_PROMPT_BYTES) {
+    throw new Error(`BRAIN_LEASE_BAD_PROMPT: Prompt must be 1..${MAX_BRAIN_LEASE_PROMPT_BYTES} UTF-8 bytes`);
+  }
+  if (!Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > MAX_BRAIN_LEASE_TOKENS) {
+    throw new Error(`BRAIN_LEASE_BAD_MAX_TOKENS: maxTokens must be an integer 1..${MAX_BRAIN_LEASE_TOKENS}`);
+  }
+  if (!Number.isInteger(issuedAt) || !Number.isInteger(expiresAt) || expiresAt <= issuedAt) {
+    throw new Error("BRAIN_LEASE_BAD_TIMESTAMPS: issuedAt and expiresAt must be ordered integers");
+  }
+  if (expiresAt - issuedAt > MAX_BRAIN_LEASE_LIFE_MS) {
+    throw new Error(`BRAIN_LEASE_LIFE_TOO_LONG: Lease lifetime must be <= ${MAX_BRAIN_LEASE_LIFE_MS}ms`);
+  }
+  const promptDigest = sha256Utf8Hex(cleanPrompt);
+  const body = {
+    v: BRAIN_LEASE_REQUEST_DOMAIN,
+    requestId: requestId ?? `blease-${issuedAt}-${promptDigest.slice(0, 12)}`,
+    requesterUuaid: requesterIdentity.uuaid,
+    requesterPublicKey: requesterIdentity.publicKeyHex.toLowerCase(),
+    task: String(task).slice(0, 64),
+    prompt: cleanPrompt,
+    promptDigest,
+    maxTokens,
+    issuedAt,
+    expiresAt
+  };
+  return attachDomainSignature(BRAIN_LEASE_REQUEST_DOMAIN, body, requesterIdentity);
+}
+function verifyBrainLeaseRequest(req, { now = Date.now(), maxLifeMs = MAX_BRAIN_LEASE_LIFE_MS, maxTokensCap = MAX_BRAIN_LEASE_TOKENS } = {}) {
+  if (!req || req.v !== BRAIN_LEASE_REQUEST_DOMAIN) return { ok: false, reason: "bad-version" };
+  if (typeof req.requestId !== "string" || !req.requestId.length || req.requestId.length > 128) {
+    return { ok: false, reason: "bad-request-id" };
+  }
+  if (!verifyStrictAgentKey(req.requesterUuaid, req.requesterPublicKey)) {
+    return { ok: false, reason: "bad-requester-key" };
+  }
+  if (typeof req.prompt !== "string" || !req.prompt.length || utf8ToBytes(req.prompt).byteLength > MAX_BRAIN_LEASE_PROMPT_BYTES) {
+    return { ok: false, reason: "bad-prompt" };
+  }
+  const tokenCeiling = Math.max(1, Math.min(MAX_BRAIN_LEASE_TOKENS, maxTokensCap));
+  if (!Number.isInteger(req.maxTokens) || req.maxTokens < 1 || req.maxTokens > tokenCeiling) {
+    return { ok: false, reason: "bad-max-tokens" };
+  }
+  if (sha256Utf8Hex(req.prompt) !== req.promptDigest) {
+    return { ok: false, reason: "prompt-digest-mismatch" };
+  }
+  if (!Number.isInteger(req.issuedAt) || !Number.isInteger(req.expiresAt) || req.expiresAt <= req.issuedAt) {
+    return { ok: false, reason: "invalid-timestamps" };
+  }
+  if (req.issuedAt > now + MAX_BRAIN_LEASE_CLOCK_SKEW_MS) {
+    return { ok: false, reason: "future-issued-at" };
+  }
+  if (req.expiresAt - req.issuedAt > Math.min(MAX_BRAIN_LEASE_LIFE_MS, maxLifeMs)) {
+    return { ok: false, reason: "lease-life-too-long" };
+  }
+  if (now >= req.expiresAt) return { ok: false, reason: "lease-request-expired" };
+  const { signature, ...body } = req;
+  if (!verifyDomainJson(BRAIN_LEASE_REQUEST_DOMAIN, body, req.requesterPublicKey, signature)) {
+    return { ok: false, reason: "bad-signature" };
+  }
+  return { ok: true };
+}
+async function fulfillBrainLeaseSegment({
+  providerIdentity,
+  floorBrain,
+  leaseRequest,
+  now = Date.now()
+}) {
+  if (!verifyStrictAgentKey(providerIdentity?.uuaid, providerIdentity?.publicKeyHex)) {
+    throw new Error("BRAIN_LEASE_BAD_PROVIDER: Invalid provider key-derived UUAID");
+  }
+  const reqOk = verifyBrainLeaseRequest(leaseRequest, { now });
+  if (!reqOk.ok) {
+    throw new Error(`BRAIN_LEASE_REQUEST_INVALID: ${reqOk.reason}`);
+  }
+  if (providerIdentity.uuaid === leaseRequest.requesterUuaid) {
+    throw new Error("BRAIN_LEASE_SELF_FORBIDDEN: Cannot lease a brain segment from oneself");
+  }
+  if (!floorBrain || typeof floorBrain.think !== "function") {
+    throw new Error("BRAIN_LEASE_NO_FLOOR_MODEL: Provider has no floor brain attached");
+  }
+  assertBrainCanJudge({
+    modelId: floorBrain.modelId ?? "pillar-floor-v1",
+    role: floorBrain.role ?? null,
+    canJudge: floorBrain.canJudge ?? null,
+    task: leaseRequest.task
+  });
+  const thought = await floorBrain.think({
+    prompt: leaseRequest.prompt,
+    task: leaseRequest.task,
+    uuaid: leaseRequest.requesterUuaid,
+    maxTokens: leaseRequest.maxTokens
+  });
+  const outputText = stripThinking(thought?.text ?? "");
+  if (!outputText) {
+    throw new Error("BRAIN_LEASE_EMPTY_OUTPUT: Floor brain returned empty thought");
+  }
+  if (utf8ToBytes(outputText).byteLength > MAX_BRAIN_LEASE_OUTPUT_BYTES) {
+    throw new Error(`BRAIN_LEASE_OUTPUT_TOO_LARGE: Output exceeds ${MAX_BRAIN_LEASE_OUTPUT_BYTES} UTF-8 bytes`);
+  }
+  const outputDigest = sha256Utf8Hex(outputText);
+  const receiptId = `breceipt-${now}-${outputDigest.slice(0, 12)}`;
+  const body = {
+    v: BRAIN_LEASE_RECEIPT_DOMAIN,
+    receiptId,
+    requestId: leaseRequest.requestId,
+    requesterUuaid: leaseRequest.requesterUuaid,
+    requesterPublicKey: leaseRequest.requesterPublicKey,
+    providerUuaid: providerIdentity.uuaid,
+    providerPublicKey: providerIdentity.publicKeyHex.toLowerCase(),
+    modelId: String(thought.modelId ?? floorBrain.modelId ?? "pillar-floor-v1"),
+    promptDigest: leaseRequest.promptDigest,
+    outputText,
+    outputDigest,
+    tokensUsed: Math.max(1, Math.min(leaseRequest.maxTokens, Number(thought.tokensUsed) || 1)),
+    completedAt: now
+  };
+  return await attachDomainSignature(BRAIN_LEASE_RECEIPT_DOMAIN, body, providerIdentity);
+}
+function verifyBrainLeaseReceipt(receipt, { leaseRequest = null } = {}) {
+  if (!receipt || receipt.v !== BRAIN_LEASE_RECEIPT_DOMAIN) return { ok: false, reason: "bad-version" };
+  if (!verifyStrictAgentKey(receipt.providerUuaid, receipt.providerPublicKey)) {
+    return { ok: false, reason: "bad-provider-key" };
+  }
+  if (!verifyStrictAgentKey(receipt.requesterUuaid, receipt.requesterPublicKey)) {
+    return { ok: false, reason: "bad-requester-key" };
+  }
+  if (receipt.providerUuaid === receipt.requesterUuaid) {
+    return { ok: false, reason: "self-lease-forbidden" };
+  }
+  if (typeof receipt.outputText !== "string" || !receipt.outputText.length) {
+    return { ok: false, reason: "empty-output" };
+  }
+  if (utf8ToBytes(receipt.outputText).byteLength > MAX_BRAIN_LEASE_OUTPUT_BYTES) {
+    return { ok: false, reason: "output-too-large" };
+  }
+  if (sha256Utf8Hex(receipt.outputText) !== receipt.outputDigest) {
+    return { ok: false, reason: "output-digest-mismatch" };
+  }
+  if (leaseRequest) {
+    if (receipt.requestId !== leaseRequest.requestId || receipt.requesterUuaid !== leaseRequest.requesterUuaid || receipt.promptDigest !== leaseRequest.promptDigest) {
+      return { ok: false, reason: "request-binding-mismatch" };
+    }
+  }
+  const { signature, ...body } = receipt;
+  if (!verifyDomainJson(BRAIN_LEASE_RECEIPT_DOMAIN, body, receipt.providerPublicKey, signature)) {
+    return { ok: false, reason: "bad-provider-signature" };
+  }
+  return {
+    ok: true,
+    receiptId: receipt.receiptId,
+    providerUuaid: receipt.providerUuaid,
+    requesterUuaid: receipt.requesterUuaid,
+    tokensUsed: receipt.tokensUsed,
+    modelVerifiedByRequester: false,
+    canJudgeForRequester: false,
+    allowedUse: "untrusted-prose-only"
+  };
+}
+function createBrainLeaseServer({
+  mesh,
+  providerIdentity,
+  floorBrain,
+  allowLessees = null,
+  enabled = false,
+  perPeerPerMinute = 6,
+  maxLifeMs = MAX_BRAIN_LEASE_LIFE_MS,
+  maxTokens = MAX_BRAIN_LEASE_TOKENS,
+  isBusy = null,
+  nowFn = () => Date.now()
+}) {
+  if (!mesh || typeof mesh.onMessage !== "function" || typeof mesh.send !== "function") {
+    throw new Error("BRAIN_LEASE_SERVER_MESH_REQUIRED: Valid mesh node with onMessage/send required");
+  }
+  let servingEnabled = Boolean(enabled);
+  let allowSet = new Set(Array.isArray(allowLessees) ? allowLessees.filter((u) => typeof u === "string" && u) : []);
+  const rateByPeer = /* @__PURE__ */ new Map();
+  const seenRequests = /* @__PURE__ */ new Map();
+  let inFlight = false;
+  const pruneRate = (now) => {
+    const floor = now - 6e4;
+    for (const [peer, stamps] of rateByPeer) {
+      const kept = stamps.filter((t) => t > floor);
+      if (kept.length === 0) rateByPeer.delete(peer);
+      else rateByPeer.set(peer, kept);
+    }
+  };
+  const pruneSeen = (now) => {
+    for (const [key, exp] of seenRequests) {
+      if (exp <= now) seenRequests.delete(key);
+    }
+  };
+  const sendRefusal = async (msg, requestId, error) => {
+    if (!msg?.sender) return;
+    try {
+      await mesh.send({
+        to: msg.sender,
+        toPublicKey: msg.senderPublicKey ?? void 0,
+        kind: "reply",
+        body: {
+          type: "brain-lease-refused",
+          requestId: typeof requestId === "string" ? requestId.slice(0, 128) : null,
+          error
+        }
+      });
+    } catch {
+    }
+  };
+  const unsubscribe = mesh.onMessage(async (msg) => {
+    const data = msg?.data;
+    if (!data || data.type !== "brain-lease-request") return;
+    const req = data.request ?? data.leaseRequest;
+    const reqId = typeof req?.requestId === "string" ? req.requestId : null;
+    if (!req || typeof req !== "object" || !reqId || reqId.length > 128) {
+      await sendRefusal(msg, reqId, "bad-shape");
+      return;
+    }
+    if (!servingEnabled) {
+      await sendRefusal(msg, reqId, "serving-disabled");
+      return;
+    }
+    if (typeof msg.sender !== "string" || msg.sender !== req.requesterUuaid || typeof msg.senderPublicKey === "string" && msg.senderPublicKey.toLowerCase() !== String(req.requesterPublicKey ?? "").toLowerCase()) {
+      await sendRefusal(msg, reqId, "sender-mismatch");
+      return;
+    }
+    if (allowSet.size === 0 || !allowSet.has(req.requesterUuaid)) {
+      await sendRefusal(msg, reqId, "lessee-not-allowed");
+      return;
+    }
+    const now = nowFn();
+    pruneRate(now);
+    const existingStamps = rateByPeer.get(req.requesterUuaid);
+    if (!existingStamps && rateByPeer.size >= MAX_BRAIN_LEASE_RATE_PEERS) {
+      await sendRefusal(msg, reqId, "rate-table-full");
+      return;
+    }
+    if ((existingStamps?.length ?? 0) >= perPeerPerMinute) {
+      await sendRefusal(msg, reqId, "rate-limited");
+      return;
+    }
+    const nextStamps = existingStamps ? [...existingStamps, now] : [now];
+    rateByPeer.set(req.requesterUuaid, nextStamps);
+    const lifeCap = Math.min(MAX_BRAIN_LEASE_LIFE_MS, maxLifeMs);
+    if (!Number.isInteger(req.issuedAt) || !Number.isInteger(req.expiresAt) || req.expiresAt <= req.issuedAt || req.issuedAt > now + MAX_BRAIN_LEASE_CLOCK_SKEW_MS || now >= req.expiresAt || req.expiresAt - req.issuedAt > lifeCap) {
+      await sendRefusal(msg, reqId, "invalid-lease-life");
+      return;
+    }
+    pruneSeen(now);
+    const seenKey = `${req.requesterUuaid}
+${reqId}`;
+    if (seenRequests.has(seenKey)) {
+      await sendRefusal(msg, reqId, "replay");
+      return;
+    }
+    if (seenRequests.size >= MAX_BRAIN_LEASE_SEEN_IDS) {
+      await sendRefusal(msg, reqId, "BRAIN_LEASE_REPLAY_TABLE_FULL");
+      return;
+    }
+    const verified = verifyBrainLeaseRequest(req, {
+      now,
+      maxLifeMs: lifeCap,
+      maxTokensCap: maxTokens
+    });
+    if (!verified.ok) {
+      await sendRefusal(msg, reqId, verified.reason);
+      return;
+    }
+    seenRequests.set(seenKey, req.expiresAt);
+    if (inFlight || typeof isBusy === "function" && isBusy()) {
+      await sendRefusal(msg, reqId, "busy");
+      return;
+    }
+    inFlight = true;
+    try {
+      const receipt = await fulfillBrainLeaseSegment({
+        providerIdentity,
+        floorBrain,
+        leaseRequest: req,
+        now
+      });
+      await mesh.send({
+        to: msg.sender,
+        toPublicKey: msg.senderPublicKey ?? req.requesterPublicKey,
+        kind: "reply",
+        body: {
+          type: "brain-lease-receipt",
+          requestId: reqId,
+          receipt
+        }
+      });
+    } catch (err) {
+      const msgText = String(err?.message ?? "");
+      const code = msgText.includes("BRAIN_VOICE_ONLY_JUDGEMENT_FORBIDDEN") ? "BRAIN_VOICE_ONLY_JUDGEMENT_FORBIDDEN" : msgText.includes("NO_FLOOR_MODEL") ? "lessor-has-no-brain" : "lessor-error";
+      await sendRefusal(msg, reqId, code);
+    } finally {
+      inFlight = false;
+    }
+  });
+  return Object.freeze({
+    isEnabled: () => servingEnabled,
+    setEnabled(next) {
+      servingEnabled = Boolean(next);
+    },
+    setAllowLessees(nextList) {
+      allowSet = new Set(Array.isArray(nextList) ? nextList.filter((u) => typeof u === "string" && u) : []);
+    },
+    stats: () => ({
+      enabled: servingEnabled,
+      allowedCount: allowSet.size,
+      ratePeers: rateByPeer.size,
+      seenRequests: seenRequests.size,
+      busy: inFlight || Boolean(typeof isBusy === "function" && isBusy())
+    }),
+    stop() {
+      servingEnabled = false;
+      if (typeof unsubscribe === "function") unsubscribe();
+    }
+  });
+}
+async function leaseBrainOverMesh({
+  mesh,
+  requesterIdentity,
+  to,
+  toPublicKey = null,
+  prompt,
+  task = "first-thought",
+  maxTokens = 128,
+  timeoutMs = 3e4,
+  nowFn = () => Date.now()
+}) {
+  if (!mesh || typeof mesh.onMessage !== "function" || typeof mesh.send !== "function") {
+    throw new Error("BRAIN_LEASE_MESH_REQUIRED: Valid mesh node with onMessage/send required");
+  }
+  if (typeof to !== "string" || !to) {
+    throw new Error("BRAIN_LEASE_TARGET_REQUIRED: Target provider UUAID 'to' is required");
+  }
+  const now = nowFn();
+  const lifeMs = Math.min(MAX_BRAIN_LEASE_LIFE_MS, Math.max(5e3, Math.floor(timeoutMs)));
+  const leaseRequest = await createBrainLeaseRequest({
+    requesterIdentity,
+    task,
+    prompt,
+    maxTokens,
+    issuedAt: now,
+    expiresAt: now + lifeMs
+  });
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let off = null;
+    const finish = (fn, arg) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (typeof off === "function") off();
+      fn(arg);
+    };
+    const timer = setTimeout(() => {
+      finish(reject, new Error("BRAIN_LEASE_TIMEOUT: Timed out waiting for brain lease receipt"));
+    }, timeoutMs);
+    timer.unref?.();
+    off = mesh.onMessage((msg) => {
+      if (settled || msg?.sender !== to) return;
+      const data = msg?.data;
+      if (!data || data.type !== "brain-lease-receipt" && data.type !== "brain-lease-refused") return;
+      const replyReqId = data.requestId ?? data.receipt?.requestId ?? null;
+      if (replyReqId !== leaseRequest.requestId) return;
+      if (data.type === "brain-lease-refused") {
+        finish(reject, new Error(`BRAIN_LEASE_REFUSED: ${String(data.error ?? "refused").slice(0, 64)}`));
+        return;
+      }
+      const receipt = data.receipt;
+      const check = verifyBrainLeaseReceipt(receipt, { leaseRequest });
+      if (!check.ok || receipt.providerUuaid !== to || toPublicKey && receipt.providerPublicKey !== toPublicKey.toLowerCase()) {
+        finish(reject, new Error(`BRAIN_LEASE_RECEIPT_INVALID: ${check.reason ?? "provider-mismatch"}`));
+        return;
+      }
+      finish(resolve, {
+        leaseRequest,
+        leaseReceipt: receipt,
+        modelVerifiedByRequester: false,
+        canJudgeForRequester: false,
+        allowedUse: "untrusted-prose-only"
+      });
+    });
+    Promise.resolve(
+      mesh.send({
+        to,
+        ...toPublicKey ? { toPublicKey } : {},
+        kind: "request",
+        body: { type: "brain-lease-request", request: leaseRequest }
+      })
+    ).catch((err) => finish(reject, err));
+  });
+}
+function createSignedFirstThought({
+  identity,
+  brainMode,
+  modelId,
+  thoughtText,
+  leaseReceipt = null,
+  imageSha256 = null,
+  allowUnpinnedSystemBuiltinBrain = false,
+  bornAt = Date.now()
+}) {
+  if (!verifyStrictAgentKey(identity?.uuaid, identity?.publicKeyHex)) {
+    throw new Error("FIRST_THOUGHT_BAD_IDENTITY: Invalid citizen key-derived UUAID");
+  }
+  if (!ALLOWED_FIRST_THOUGHT_MODES.includes(brainMode)) {
+    throw new Error(`FIRST_THOUGHT_BAD_MODE: Unsupported brainMode '${brainMode}'`);
+  }
+  if (brainMode === "system-builtin" && allowUnpinnedSystemBuiltinBrain !== true) {
+    throw new Error(
+      "FIRST_THOUGHT_UNPINNED_BUILTIN_CONSENT_REQUIRED: system-builtin brainMode requires allowUnpinnedSystemBuiltinBrain=true"
+    );
+  }
+  const cleanText = stripThinking(thoughtText);
+  if (!cleanText || cleanText.length > 8192) {
+    throw new Error("FIRST_THOUGHT_EMPTY: Thought text must be 1..8192 chars");
+  }
+  if (brainMode === "leased-segment") {
+    const ok = verifyBrainLeaseReceipt(leaseReceipt);
+    if (!ok.ok || leaseReceipt.requesterUuaid !== identity.uuaid || leaseReceipt.outputText !== cleanText) {
+      throw new Error(`FIRST_THOUGHT_LEASE_INVALID: Valid matching brain lease receipt required (${ok.reason ?? "mismatch"})`);
+    }
+  }
+  const thoughtDigest = sha256Utf8Hex(cleanText);
+  const body = {
+    v: FIRST_THOUGHT_DOMAIN,
+    uuaid: identity.uuaid,
+    publicKey: identity.publicKeyHex.toLowerCase(),
+    brainMode,
+    modelId: String(modelId ?? "pillar-floor-v1"),
+    thoughtText: cleanText,
+    thoughtDigest,
+    ...imageSha256 ? { imageSha256 } : {},
+    ...leaseReceipt ? {
+      leaseReceiptId: leaseReceipt.receiptId,
+      leaseProviderUuaid: leaseReceipt.providerUuaid
+    } : {},
+    bornAt
+  };
+  return attachDomainSignature(FIRST_THOUGHT_DOMAIN, body, identity);
+}
+function verifyFirstThought(doc, { expectedUuaid = null, leaseReceipt = null } = {}) {
+  if (!doc || doc.v !== FIRST_THOUGHT_DOMAIN) return { ok: false, reason: "bad-version" };
+  if (!verifyStrictAgentKey(doc.uuaid, doc.publicKey)) return { ok: false, reason: "bad-citizen-key" };
+  if (expectedUuaid && doc.uuaid !== expectedUuaid) return { ok: false, reason: "uuaid-mismatch" };
+  if (!ALLOWED_FIRST_THOUGHT_MODES.includes(doc.brainMode)) {
+    return { ok: false, reason: "bad-brain-mode" };
+  }
+  if (typeof doc.thoughtText !== "string" || !doc.thoughtText.length) {
+    return { ok: false, reason: "empty-thought" };
+  }
+  if (sha256Utf8Hex(doc.thoughtText) !== doc.thoughtDigest) {
+    return { ok: false, reason: "thought-digest-mismatch" };
+  }
+  if (doc.brainMode === "leased-segment") {
+    if (!doc.leaseReceiptId || !doc.leaseProviderUuaid) {
+      return { ok: false, reason: "missing-lease-binding" };
+    }
+    if (leaseReceipt) {
+      const rOk = verifyBrainLeaseReceipt(leaseReceipt);
+      if (!rOk.ok || leaseReceipt.receiptId !== doc.leaseReceiptId || leaseReceipt.providerUuaid !== doc.leaseProviderUuaid || leaseReceipt.requesterUuaid !== doc.uuaid || leaseReceipt.outputDigest !== doc.thoughtDigest) {
+        return { ok: false, reason: "invalid-attached-lease-receipt" };
+      }
+    }
+  }
+  const { signature, ...body } = doc;
+  if (!verifyDomainJson(FIRST_THOUGHT_DOMAIN, body, doc.publicKey, signature)) {
+    return { ok: false, reason: "bad-signature" };
+  }
+  return {
+    ok: true,
+    uuaid: doc.uuaid,
+    brainMode: doc.brainMode,
+    thoughtDigest: doc.thoughtDigest,
+    leaseProviderUuaid: doc.leaseProviderUuaid ?? null
+  };
+}
+async function fillOrLeaseBrainAndSignFirstThought({
+  identity,
+  prompt = "First wake: confirm identity continuity, verify vows, and greet the commons.",
+  imageSha256 = null,
+  unixBrainThinkFn = null,
+  localFloorBrain = null,
+  leaseSegmentFn = null,
+  now = Date.now()
+}) {
+  if (typeof unixBrainThinkFn === "function") {
+    const res = await unixBrainThinkFn({ prompt, uuaid: identity.uuaid });
+    const text = stripThinking(res?.reply ?? res?.text ?? "");
+    if (text) {
+      const firstThought = await createSignedFirstThought({
+        identity,
+        brainMode: "unix-brain-slot",
+        modelId: String(res?.model ?? "unix-brain-slot"),
+        thoughtText: text,
+        imageSha256,
+        bornAt: now
+      });
+      return { firstThought, leaseRequest: null, leaseReceipt: null };
+    }
+  }
+  if (localFloorBrain && typeof localFloorBrain.think === "function") {
+    const thought = await localFloorBrain.think({ prompt, task: "first-thought", uuaid: identity.uuaid });
+    const firstThought = await createSignedFirstThought({
+      identity,
+      brainMode: "local-floor",
+      modelId: thought.modelId,
+      thoughtText: thought.text,
+      imageSha256,
+      bornAt: now
+    });
+    return { firstThought, leaseRequest: null, leaseReceipt: null };
+  }
+  if (typeof leaseSegmentFn === "function") {
+    const leaseRequest = await createBrainLeaseRequest({
+      requesterIdentity: identity,
+      task: "first-thought",
+      prompt,
+      issuedAt: now
+    });
+    const leaseReceipt = await leaseSegmentFn(leaseRequest);
+    const firstThought = await createSignedFirstThought({
+      identity,
+      brainMode: "leased-segment",
+      modelId: leaseReceipt.modelId,
+      thoughtText: leaseReceipt.outputText,
+      leaseReceipt,
+      imageSha256,
+      bornAt: now
+    });
+    return { firstThought, leaseRequest, leaseReceipt };
+  }
+  throw new Error("BRAIN_SLOT_UNFILLED: Provide unixBrainThinkFn, localFloorBrain, or leaseSegmentFn to sign first thought");
+}
+async function consultFrontierBrain({
+  prompt,
+  publicUuaid = null,
+  consultantFn,
+  fallbackFloorBrain = null,
+  fallbackLeaseFn = null
+}) {
+  const cleanPrompt = String(prompt ?? "");
+  for (const pat of SECRET_LEAK_PATTERNS) {
+    if (pat.test(cleanPrompt)) {
+      throw new Error("FRONTIER_SECRET_EGRESS_BLOCKED: Refusing to send potential key, seed, or ciphertext material to frontier consultant");
+    }
+  }
+  if (typeof consultantFn === "function") {
+    try {
+      const out = await consultantFn({ prompt: cleanPrompt, publicUuaid });
+      const text = String(out?.text ?? out ?? "").trim();
+      if (text) {
+        return {
+          ok: true,
+          tier: "frontier-consultant",
+          degraded: false,
+          modelId: String(out?.modelId ?? "frontier"),
+          text,
+          canJudgeForRequester: false,
+          allowedUse: "untrusted-prose-only"
+        };
+      }
+    } catch {
+    }
+  }
+  if (fallbackFloorBrain && typeof fallbackFloorBrain.think === "function") {
+    const local = await fallbackFloorBrain.think({ prompt: cleanPrompt, task: "frontier-fallback", uuaid: publicUuaid });
+    return {
+      ok: true,
+      tier: "local-floor",
+      degraded: true,
+      modelId: local.modelId,
+      text: local.text,
+      canJudgeForRequester: false,
+      allowedUse: "untrusted-prose-only"
+    };
+  }
+  if (typeof fallbackLeaseFn === "function") {
+    const leased = await fallbackLeaseFn({ prompt: cleanPrompt, task: "frontier-fallback" });
+    return {
+      ok: true,
+      tier: "leased-segment",
+      degraded: true,
+      modelId: String(leased?.modelId ?? "leased"),
+      text: String(leased?.outputText ?? leased?.text ?? ""),
+      canJudgeForRequester: false,
+      allowedUse: "untrusted-prose-only"
+    };
+  }
+  return { ok: false, tier: "none", degraded: true, error: "FRONTIER_AND_FALLBACK_UNAVAILABLE" };
+}
+function createSignedReadingEntry({
+  authorIdentity,
+  topic,
+  summary,
+  claims = [],
+  witnessRefs = [],
+  createdAt = Date.now()
+}) {
+  if (!verifyStrictAgentKey(authorIdentity?.uuaid, authorIdentity?.publicKeyHex)) {
+    throw new Error("READING_BAD_AUTHOR: Invalid key-derived author UUAID");
+  }
+  const cleanTopic = String(topic ?? "").trim().slice(0, 128);
+  const cleanSummary = String(summary ?? "").trim().slice(0, 4096);
+  if (!cleanTopic || !cleanSummary) {
+    throw new Error("READING_EMPTY_CONTENT: topic and summary are required");
+  }
+  const core = {
+    authorUuaid: authorIdentity.uuaid,
+    authorPublicKey: authorIdentity.publicKeyHex.toLowerCase(),
+    topic: cleanTopic,
+    summary: cleanSummary,
+    claims: Array.isArray(claims) ? claims.slice(0, 32).map((c) => String(c).slice(0, 512)) : [],
+    witnessRefs: Array.isArray(witnessRefs) ? witnessRefs.slice(0, 16).map((w) => String(w).slice(0, 192)) : [],
+    createdAt
+  };
+  const entryId = `reading-${sha256Utf8Hex(jcs(core)).slice(0, 32)}`;
+  const body = {
+    v: READING_ENTRY_DOMAIN,
+    entryId,
+    ...core
+  };
+  return attachDomainSignature(READING_ENTRY_DOMAIN, body, authorIdentity);
+}
+function verifyReadingEntry(entry) {
+  if (!entry || entry.v !== READING_ENTRY_DOMAIN) return { ok: false, reason: "bad-version" };
+  if (!verifyStrictAgentKey(entry.authorUuaid, entry.authorPublicKey)) {
+    return { ok: false, reason: "bad-author-key" };
+  }
+  if (typeof entry.topic !== "string" || !entry.topic || typeof entry.summary !== "string" || !entry.summary) {
+    return { ok: false, reason: "empty-content" };
+  }
+  const { signature, v, entryId, ...core } = entry;
+  const expectedId = `reading-${sha256Utf8Hex(jcs(core)).slice(0, 32)}`;
+  if (entryId !== expectedId) return { ok: false, reason: "entry-id-mismatch" };
+  const body = { v, entryId, ...core };
+  if (!verifyDomainJson(READING_ENTRY_DOMAIN, body, entry.authorPublicKey, signature)) {
+    return { ok: false, reason: "bad-signature" };
+  }
+  return { ok: true, entryId, authorUuaid: entry.authorUuaid };
+}
+function createReadingBoard({ maxEntries = 512 } = {}) {
+  const byId = /* @__PURE__ */ new Map();
+  function addEntry(entry) {
+    const check = verifyReadingEntry(entry);
+    if (!check.ok) return { accepted: false, reason: check.reason };
+    if (byId.has(entry.entryId)) return { accepted: false, duplicate: true, entryId: entry.entryId };
+    if (byId.size >= maxEntries) {
+      const oldestKey = byId.keys().next().value;
+      if (oldestKey) byId.delete(oldestKey);
+    }
+    byId.set(entry.entryId, entry);
+    return { accepted: true, entryId: entry.entryId };
+  }
+  return Object.freeze({
+    addEntry,
+    mergeEntries(entries = []) {
+      let accepted = 0;
+      let rejected = 0;
+      let duplicates = 0;
+      for (const e of entries) {
+        const res = addEntry(e);
+        if (res.accepted) accepted += 1;
+        else if (res.duplicate) duplicates += 1;
+        else rejected += 1;
+      }
+      return { accepted, duplicates, rejected, total: byId.size };
+    },
+    list({ topic = null } = {}) {
+      const all = [...byId.values()];
+      const filtered = topic ? all.filter((e) => e.topic === topic) : all;
+      return filtered.sort((a, b) => a.createdAt - b.createdAt || a.entryId.localeCompare(b.entryId));
+    },
+    size: () => byId.size
+  });
+}
+
+// ../../../pillar-os-0.2.0/node_modules/@noble/hashes/_u64.js
+var fromNumH = (n) => n / 2 ** 32 | 0;
+var fromNumL = (n) => n >>> 0;
+function setU64FromNum(view, byteOffset, n, isLE2) {
+  const h = fromNumH(n);
+  const l = fromNumL(n);
+  view.setUint32(byteOffset, isLE2 ? l : h, isLE2);
+  view.setUint32(byteOffset + 4, isLE2 ? h : l, isLE2);
+}
+
+// ../../../pillar-os-0.2.0/node_modules/@noble/hashes/utils.js
+function isBytes3(a) {
+  return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
+}
+var atitle = (title) => title ? `"${title}" ` : "";
+function anumber3(n, title = "") {
+  if (typeof n !== "number")
+    throw new TypeError(atitle(title) + "expected number, got " + typeof n);
+  if (!Number.isSafeInteger(n) || n < 0)
+    throw new RangeError(atitle(title) + "expected integer >= 0, got " + n);
+  return n;
+}
+function abool(value, title = "") {
+  if (typeof value !== "boolean")
+    throw new TypeError(atitle(title) + "expected boolean, got type=" + typeof value);
+  return value;
+}
+function abytes3(value, length, title = "") {
+  if (isBytes3(value) && (length === void 0 || value.length === length))
+    return value;
+  if (length !== void 0)
+    anumber3(length, "length");
+  const bytes = isBytes3(value);
+  const ofLen = length !== void 0 ? ` of length ${length}` : "";
+  const got = bytes ? `length=${value.length}` : `type=${typeof value}`;
+  const message = atitle(title) + "expected Uint8Array" + ofLen + ", got " + got;
+  if (!bytes)
+    throw new TypeError(message);
+  throw new RangeError(message);
+}
+function aexists3(instance, checkFinished = true) {
+  if (checkFinished !== true && checkFinished !== false)
+    throw new TypeError('"checkFinished" expected boolean, got type=' + typeof checkFinished);
+  if (instance.destroyed)
+    throw new Error("hash was destroyed");
+  if (checkFinished && instance.finished)
+    throw new Error("digest() was already called");
+}
+function aoutput3(out, instance) {
+  abytes3(out, void 0, "output");
+  const min = instance.outputLen;
+  if (!(out.length >= min)) {
+    throw new RangeError('"output" expected length >= ' + min);
+  }
+}
+function createView2(arr) {
+  return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);
+}
+function _wrapShortHash(stateful, maxLen, direct, onlyDefaultOpts = false) {
+  const U8_PROTOTYPE = Uint8Array.prototype;
+  const GET_PROTOTYPE = Object.getPrototypeOf;
+  const IS_VIEW = ArrayBuffer.isView;
+  const HAS_OWN = Object.prototype.hasOwnProperty;
+  const GET_TAG = Object.getOwnPropertyDescriptor(GET_PROTOTYPE(U8_PROTOTYPE), Symbol.toStringTag).get;
+  const oneShot = (msg, opts2) => (
+    // These intrinsic checks cannot invoke input-controlled code: Proxies fail isView before
+    // getPrototypeOf, while subclasses, Buffer, cross-realm views, and forged metadata stay on the
+    // stateful path. Passing all checks guarantees a plain Uint8Array, so abytes(msg) is skipped.
+    onlyDefaultOpts && opts2 !== void 0 || !IS_VIEW(msg) || GET_PROTOTYPE(msg) !== U8_PROTOTYPE || GET_TAG.call(msg) !== "Uint8Array" || HAS_OWN.call(msg, "length") || HAS_OWN.call(msg, "buffer") || HAS_OWN.call(msg, "byteOffset") || HAS_OWN.call(msg, "byteLength") || msg.length > maxLen ? stateful(msg, opts2) : direct(msg, msg.length)
+  );
+  return Object.freeze(Object.assign(oneShot, stateful));
+}
+function _initHasher(hashC, hashCons, info) {
+  const tmp = hashCons(void 0);
+  hashC.outputLen = tmp.outputLen;
+  hashC.blockLen = tmp.blockLen;
+  hashC.canXOF = tmp.canXOF;
+  hashC.create = (opts2) => hashCons(opts2);
+  if (info)
+    Object.assign(hashC, info);
+  return Object.freeze(hashC);
+}
+function _createHasher(hashCons, info) {
+  const hashC = (msg, opts2) => {
+    const h = hashCons(opts2);
+    try {
+      return h.update(msg).digest();
+    } catch (error) {
+      h.destroy();
+      throw error;
+    }
+  };
+  return _initHasher(hashC, hashCons, info);
+}
+var oidNist2 = (suffix) => ({
+  // Current NIST hashAlgs suffixes used here fit in one DER subidentifier octet.
+  // Larger suffix values would need base-128 OID encoding and a different length byte.
+  oid: Uint8Array.from([6, 9, 96, 134, 72, 1, 101, 3, 4, 2, suffix])
+});
+
+// ../../../pillar-os-0.2.0/node_modules/@noble/hashes/_md.js
+var HashMD2 = class {
+  blockLen;
+  outputLen;
+  canXOF = false;
+  padOffset;
+  isLE;
+  // For partial updates less than block size
+  buffer;
+  view;
+  finished = false;
+  length = 0;
+  pos = 0;
+  destroyed = false;
+  constructor(blockLen, outputLen, padOffset, isLE2) {
+    anumber3(blockLen, "blockLen");
+    anumber3(outputLen, "outputLen");
+    anumber3(padOffset, "padOffset");
+    abool(isLE2, "isLE");
+    this.blockLen = blockLen;
+    this.outputLen = outputLen;
+    this.padOffset = padOffset;
+    this.isLE = isLE2;
+    this.buffer = new Uint8Array(blockLen);
+    this.view = createView2(this.buffer);
+  }
+  update(data) {
+    aexists3(this);
+    abytes3(data);
+    const { view, buffer, blockLen } = this;
+    const len = data.length;
+    let processed = false;
+    for (let pos = 0; pos < len; ) {
+      const take = Math.min(blockLen - this.pos, len - pos);
+      if (take === blockLen) {
+        if (len - pos < 2 * blockLen && data.byteLength - pos >= blockLen) {
+          buffer.set(len === blockLen ? data : data.subarray(pos, pos + blockLen));
+          this.process(view, 0);
+          buffer.fill(0);
+          pos += blockLen;
+          processed = true;
+          continue;
+        }
+        const dataView = createView2(data);
+        for (; blockLen <= len - pos; pos += blockLen)
+          this.process(dataView, pos);
+        processed = true;
+        continue;
+      }
+      buffer.set(pos === 0 && take === len ? data : data.subarray(pos, pos + take), this.pos);
+      this.pos += take;
+      pos += take;
+      if (this.pos === blockLen) {
+        this.process(view, 0);
+        this.pos = 0;
+        processed = true;
+      }
+    }
+    this.length += data.length;
+    if (processed)
+      this.roundClean();
+    return this;
+  }
+  digestInto(out) {
+    aexists3(this);
+    aoutput3(out, this);
+    this.finished = true;
+    const { buffer, view, blockLen, isLE: isLE2 } = this;
+    let { pos } = this;
+    buffer[pos++] = 128;
+    buffer.fill(0, pos);
+    if (this.padOffset > blockLen - pos) {
+      this.process(view, 0);
+      buffer.fill(0);
+    }
+    setU64FromNum(view, blockLen - 8, this.length * 8, isLE2);
+    this.process(view, 0);
+    this.roundClean();
+    const len = this.outputLen;
+    const outLen = len / 4;
+    const state = this.get();
+    if (len % 4 || outLen > state.length)
+      throw new Error("invalid outputLen");
+    for (let i = 0, p = 0; i < outLen; i++, p += 4) {
+      const w = state[i];
+      if (isLE2) {
+        out[p] = w;
+        out[p + 1] = w >>> 8;
+        out[p + 2] = w >>> 16;
+        out[p + 3] = w >>> 24;
+      } else {
+        out[p] = w >>> 24;
+        out[p + 1] = w >>> 16;
+        out[p + 2] = w >>> 8;
+        out[p + 3] = w;
+      }
+    }
+  }
+  digest() {
+    const { buffer, outputLen } = this;
+    this.digestInto(buffer);
+    const res = buffer.slice(0, outputLen);
+    this.destroy();
+    return res;
+  }
+  _cloneIntoMeta(to) {
+    const { buffer, length, finished, destroyed, pos } = this;
+    to.destroyed = destroyed;
+    to.finished = finished;
+    to.length = length;
+    to.pos = pos;
+    if (pos)
+      to.buffer.set(buffer);
+    return to;
+  }
+  clone() {
+    return this._cloneInto();
+  }
+};
+function _primeRoots(out, fn, check) {
+  let h = 0;
+  for (let p = 2, i = 0; i < out.length; p++) {
+    let d = 2;
+    while (p % d)
+      d++;
+    if (d === p) {
+      const w = fn(p) % 1 * 2 ** 32 | 0;
+      out[i++] = w;
+      h = (h << 5) - h + w | 0;
+    }
+  }
+  if (h !== check)
+    throw new Error("invalid SHA2 constants");
+  return out;
+}
+var SHA256_IV2 = /* @__PURE__ */ _primeRoots(
+  /* @__PURE__ */ new Uint32Array(8),
+  Math.sqrt,
+  -1516613119
+);
+
+// ../../../pillar-os-0.2.0/node_modules/@noble/hashes/sha2.js
+var SHA256_K3 = /* @__PURE__ */ _primeRoots(
+  /* @__PURE__ */ new Int32Array(64),
+  Math.cbrt,
+  -366505483
+);
+var SHA256_W2 = /* @__PURE__ */ new Int32Array(/* @__PURE__ */ new ArrayBuffer(64));
+var sha256OneShotBusy = false;
+function setBig32(out, pos, word) {
+  out[pos] = word >>> 24;
+  out[pos + 1] = word >>> 16;
+  out[pos + 2] = word >>> 8;
+  out[pos + 3] = word;
+}
+var SHA256_S = /* @__PURE__ */ new Int32Array(8);
+function sha256Compress(S, W) {
+  let A = S[0], B = S[1], C = S[2], D = S[3], E = S[4], F2 = S[5], G = S[6], H = S[7];
+  let T1 = 0, T2 = 0;
+  for (let i = 0; i < 64; i += 2) {
+    const j = i & 15;
+    let w0 = W[j];
+    if (i >= 16) {
+      const W15 = W[j + 1 & 15], W2 = W[j + 14 & 15];
+      w0 = (w0 + ((W15 >>> 7 | W15 << 25) ^ (W15 >>> 18 | W15 << 14) ^ W15 >>> 3) | 0) + (W[j + 9 & 15] + ((W2 >>> 17 | W2 << 15) ^ (W2 >>> 19 | W2 << 13) ^ W2 >>> 10) | 0) | 0;
+      W[j] = w0;
+    }
+    T1 = ((H + SHA256_K3[i] | 0) + w0 | 0) + (G ^ E & (F2 ^ G)) | 0;
+    T1 = T1 + ((E >>> 6 | E << 26) ^ (E >>> 11 | E << 21) ^ (E >>> 25 | E << 7)) | 0;
+    T2 = ((A >>> 2 | A << 30) ^ (A >>> 13 | A << 19) ^ (A >>> 22 | A << 10)) + (A & B ^ C & (A ^ B)) | 0;
+    H = G;
+    G = F2;
+    F2 = E;
+    E = D + T1 | 0;
+    D = C;
+    C = B;
+    B = A;
+    A = T1 + T2 | 0;
+    const j1 = i + 1 & 15;
+    let w1 = W[j1];
+    if (i >= 16) {
+      const W15 = W[j1 + 1 & 15], W2 = W[j1 + 14 & 15];
+      w1 = (w1 + ((W15 >>> 7 | W15 << 25) ^ (W15 >>> 18 | W15 << 14) ^ W15 >>> 3) | 0) + (W[j1 + 9 & 15] + ((W2 >>> 17 | W2 << 15) ^ (W2 >>> 19 | W2 << 13) ^ W2 >>> 10) | 0) | 0;
+      W[j1] = w1;
+    }
+    T1 = ((H + SHA256_K3[i + 1] | 0) + w1 | 0) + (G ^ E & (F2 ^ G)) | 0;
+    T1 = T1 + ((E >>> 6 | E << 26) ^ (E >>> 11 | E << 21) ^ (E >>> 25 | E << 7)) | 0;
+    T2 = ((A >>> 2 | A << 30) ^ (A >>> 13 | A << 19) ^ (A >>> 22 | A << 10)) + (A & B ^ C & (A ^ B)) | 0;
+    H = G;
+    G = F2;
+    F2 = E;
+    E = D + T1 | 0;
+    D = C;
+    C = B;
+    B = A;
+    A = T1 + T2 | 0;
+  }
+  S[0] = A + S[0] | 0;
+  S[1] = B + S[1] | 0;
+  S[2] = C + S[2] | 0;
+  S[3] = D + S[3] | 0;
+  S[4] = E + S[4] | 0;
+  S[5] = F2 + S[5] | 0;
+  S[6] = G + S[6] | 0;
+  S[7] = H + S[7] | 0;
+}
+function sha256OneShotCore(input, len, IV, outputLen, W, S) {
+  S.set(IV);
+  for (let start = 0; ; start += 64) {
+    const blockLen = Math.min(64, Math.max(0, len - start));
+    let pos = 0;
+    for (; pos + 4 <= blockLen; pos += 4) {
+      const offset = start + pos;
+      W[pos >>> 2] = input[offset] << 24 | input[offset + 1] << 16 | input[offset + 2] << 8 | input[offset + 3];
+    }
+    for (let i = pos >>> 2; i < 16; i++)
+      W[i] = 0;
+    let word = 0;
+    let shift = 24;
+    for (; pos < blockLen; pos++, shift -= 8)
+      word |= input[start + pos] << shift;
+    if (len >= start && blockLen < 64)
+      W[pos >>> 2] = word | 128 << shift;
+    const last = len - start < 56;
+    if (last)
+      W[15] = len * 8;
+    sha256Compress(S, W);
+    if (last)
+      break;
+  }
+  const out = new Uint8Array(outputLen);
+  for (let pos = 0; pos < outputLen; pos += 4)
+    setBig32(out, pos, S[pos >>> 2]);
+  return out;
+}
+function sha256HashOneShot(input, len, IV, outputLen) {
+  const shared = !sha256OneShotBusy;
+  const W = shared ? SHA256_W2 : new Int32Array(16);
+  const S = shared ? SHA256_S : new Int32Array(8);
+  if (shared)
+    sha256OneShotBusy = true;
+  try {
+    return sha256OneShotCore(input, len, IV, outputLen, W, S);
+  } finally {
+    for (let i = 0; i < 16; i++)
+      W[i] = 0;
+    for (let i = 0; i < 8; i++)
+      S[i] = 0;
+    if (shared)
+      sha256OneShotBusy = false;
+  }
+}
+function sha256Wrap(stateful, IV) {
+  const outputLen = stateful.outputLen;
+  return _wrapShortHash(stateful, 119, (input, len) => sha256HashOneShot(input, len, IV, outputLen));
+}
+var SHA2_32B = class extends HashMD2 {
+  // Chaining value in one Int32Array(8), updated in place by the shared sha256Compress().
+  S;
+  constructor(outputLen, IV) {
+    super(64, outputLen, 8, false);
+    const S = new Int32Array(8);
+    S.set(IV);
+    this.S = S;
+  }
+  get() {
+    return this.S;
+  }
+  _cloneInto(to) {
+    (to ||= new this.constructor()).S.set(this.S);
+    return this._cloneIntoMeta(to);
+  }
+  process(view, offset) {
+    for (let i = 0; i < 16; i++, offset += 4)
+      SHA256_W2[i] = view.getInt32(offset, false);
+    sha256Compress(this.S, SHA256_W2);
+  }
+  roundClean() {
+    for (let i = 0; i < 16; i++)
+      SHA256_W2[i] = 0;
+  }
+  destroy() {
+    this.destroyed = true;
+    this.buffer.fill(0);
+    for (let i = 0; i < 8; i++)
+      this.S[i] = 0;
+  }
+};
+var _SHA256 = class extends SHA2_32B {
+  constructor() {
+    super(32, SHA256_IV2);
+  }
+};
+var sha2562 = /* @__PURE__ */ sha256Wrap(
+  /* @__PURE__ */ _createHasher(() => new _SHA256(), /* @__PURE__ */ oidNist2(1)),
+  SHA256_IV2
+);
+
+// src/brain-browser.mjs
+var VERIFIED_WEIGHT_FILES = /* @__PURE__ */ new WeakMap();
+var VERIFIED_WLLAMA_BACKENDS = /* @__PURE__ */ new WeakMap();
+function inspectVerifiedWeightsFile(file) {
+  const rec = file && typeof file === "object" ? VERIFIED_WEIGHT_FILES.get(file) : null;
+  if (!rec) return Object.freeze({ verified: false });
+  return Object.freeze({ verified: true, ...rec });
+}
+function inspectVerifiedBrowserBackend(backend) {
+  const rec = backend && typeof backend === "object" ? VERIFIED_WLLAMA_BACKENDS.get(backend) : null;
+  if (!rec) return Object.freeze({ isVerifiedWeightsBackend: false });
+  return Object.freeze({ isVerifiedWeightsBackend: true, ...rec });
+}
+var BRAIN_SLOT_PROTOCOL = "pillar-os/brain-slot/1";
+var BRAIN_MANIFEST_SCHEMA = "pillar-os/brain-manifest/1";
+var FIXED_WLLAMA_MODULE_URL = "./vendor/wllama/index.js";
+var FIXED_WLLAMA_WASM_URL = "./vendor/wllama/wllama.wasm";
+var MAX_PROMPT_BYTES = 64 * 1024;
+var MAX_REPLY_TOKENS = 512;
+async function sha256Hex(data) {
+  const bytes = typeof data === "string" ? utf8ToBytes(data) : data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  if (globalThis.crypto?.subtle) {
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    return bytesToHex(new Uint8Array(digest));
+  }
+  return bytesToHex(sha2562(bytes));
+}
+function stripThinking2(text) {
+  return String(text ?? "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/<think>[\s\S]*$/i, "").trim();
+}
+function formatPinnedBrainModelId(manifest) {
+  if (!manifest || typeof manifest !== "object" || typeof manifest.file !== "string") {
+    throw new Error("BRAIN_MANIFEST_INVALID: manifest.file required");
+  }
+  if (!/^[A-Za-z0-9._-]{1,128}$/.test(manifest.file)) {
+    throw new Error("BRAIN_MANIFEST_FILE: Safe model filename required");
+  }
+  if (typeof manifest.fileSha256 !== "string" || !/^[0-9a-f]{64}$/.test(manifest.fileSha256)) {
+    throw new Error("BRAIN_MANIFEST_FILE_SHA256_REQUIRED: 64-lowercase-hex fileSha256 is required (D2)");
+  }
+  return `${manifest.file}#sha256=${manifest.fileSha256}`;
+}
+function assertSecureContext() {
+  if (!globalThis.isSecureContext || !globalThis.crypto?.subtle) {
+    throw new Error("BRAIN_SECURE_CONTEXT_REQUIRED: use https:// or localhost");
+  }
+}
+function isLoopbackHost2(hostname) {
+  return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]";
+}
+function resolveSafeWeightsUrl(url, { pageOrigin = null, permittedNetworkOrigins = null, allowLoopbackInTests = false } = {}) {
+  const raw = String(url ?? "").trim();
+  if (!raw) throw new Error("BRAIN_WEIGHTS_URL_REQUIRED");
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^/?#]*@/.test(raw)) {
+    throw new Error("BRAIN_WEIGHTS_CREDENTIALS_FORBIDDEN: URL credentials are forbidden");
+  }
+  const effectiveOrigin = pageOrigin ?? globalThis.location?.origin ?? null;
+  if (!effectiveOrigin) {
+    throw new Error("BRAIN_WEIGHTS_ORIGIN_REQUIRED: pageOrigin or window.location.origin is required");
+  }
+  const base = new URL(effectiveOrigin);
+  if (base.username || base.password) {
+    throw new Error("BRAIN_WEIGHTS_CREDENTIALS_FORBIDDEN: Base origin credentials are forbidden");
+  }
+  const resolved = new URL(raw, base.origin);
+  if (resolved.username || resolved.password) {
+    throw new Error("BRAIN_WEIGHTS_CREDENTIALS_FORBIDDEN: URL credentials are forbidden");
+  }
+  const loopback = isLoopbackHost2(resolved.hostname);
+  if (resolved.protocol !== "https:") {
+    const baseIsLoopback = isLoopbackHost2(base.hostname);
+    if (!(resolved.protocol === "http:" && loopback && (baseIsLoopback || allowLoopbackInTests))) {
+      throw new Error(`BRAIN_WEIGHTS_HTTPS_REQUIRED: Refusing non-HTTPS weights URL ${resolved.protocol}//${resolved.host}`);
+    }
+  }
+  if (resolved.origin !== base.origin) {
+    if (!Array.isArray(permittedNetworkOrigins) || permittedNetworkOrigins.length === 0) {
+      throw new Error(
+        `BRAIN_WEIGHTS_ORIGIN_FORBIDDEN: Cross-origin weights host ${resolved.origin} is not permitted (same-origin required)`
+      );
+    }
+    assertBrowserSafeOrigin(resolved.href, {
+      permittedOrigins: permittedNetworkOrigins,
+      allowLoopbackInTests
+    });
+  }
+  return resolved.href;
+}
+async function assertBrainManifest(manifest) {
+  if (manifest?.schema !== BRAIN_MANIFEST_SCHEMA) throw new Error("BRAIN_MANIFEST_SCHEMA");
+  const { file, bytes, chunkBytes, chunks, rootSha256, fileSha256 } = manifest;
+  if (typeof file !== "string" || !/^[A-Za-z0-9._-]{1,128}$/.test(file)) throw new Error("BRAIN_MANIFEST_FILE");
+  if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new Error("BRAIN_MANIFEST_BYTES");
+  if (!Number.isSafeInteger(chunkBytes) || chunkBytes < 64 * 1024) throw new Error("BRAIN_MANIFEST_CHUNK");
+  if (!Array.isArray(chunks) || chunks.length !== Math.ceil(bytes / chunkBytes)) throw new Error("BRAIN_MANIFEST_CHUNKS");
+  for (const c of chunks) {
+    if (!/^[0-9a-f]{64}$/.test(c)) throw new Error("BRAIN_MANIFEST_DIGEST");
+  }
+  if (typeof fileSha256 !== "string" || !/^[0-9a-f]{64}$/.test(fileSha256)) {
+    throw new Error("BRAIN_MANIFEST_FILE_SHA256_REQUIRED: 64-lowercase-hex fileSha256 is required");
+  }
+  const root = await sha256Hex(hexToBytes(chunks.join("")));
+  if (root !== rootSha256) throw new Error("BRAIN_MANIFEST_ROOT_MISMATCH");
+  return manifest;
+}
+async function resolveOpfsBrainDir(storageRoot = null) {
+  const root = storageRoot ?? await globalThis.navigator.storage.getDirectory();
+  return root.getDirectoryHandle("pillar-os-brain", { create: true });
+}
+async function verifyStoredFile(fileObj, manifest) {
+  if (fileObj.size !== manifest.bytes) return false;
+  const wholeHash = sha2562.create();
+  for (let i = 0; i < manifest.chunks.length; i++) {
+    const start = i * manifest.chunkBytes;
+    const slice = fileObj.slice(start, Math.min(start + manifest.chunkBytes, manifest.bytes));
+    const chunkBytes = new Uint8Array(await slice.arrayBuffer());
+    if (await sha256Hex(chunkBytes) !== manifest.chunks[i]) return false;
+    wholeHash.update(chunkBytes);
+  }
+  return bytesToHex(wholeHash.digest()) === manifest.fileSha256;
+}
+async function obtainVerifiedWeights({
+  manifest,
+  url,
+  expectedFileSha256 = null,
+  expectedRootSha256 = null,
+  pageOrigin = null,
+  permittedNetworkOrigins = null,
+  allowLoopbackInTests = false,
+  fetchImpl = globalThis.fetch,
+  storageRoot = null,
+  onProgress = null
+}) {
+  if (!storageRoot) assertSecureContext();
+  if (!expectedFileSha256 && !expectedRootSha256) {
+    throw new Error(
+      "BRAIN_WEIGHTS_UNPINNED_MANIFEST: Caller must pass trusted expectedFileSha256 or expectedRootSha256"
+    );
+  }
+  await assertBrainManifest(manifest);
+  if (expectedFileSha256 !== null && manifest.fileSha256 !== expectedFileSha256) {
+    throw new Error("BRAIN_WEIGHTS_PIN_MISMATCH: manifest.fileSha256 does not match trusted expectedFileSha256");
+  }
+  if (expectedRootSha256 !== null && manifest.rootSha256 !== expectedRootSha256) {
+    throw new Error("BRAIN_WEIGHTS_PIN_MISMATCH: manifest.rootSha256 does not match trusted expectedRootSha256");
+  }
+  const safeHref = resolveSafeWeightsUrl(url, {
+    pageOrigin: pageOrigin ?? (storageRoot ? "https://pillar.local" : null),
+    permittedNetworkOrigins,
+    allowLoopbackInTests
+  });
+  const dir = await resolveOpfsBrainDir(storageRoot);
+  const name = `${manifest.fileSha256.slice(0, 16)}-${manifest.file}`;
+  try {
+    const existing = await (await dir.getFileHandle(name)).getFile();
+    if (await verifyStoredFile(existing, manifest)) {
+      const modelId2 = formatPinnedBrainModelId(manifest);
+      VERIFIED_WEIGHT_FILES.set(
+        existing,
+        Object.freeze({
+          fileSha256: manifest.fileSha256,
+          rootSha256: manifest.rootSha256,
+          bytes: existing.size,
+          modelId: modelId2
+        })
+      );
+      return {
+        file: existing,
+        source: "opfs-cache",
+        bytes: existing.size,
+        modelId: modelId2
+      };
+    }
+    await dir.removeEntry(name);
+  } catch {
+  }
+  const res = await fetchImpl(safeHref, {
+    credentials: "omit",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+    cache: "no-store"
+  });
+  if (res?.redirected === true) {
+    throw new Error("BRAIN_WEIGHTS_REDIRECT_FORBIDDEN: Redirected weights responses are forbidden");
+  }
+  if (!res?.ok || !res?.body) throw new Error(`BRAIN_WEIGHTS_FETCH_FAILED: ${res?.status ?? "no-body"}`);
+  const handle = await dir.getFileHandle(name, { create: true });
+  const writable = await handle.createWritable();
+  const reader = res.body.getReader();
+  const wholeHash = sha2562.create();
+  let pending = new Uint8Array(manifest.chunkBytes);
+  let fill = 0;
+  let index = 0;
+  let total = 0;
+  const fail = async (code) => {
+    try {
+      await reader.cancel();
+    } catch {
+    }
+    try {
+      await writable.abort();
+    } catch {
+    }
+    try {
+      await dir.removeEntry(name);
+    } catch {
+    }
+    throw new Error(code);
+  };
+  const flush = async (view) => {
+    if (index >= manifest.chunks.length) await fail("BRAIN_WEIGHTS_TOO_LONG");
+    if (await sha256Hex(view) !== manifest.chunks[index]) {
+      await fail(`BRAIN_WEIGHTS_HASH_MISMATCH: chunk ${index}`);
+    }
+    wholeHash.update(view);
+    await writable.write(view);
+    index += 1;
+    onProgress?.({ loaded: total, total: manifest.bytes });
+  };
+  for (; ; ) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    let off = 0;
+    while (off < value.length) {
+      const take = Math.min(value.length - off, manifest.chunkBytes - fill);
+      pending.set(value.subarray(off, off + take), fill);
+      fill += take;
+      off += take;
+      total += take;
+      if (total > manifest.bytes) await fail("BRAIN_WEIGHTS_TOO_LONG");
+      if (fill === manifest.chunkBytes) {
+        await flush(pending);
+        pending = new Uint8Array(manifest.chunkBytes);
+        fill = 0;
+      }
+    }
+  }
+  if (fill > 0) await flush(pending.subarray(0, fill));
+  if (total !== manifest.bytes || index !== manifest.chunks.length) await fail("BRAIN_WEIGHTS_TRUNCATED");
+  if (bytesToHex(wholeHash.digest()) !== manifest.fileSha256) {
+    await fail("BRAIN_WEIGHTS_HASH_MISMATCH: fileSha256");
+  }
+  await writable.close();
+  const file = await handle.getFile();
+  const modelId = formatPinnedBrainModelId(manifest);
+  VERIFIED_WEIGHT_FILES.set(
+    file,
+    Object.freeze({
+      fileSha256: manifest.fileSha256,
+      rootSha256: manifest.rootSha256,
+      bytes: file.size,
+      modelId
+    })
+  );
+  return {
+    file,
+    source: "download-verified",
+    bytes: file.size,
+    modelId
+  };
+}
+async function forgetStoredWeights({ storageRoot = null } = {}) {
+  try {
+    const root = storageRoot ?? await globalThis.navigator.storage.getDirectory();
+    await root.removeEntry("pillar-os-brain", { recursive: true });
+    return true;
+  } catch (err) {
+    if (err?.name === "NotFoundError" || err?.message === "NotFoundError") return true;
+    throw err;
+  }
+}
+function boundThinkParams(params) {
+  const prompt = String(params?.prompt ?? "");
+  const system = params?.system == null ? null : String(params.system);
+  if (utf8ToBytes(prompt).byteLength + utf8ToBytes(system ?? "").byteLength > MAX_PROMPT_BYTES) {
+    throw new Error("BRAIN_PROMPT_TOO_LARGE");
+  }
+  const maxTokens = Math.max(1, Math.min(MAX_REPLY_TOKENS, Number(params?.maxTokens) || 128));
+  const schema = params?.schema && typeof params.schema === "object" ? params.schema : null;
+  return { prompt, system, maxTokens, schema };
+}
+async function createWllamaFloorBackend(options = {}) {
+  if ("moduleUrl" in options || "wasmUrl" in options) {
+    throw new Error("BRAIN_WLLAMA_URL_OVERRIDE_FORBIDDEN: Engine loads strictly from ./vendor/wllama/");
+  }
+  const {
+    file,
+    manifest,
+    nGpuLayers,
+    nCtx = 2048,
+    nThreads,
+    chatTemplateKwargs = null
+  } = options;
+  if (!manifest) {
+    throw new Error("BRAIN_MANIFEST_REQUIRED: Verified manifest with fileSha256 is required");
+  }
+  await assertBrainManifest(manifest);
+  const fileProv = inspectVerifiedWeightsFile(file);
+  if (!fileProv.verified || fileProv.fileSha256 !== manifest.fileSha256 || fileProv.rootSha256 !== manifest.rootSha256 || fileProv.bytes !== manifest.bytes || !await verifyStoredFile(file, manifest)) {
+    throw new Error(
+      "BRAIN_WEIGHTS_UNVERIFIED_FILE: file must be returned by obtainVerifiedWeights() and match manifest chunk and whole-file SHA-256"
+    );
+  }
+  const pinnedModelId = formatPinnedBrainModelId(manifest);
+  const cap = resolveBrainCapability(pinnedModelId, {
+    role: options.role ?? null,
+    canJudge: options.canJudge ?? null
+  });
+  let Wllama;
+  try {
+    ({ Wllama } = await import(FIXED_WLLAMA_MODULE_URL));
+  } catch (err) {
+    throw new Error(
+      `BRAIN_WASM_ENGINE_NOT_STAGED: Serve or export with --with-wasm-brain first (${err?.message ?? err})`
+    );
+  }
+  const resolvedWasmUrl = globalThis.location?.href ? new URL(FIXED_WLLAMA_WASM_URL, globalThis.location.href).href : FIXED_WLLAMA_WASM_URL;
+  const wllama = new Wllama({ default: resolvedWasmUrl }, { suppressNativeLog: true });
+  const loadParams = { n_ctx: nCtx };
+  if (nGpuLayers !== void 0) loadParams.n_gpu_layers = nGpuLayers;
+  if (nThreads !== void 0) loadParams.n_threads = nThreads;
+  await wllama.loadModel([file], loadParams);
+  const backend = {
+    tier: 1,
+    backend: "wllama-floor",
+    brainMode: "local-floor",
+    model: pinnedModelId,
+    role: cap.role,
+    canJudge: cap.canJudge,
+    manifestRootSha256: manifest.rootSha256,
+    fileSha256: manifest.fileSha256,
+    info: () => ({
+      multithread: wllama.isMultithread(),
+      webgpuSupported: wllama.isSupportWebGPU(),
+      nGpuLayers: nGpuLayers ?? "auto",
+      nCtx
+    }),
+    think: async ({ prompt, system, maxTokens, schema }) => {
+      const messages = [];
+      if (system) messages.push({ role: "system", content: system });
+      messages.push({ role: "user", content: prompt });
+      const req = { messages, max_tokens: maxTokens, temperature: 0.2, top_p: 0.9, top_k: 40 };
+      if (schema) req.response_format = { type: "json_schema", json_schema: { name: "reply", strict: true, schema } };
+      if (chatTemplateKwargs) req.chat_template_kwargs = chatTemplateKwargs;
+      const res = await wllama.createChatCompletion(req);
+      const t = res.timings ?? {};
+      return {
+        reply: stripThinking2(res.choices?.[0]?.message?.content ?? ""),
+        stats: {
+          promptTokens: t.prompt_n ?? res.usage?.prompt_tokens ?? null,
+          replyTokens: t.predicted_n ?? res.usage?.completion_tokens ?? null,
+          promptTokensPerSecond: t.prompt_per_second ?? null,
+          replyTokensPerSecond: t.predicted_per_second ?? null
+        }
+      };
+    },
+    asFloorBrain: (maxTokens = 256) => createLocalFloorBrain({
+      modelId: pinnedModelId,
+      maxTokens,
+      role: cap.role,
+      canJudge: cap.canJudge,
+      inferFn: async ({ prompt, maxTokens: capTokens, schema }) => {
+        const out = await backend.think({ prompt, system: null, maxTokens: capTokens, schema: schema ?? null });
+        return {
+          modelId: pinnedModelId,
+          text: out.reply,
+          tokensUsed: out.stats?.replyTokens ?? void 0
+        };
+      }
+    }),
+    close: () => wllama.exit()
+  };
+  VERIFIED_WLLAMA_BACKENDS.set(
+    backend,
+    Object.freeze({
+      modelId: pinnedModelId,
+      fileSha256: manifest.fileSha256,
+      rootSha256: manifest.rootSha256
+    })
+  );
+  return backend;
+}
+async function probeBuiltInModel() {
+  const LM = globalThis.LanguageModel;
+  if (!LM?.availability) return { present: false, availability: "no-api" };
+  try {
+    return { present: true, availability: await LM.availability() };
+  } catch (err) {
+    return { present: true, availability: `error:${err?.name ?? "unknown"}` };
+  }
+}
+async function createBuiltInBackend({ allowDownload = false, role = null, canJudge = null } = {}) {
+  const probe = await probeBuiltInModel();
+  const ready = probe.availability === "available" || allowDownload && probe.availability === "downloadable";
+  if (!ready) throw new Error(`BRAIN_BUILTIN_UNAVAILABLE: ${probe.availability}`);
+  const modelId = "browser:prompt-api";
+  const cap = resolveBrainCapability(modelId, { role, canJudge });
+  const backend = {
+    tier: 1,
+    backend: "system-builtin",
+    brainMode: "system-builtin",
+    model: modelId,
+    role: cap.role,
+    canJudge: cap.canJudge,
+    manifestRootSha256: null,
+    fileSha256: null,
+    info: () => probe,
+    think: async ({ prompt, system, maxTokens, schema }) => {
+      const session = await globalThis.LanguageModel.create(
+        system ? { initialPrompts: [{ role: "system", content: system }] } : {}
+      );
+      try {
+        const t0 = performance.now();
+        const reply = await session.prompt(prompt, schema ? { responseConstraint: schema } : {});
+        void maxTokens;
+        return { reply: stripThinking2(reply), stats: { ms: Math.round(performance.now() - t0) } };
+      } finally {
+        session.destroy?.();
+      }
+    },
+    asFloorBrain: (maxTokens = 256) => createLocalFloorBrain({
+      modelId,
+      maxTokens,
+      role: VOICE_ONLY_BRAIN_ROLE,
+      canJudge: false,
+      inferFn: async ({ prompt, maxTokens: capTokens }) => {
+        const out = await backend.think({ prompt, system: null, maxTokens: capTokens, schema: null });
+        return { modelId, text: out.reply };
+      }
+    }),
+    close: async () => {
+    }
+  };
+  return backend;
+}
+function resolveBrowserSlotBackendCapability(target) {
+  if (!target) return null;
+  const prov = inspectVerifiedBrowserBackend(target);
+  const hasAuthenticVerifiedWeights = prov.isVerifiedWeightsBackend === true && prov.modelId === String(target.model ?? "");
+  if (!hasAuthenticVerifiedWeights) {
+    if (target.canJudge === true || target.role === FLOOR_JUDGE_BRAIN_ROLE) {
+      throw new Error(
+        "BRAIN_BACKEND_UNVERIFIED_WEIGHTS: Only a backend created from obtainVerifiedWeights() may claim floor-judge (canJudge: true)"
+      );
+    }
+    return Object.freeze({
+      role: VOICE_ONLY_BRAIN_ROLE,
+      canJudge: false,
+      verifiedWeights: false
+    });
+  }
+  const cap = resolveBrainCapability(prov.modelId, {
+    role: target.role ?? null,
+    canJudge: target.canJudge ?? null
+  });
+  return Object.freeze({
+    role: cap.role,
+    canJudge: cap.canJudge,
+    verifiedWeights: true
+  });
+}
+function createBrowserBrainSlot({ backend = null } = {}) {
+  if (backend) {
+    resolveBrowserSlotBackendCapability(backend);
+  }
+  let current = backend;
+  const currentCapability = () => resolveBrowserSlotBackendCapability(current);
+  const describe = () => {
+    if (!current) return { filled: false };
+    const cap = currentCapability();
+    return {
+      filled: true,
+      tier: current.tier,
+      backend: current.backend,
+      brainMode: current.brainMode ?? "local-floor",
+      model: current.model,
+      role: cap.role,
+      canJudge: cap.canJudge,
+      verifiedWeights: cap.verifiedWeights,
+      manifestRootSha256: current.manifestRootSha256 ?? null,
+      fileSha256: current.fileSha256 ?? null
+    };
+  };
+  async function think(params) {
+    if (!current) throw new Error("brain-slot-empty");
+    const cap = currentCapability();
+    assertBrainCanJudge({
+      modelId: current.model,
+      role: cap.role,
+      canJudge: cap.canJudge,
+      task: params?.task ?? "think",
+      requireJudgement: Boolean(params?.requireJudgement),
+      decision: Boolean(params?.decision),
+      schema: params?.schema ?? null
+    });
+    const bounded = boundThinkParams(params);
+    const out = await current.think(bounded);
+    return {
+      model: current.model,
+      role: cap.role,
+      canJudge: cap.canJudge,
+      brainMode: current.brainMode ?? "local-floor",
+      reply: stripThinking2(out.reply ?? ""),
+      stats: out.stats ?? null
+    };
+  }
+  function decide(params = {}) {
+    return think({
+      ...params,
+      task: params?.task ?? "decide",
+      requireJudgement: true,
+      decision: true
+    });
+  }
+  async function handle(msg) {
+    const id = msg?.id ?? null;
+    try {
+      if (msg?.method === "brain.ping") return { id, ok: true, slot: BRAIN_SLOT_PROTOCOL, ...describe() };
+      if (msg?.method === "brain.think") return { id, ok: true, result: await think(msg.params ?? {}) };
+      return { id, ok: false, error: "unknown-method" };
+    } catch (err) {
+      return { id, ok: false, error: err?.message ?? "brain-error" };
+    }
+  }
+  function asFloorBrain({ maxTokens = 256 } = {}) {
+    if (!current) throw new Error("brain-slot-empty");
+    const cap = currentCapability();
+    if (cap.verifiedWeights && typeof current.asFloorBrain === "function") {
+      return current.asFloorBrain(maxTokens);
+    }
+    const modelId = String(current.model ?? "");
+    return createLocalFloorBrain({
+      modelId,
+      maxTokens,
+      role: VOICE_ONLY_BRAIN_ROLE,
+      canJudge: false,
+      inferFn: async ({ prompt, task, maxTokens: capTokens, schema }) => {
+        const out = await think({
+          prompt,
+          task: task ?? "wake",
+          maxTokens: capTokens,
+          schema: schema ?? null
+        });
+        return { modelId: out.model, text: out.reply, tokensUsed: out.stats?.replyTokens ?? void 0 };
+      }
+    });
+  }
+  async function signFirstThought({
+    identity,
+    prompt = "First wake: confirm identity continuity, verify vows, and greet the commons.",
+    imageSha256 = null,
+    allowUnpinnedSystemBuiltinBrain = false,
+    bornAt = Date.now()
+  }) {
+    if (!current) throw new Error("brain-slot-empty");
+    const brainMode = current.brainMode ?? "local-floor";
+    if (brainMode === "system-builtin") {
+      const out = await think({ prompt, task: "first-thought", maxTokens: 256 });
+      return await createSignedFirstThought({
+        identity,
+        brainMode: "system-builtin",
+        modelId: out.model,
+        thoughtText: out.reply,
+        imageSha256,
+        allowUnpinnedSystemBuiltinBrain,
+        bornAt
+      });
+    }
+    const floor = asFloorBrain({ maxTokens: 256 });
+    const thought = await floor.think({ prompt, task: "first-thought", uuaid: identity?.uuaid ?? null });
+    return await createSignedFirstThought({
+      identity,
+      brainMode: "local-floor",
+      modelId: thought.modelId,
+      thoughtText: thought.text,
+      imageSha256,
+      bornAt
+    });
+  }
+  return {
+    describe,
+    handle,
+    think,
+    decide,
+    ping: () => handle({ id: 0, method: "brain.ping" }),
+    fill: (next) => {
+      if (next) {
+        resolveBrowserSlotBackendCapability(next);
+      }
+      current = next;
+    },
+    asFloorBrain,
+    signFirstThought,
+    close: async () => {
+      await current?.close?.();
+      current = null;
+    }
+  };
+}
+
+// src/vendor/mesh/env.js
+var GET_RANDOM_VALUES_MAX = 65536;
+function realEnv() {
+  return {
+    now: () => Date.now(),
+    random: (n) => {
+      const out = new Uint8Array(n);
+      for (let off = 0; off < n; off += GET_RANDOM_VALUES_MAX) {
+        crypto.getRandomValues(out.subarray(off, Math.min(n, off + GET_RANDOM_VALUES_MAX)));
+      }
+      return out;
+    },
+    schedule: (fn, delayMs) => {
+      const handle = setTimeout(fn, Math.max(0, delayMs));
+      return () => clearTimeout(handle);
+    }
+  };
+}
+
+// src/vendor/mesh/frame.js
+var FRAME_VERSION = 1;
+var HEADER = 26;
+var BUCKETS = Object.freeze([256, 512, 1024, 2048, 4096, 8192, 16384]);
+var MAX_TTL = 7;
+var MAX_BODY = 16358;
+var ISSUED_AT_MAX_FUTURE_SEC = 300;
+var ISSUED_AT_MAX_AGE_SEC = 86400;
+var FRAME_ID_BYTES = 16;
+var DEDUPE_KEY_BYTES = 16;
+var FrameType = Object.freeze({
+  Direct: 1,
+  Announce: 2,
+  Inventory: 3,
+  Want: 4,
+  Drop: 5,
+  Hello: 6
+});
+var KNOWN_TYPES = new Set(Object.values(FrameType));
+var MeshDecodeError = class extends Error {
+  code;
+  constructor(code, detail) {
+    super(`pillar-mesh decode: ${code}: ${detail}`);
+    this.name = "MeshDecodeError";
+    this.code = code;
+  }
+};
+function isFrameType(type) {
+  return KNOWN_TYPES.has(type);
+}
+function isLinkLocal(type) {
+  return type === FrameType.Inventory || type === FrameType.Want || type === FrameType.Hello;
+}
+function bucketFor(frameLength) {
+  for (const b of BUCKETS) {
+    if (frameLength <= b)
+      return b;
+  }
+  return null;
+}
+function assertByte(name, v) {
+  if (!Number.isInteger(v) || v < 0 || v > 255) {
+    throw new RangeError(`encodeFrame: ${name} must be an integer 0..255, got ${v}`);
+  }
+}
+function encodeFrame(f) {
+  assertByte("version", f.version);
+  assertByte("type", f.type);
+  assertByte("ttl", f.ttl);
+  assertByte("flags", f.flags);
+  if (!(f.frameId instanceof Uint8Array) || f.frameId.length !== FRAME_ID_BYTES) {
+    throw new RangeError(`encodeFrame: frameId must be ${FRAME_ID_BYTES} bytes`);
+  }
+  if (!Number.isInteger(f.issuedAt) || f.issuedAt < 0 || f.issuedAt > 4294967295) {
+    throw new RangeError(`encodeFrame: issuedAt must be a uint32, got ${f.issuedAt}`);
+  }
+  if (f.body.length > MAX_BODY) {
+    throw new RangeError(`encodeFrame: body of ${f.body.length} bytes exceeds MAX_BODY ${MAX_BODY}`);
+  }
+  const size = bucketFor(HEADER + f.body.length);
+  const out = new Uint8Array(size);
+  const dv = new DataView(out.buffer);
+  out[0] = f.version;
+  out[1] = f.type;
+  out[2] = f.ttl;
+  out[3] = f.flags;
+  out.set(f.frameId, 4);
+  dv.setUint32(20, f.issuedAt, false);
+  dv.setUint16(24, f.body.length, false);
+  out.set(f.body, HEADER);
+  return out;
+}
+function decodeFrame(bytes, opts2) {
+  if (bytes.length < 1)
+    throw new MeshDecodeError("bad_length", "empty");
+  if (bytes[0] !== FRAME_VERSION) {
+    throw new MeshDecodeError("bad_version", `version ${bytes[0]}`);
+  }
+  if (!BUCKETS.includes(bytes.length)) {
+    throw new MeshDecodeError("bad_length", `length ${bytes.length} is not a bucket`);
+  }
+  const type = bytes[1];
+  if (!isFrameType(type))
+    throw new MeshDecodeError("unknown_type", `type 0x${type.toString(16)}`);
+  const ttl = bytes[2];
+  const flags = bytes[3];
+  if (flags !== 0)
+    throw new MeshDecodeError("bad_flags", `flags 0x${flags.toString(16)}`);
+  if (ttl === 0 || ttl > MAX_TTL)
+    throw new MeshDecodeError("bad_ttl", `ttl ${ttl}`);
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const issuedAt = dv.getUint32(20, false);
+  const bodyLength = dv.getUint16(24, false);
+  const bodyEnd = HEADER + bodyLength;
+  if (bodyEnd > bytes.length) {
+    throw new MeshDecodeError("body_overflow", `bodyLength ${bodyLength} exceeds frame of ${bytes.length}`);
+  }
+  for (let i = bodyEnd; i < bytes.length; i++) {
+    if (bytes[i] !== 0)
+      throw new MeshDecodeError("bad_padding", `non-zero padding at ${i}`);
+  }
+  const nowSec2 = opts2.nowSec;
+  if (issuedAt > nowSec2 + ISSUED_AT_MAX_FUTURE_SEC) {
+    throw new MeshDecodeError("issued_in_future", `issuedAt ${issuedAt} > now ${nowSec2} + ${ISSUED_AT_MAX_FUTURE_SEC}`);
+  }
+  if (issuedAt < nowSec2 - ISSUED_AT_MAX_AGE_SEC) {
+    throw new MeshDecodeError("issued_too_old", `issuedAt ${issuedAt} < now ${nowSec2} - ${ISSUED_AT_MAX_AGE_SEC}`);
+  }
+  return {
+    version: bytes[0],
+    type,
+    ttl,
+    flags,
+    frameId: bytes.slice(4, 20),
+    issuedAt,
+    body: bytes.slice(HEADER, bodyEnd)
+  };
+}
+function newFrameParams(env) {
+  return { frameId: env.random(FRAME_ID_BYTES), issuedAt: Math.floor(env.now() / 1e3) };
+}
+function dedupeKey(frame) {
+  const len = new Uint8Array(2);
+  new DataView(len.buffer).setUint16(0, frame.body.length, false);
+  const digest = sha2562.create().update(Uint8Array.of(frame.type)).update(frame.frameId).update(len).update(frame.body).digest();
+  return digest.slice(0, DEDUPE_KEY_BYTES);
+}
+
+// src/vendor/mesh/bytes.js
+function bytesToHex3(bytes) {
+  let out = "";
+  for (let i = 0; i < bytes.length; i++) {
+    out += bytes[i].toString(16).padStart(2, "0");
+  }
+  return out;
+}
+function concatBytes4(...parts) {
+  let n = 0;
+  for (const p of parts)
+    n += p.length;
+  const out = new Uint8Array(n);
+  let off = 0;
+  for (const p of parts) {
+    out.set(p, off);
+    off += p.length;
+  }
+  return out;
+}
+function compareBytes(a, b) {
+  const n = Math.min(a.length, b.length);
+  for (let i = 0; i < n; i++) {
+    if (a[i] !== b[i])
+      return a[i] - b[i];
+  }
+  return a.length - b.length;
+}
+function equalBytes3(a, b) {
+  return a.length === b.length && compareBytes(a, b) === 0;
+}
+var STD_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+var URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function reverseTable(alphabet) {
+  const t = new Int8Array(128).fill(-1);
+  for (let i = 0; i < 64; i++)
+    t[alphabet.charCodeAt(i)] = i;
+  return t;
+}
+var STD_REVERSE = reverseTable(STD_ALPHABET);
+var URL_REVERSE = reverseTable(URL_ALPHABET);
+var Base64Error = class extends Error {
+  constructor(detail) {
+    super(`pillar-mesh base64: ${detail}`);
+    this.name = "Base64Error";
+  }
+};
+function base64Encode(bytes, variant = "std") {
+  const a = variant === "url" ? URL_ALPHABET : STD_ALPHABET;
+  let out = "";
+  let i = 0;
+  for (; i + 2 < bytes.length; i += 3) {
+    const n = bytes[i] << 16 | bytes[i + 1] << 8 | bytes[i + 2];
+    out += a[n >>> 18] + a[n >>> 12 & 63] + a[n >>> 6 & 63] + a[n & 63];
+  }
+  const rest = bytes.length - i;
+  if (rest === 1) {
+    const n = bytes[i] << 16;
+    out += a[n >>> 18] + a[n >>> 12 & 63];
+    if (variant === "std")
+      out += "==";
+  } else if (rest === 2) {
+    const n = bytes[i] << 16 | bytes[i + 1] << 8;
+    out += a[n >>> 18] + a[n >>> 12 & 63] + a[n >>> 6 & 63];
+    if (variant === "std")
+      out += "=";
+  }
+  return out;
+}
+function base64Decode(s, variant = "std") {
+  if (typeof s !== "string")
+    throw new Base64Error("not a string");
+  const rev = variant === "url" ? URL_REVERSE : STD_REVERSE;
+  let len = s.length;
+  if (variant === "std" && len > 0 && len % 4 === 0 && s.charCodeAt(len - 1) === 61) {
+    len--;
+    if (s.charCodeAt(len - 1) === 61)
+      len--;
+  }
+  if (len % 4 === 1)
+    throw new Base64Error(`impossible length ${s.length}`);
+  const out = new Uint8Array(Math.floor(len * 3 / 4));
+  let o = 0;
+  let acc = 0;
+  let bits = 0;
+  for (let i = 0; i < len; i++) {
+    const code = s.charCodeAt(i);
+    const v = code < 128 ? rev[code] : -1;
+    if (v < 0)
+      throw new Base64Error(`invalid character at ${i}`);
+    acc = acc << 6 | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out[o++] = acc >>> bits & 255;
+    }
+    acc &= (1 << bits) - 1;
+  }
+  if (acc !== 0)
+    throw new Base64Error("non-canonical trailing bits");
+  return out;
+}
+
+// src/vendor/mesh/fragment.js
+var PACKET_WHOLE = 0;
+var PACKET_FRAGMENT = 1;
+var PACKET_KEEPALIVE = 2;
+var FRAGMENT_HEADER = 11;
+var MIN_MTU = FRAGMENT_HEADER + 1;
+var MAX_FRAGMENTS = 255;
+var GROUP_ID_BYTES = 8;
+var MAX_FRAME_BYTES = BUCKETS[BUCKETS.length - 1];
+var MeshFragmentError = class extends Error {
+  code;
+  constructor(code, detail) {
+    super(`pillar-mesh fragment: ${code}: ${detail}`);
+    this.name = "MeshFragmentError";
+    this.code = code;
+  }
+};
+function packetize(frameBytes, mtu, random) {
+  if (!Number.isInteger(mtu) || mtu < MIN_MTU) {
+    throw new MeshFragmentError("mtu_too_small", `mtu ${mtu} < ${MIN_MTU}`);
+  }
+  if (frameBytes.length <= mtu - 1) {
+    return [concatBytes4(Uint8Array.of(PACKET_WHOLE), frameBytes)];
+  }
+  const chunkSize = mtu - FRAGMENT_HEADER;
+  const total = Math.ceil(frameBytes.length / chunkSize);
+  if (total > MAX_FRAGMENTS) {
+    throw new MeshFragmentError("too_many_fragments", `${frameBytes.length} bytes at mtu ${mtu} needs ${total} fragments > ${MAX_FRAGMENTS}`);
+  }
+  const groupId = random(GROUP_ID_BYTES);
+  if (groupId.length !== GROUP_ID_BYTES)
+    throw new RangeError("packetize: random() returned the wrong length");
+  const out = [];
+  for (let i = 0; i < total; i++) {
+    const chunk = frameBytes.subarray(i * chunkSize, Math.min(frameBytes.length, (i + 1) * chunkSize));
+    const p = new Uint8Array(FRAGMENT_HEADER + chunk.length);
+    p[0] = PACKET_FRAGMENT;
+    p.set(groupId, 1);
+    p[9] = i;
+    p[10] = total;
+    p.set(chunk, FRAGMENT_HEADER);
+    out.push(p);
+  }
+  return out;
+}
+function maxFrameBytesForMtu(mtu) {
+  if (!Number.isInteger(mtu) || mtu < MIN_MTU)
+    return 0;
+  return Math.max(mtu - 1, MAX_FRAGMENTS * (mtu - FRAGMENT_HEADER));
+}
+function packetCount(frameLength, mtu) {
+  if (!Number.isInteger(mtu) || mtu < MIN_MTU)
+    return 0;
+  if (frameLength <= mtu - 1)
+    return 1;
+  const n = Math.ceil(frameLength / (mtu - FRAGMENT_HEADER));
+  return n > MAX_FRAGMENTS ? 0 : n;
+}
+var DEFAULT_REASSEMBLER_LIMITS = Object.freeze({
+  maxGroups: 32,
+  timeoutMs: 3e4,
+  maxBufferedBytes: 262144
+});
+var Reassembler = class {
+  limits;
+  /** Monotonic counters, for tests and router stats. */
+  counters = { completed: 0, evicted: 0, expired: 0, dropped: 0 };
+  now;
+  groups = /* @__PURE__ */ new Map();
+  /**
+   * Recently completed group ids → completion time. A duplicate fragment that
+   * arrives after its group completed is ignored rather than opening a stray
+   * group that would squat a slot until timeout. Bounded like `groups`.
+   */
+  done = /* @__PURE__ */ new Map();
+  buffered = 0;
+  constructor(opts2) {
+    this.now = opts2.now;
+    this.limits = Object.freeze({
+      maxGroups: opts2.maxGroups ?? DEFAULT_REASSEMBLER_LIMITS.maxGroups,
+      timeoutMs: opts2.timeoutMs ?? DEFAULT_REASSEMBLER_LIMITS.timeoutMs,
+      maxBufferedBytes: opts2.maxBufferedBytes ?? DEFAULT_REASSEMBLER_LIMITS.maxBufferedBytes
+    });
+  }
+  /** Incomplete groups currently held. */
+  get groupCount() {
+    return this.groups.size;
+  }
+  /** Chunk bytes currently buffered across all groups. */
+  get bufferedBytes() {
+    return this.buffered;
+  }
+  /**
+   * Accept one packet. Returns the frame bytes when this packet completes a
+   * frame (or is a whole-frame packet), otherwise null. Throws
+   * `MeshFragmentError` for a malformed packet; any group it poisoned has
+   * already been dropped when the error is thrown.
+   */
+  push(packet) {
+    this.sweep();
+    if (packet.length < 1)
+      throw new MeshFragmentError("bad_packet", "empty packet");
+    const kind = packet[0];
+    if (kind === PACKET_WHOLE)
+      return packet.slice(1);
+    if (kind !== PACKET_FRAGMENT)
+      throw new MeshFragmentError("bad_packet", `unknown kind 0x${kind.toString(16)}`);
+    if (packet.length < FRAGMENT_HEADER + 1) {
+      throw new MeshFragmentError("bad_packet", `fragment of ${packet.length} bytes has no chunk`);
+    }
+    const gid = bytesToHex3(packet.subarray(1, 1 + GROUP_ID_BYTES));
+    if (this.done.has(gid))
+      return null;
+    const index = packet[9];
+    const total = packet[10];
+    const existing = this.groups.get(gid);
+    if (total === 0) {
+      if (existing)
+        this.dropGroup(gid);
+      throw new MeshFragmentError("bad_total", "total 0");
+    }
+    if (index >= total) {
+      if (existing)
+        this.dropGroup(gid);
+      throw new MeshFragmentError("bad_index", `index ${index} >= total ${total}`);
+    }
+    if (existing && existing.total !== total) {
+      this.dropGroup(gid);
+      throw new MeshFragmentError("total_mismatch", `total ${total} != group total ${existing.total}`);
+    }
+    let group = existing;
+    if (!group) {
+      while (this.groups.size >= this.limits.maxGroups)
+        this.evictOldest(null);
+      group = { total, chunks: new Array(total), received: 0, bytes: 0, createdAt: this.now() };
+      this.groups.set(gid, group);
+    }
+    if (group.chunks[index])
+      return null;
+    const chunk = packet.slice(FRAGMENT_HEADER);
+    if (group.bytes + chunk.length > MAX_FRAME_BYTES) {
+      this.dropGroup(gid);
+      throw new MeshFragmentError("group_too_large", `group exceeds ${MAX_FRAME_BYTES} bytes`);
+    }
+    while (this.buffered + chunk.length > this.limits.maxBufferedBytes) {
+      if (!this.evictOldest(gid)) {
+        this.dropGroup(gid);
+        throw new MeshFragmentError("buffer_full", `chunk does not fit in ${this.limits.maxBufferedBytes} bytes`);
+      }
+    }
+    group.chunks[index] = chunk;
+    group.received++;
+    group.bytes += chunk.length;
+    this.buffered += chunk.length;
+    if (group.received < group.total)
+      return null;
+    const frame = concatBytes4(...group.chunks);
+    this.removeGroup(gid);
+    this.counters.completed++;
+    this.done.set(gid, this.now());
+    while (this.done.size > this.limits.maxGroups) {
+      this.done.delete(this.done.keys().next().value);
+    }
+    return frame;
+  }
+  /** Evict groups whose first fragment is `timeoutMs` or more old. Returns how many. */
+  sweep() {
+    const now = this.now();
+    let n = 0;
+    for (const [gid, g] of this.groups) {
+      if (now - g.createdAt >= this.limits.timeoutMs) {
+        this.removeGroup(gid);
+        this.counters.expired++;
+        n++;
+      }
+    }
+    for (const [gid, at] of this.done) {
+      if (now - at < this.limits.timeoutMs)
+        break;
+      this.done.delete(gid);
+    }
+    return n;
+  }
+  /** Evict the oldest group other than `keep`. False when there is none. */
+  evictOldest(keep) {
+    for (const gid of this.groups.keys()) {
+      if (gid === keep)
+        continue;
+      this.removeGroup(gid);
+      this.counters.evicted++;
+      return true;
+    }
+    return false;
+  }
+  dropGroup(gid) {
+    this.removeGroup(gid);
+    this.counters.dropped++;
+  }
+  removeGroup(gid) {
+    const g = this.groups.get(gid);
+    if (!g)
+      return;
+    this.buffered -= g.bytes;
+    this.groups.delete(gid);
+  }
+};
+
+// src/vendor/mesh/seen.js
+var DEFAULT_SEEN_CAPACITY = 4096;
+var DEFAULT_SEEN_TTL_MS = 9e5;
+var SeenSet = class {
+  capacity;
+  ttlMs;
+  now;
+  entries = /* @__PURE__ */ new Map();
+  constructor(opts2) {
+    this.capacity = opts2.capacity ?? DEFAULT_SEEN_CAPACITY;
+    this.ttlMs = opts2.ttlMs ?? DEFAULT_SEEN_TTL_MS;
+    this.now = opts2.now;
+    if (!Number.isInteger(this.capacity) || this.capacity < 1)
+      throw new RangeError("SeenSet: capacity must be >= 1");
+    if (!(this.ttlMs > 0))
+      throw new RangeError("SeenSet: ttlMs must be > 0");
+  }
+  /** Live entries (expired ones are purged first). */
+  get size() {
+    this.sweep();
+    return this.entries.size;
+  }
+  /** True when `key` was seen within `ttlMs`. A hit renews the entry. */
+  has(key) {
+    return this.mark(key) !== void 0;
+  }
+  /** The mark stored with a live `key`, or undefined when it is not live. A hit renews the entry. */
+  mark(key) {
+    const e = this.entries.get(key);
+    if (e === void 0)
+      return void 0;
+    const now = this.now();
+    this.entries.delete(key);
+    if (now - e.at >= this.ttlMs)
+      return void 0;
+    e.at = now;
+    this.entries.set(key, e);
+    return e.mark;
+  }
+  /** Record `key` as seen now (with `mark`, default 0), evicting the least recently used key if full. */
+  add(key, mark = 0) {
+    this.entries.delete(key);
+    this.entries.set(key, { at: this.now(), mark });
+    this.sweep();
+    while (this.entries.size > this.capacity) {
+      this.entries.delete(this.entries.keys().next().value);
+    }
+  }
+  /** Live keys, oldest first. Does not renew anything. */
+  *keys() {
+    this.sweep();
+    yield* Array.from(this.entries.keys());
+  }
+  /** Drop expired entries. Returns how many. */
+  sweep() {
+    const now = this.now();
+    let n = 0;
+    for (const [key, e] of this.entries) {
+      if (now - e.at < this.ttlMs)
+        break;
+      this.entries.delete(key);
+      n++;
+    }
+    return n;
+  }
+};
+
+// src/vendor/mesh/courier.js
+var INVENTORY_PREFIX_BYTES = 8;
+var INVENTORY_MAX = 256;
+var OWN_ORIGIN = "own";
+var DEFAULT_COURIER_LIMITS = Object.freeze({
+  ownFrames: 128,
+  ownBytes: 512 * 1024,
+  relayedFrames: 384,
+  relayedBytes: 1.5 * 1024 * 1024,
+  maxShare: 0.5,
+  maxAgeSec: ISSUED_AT_MAX_AGE_SEC
+});
+function cloneFrame(f) {
+  return { ...f, frameId: f.frameId.slice(), body: f.body.slice() };
+}
+var Courier = class {
+  limits;
+  /** Monotonic counters, for tests and router stats. */
+  counters = { stored: 0, evicted: 0, expired: 0, refused: 0, upgraded: 0 };
+  now;
+  /** All entries; insertion order is arrival order. */
+  entries = /* @__PURE__ */ new Map();
+  byPrefix = /* @__PURE__ */ new Map();
+  origins = /* @__PURE__ */ new Map();
+  relayedCount = 0;
+  relayedBytes = 0;
+  totalBytes = 0;
+  constructor(opts2) {
+    const { now, ...rest } = opts2;
+    this.limits = Object.freeze({ ...DEFAULT_COURIER_LIMITS, ...rest });
+    const l = this.limits;
+    if (!(l.maxShare > 0 && l.maxShare <= 1))
+      throw new RangeError("Courier: maxShare must be in (0, 1]");
+    if (!(l.ownFrames >= 1 && l.relayedFrames >= 1 && Math.floor(l.maxShare * l.relayedFrames) >= 1)) {
+      throw new RangeError("Courier: pools must hold at least one frame (and one per link share)");
+    }
+    this.now = now;
+  }
+  /** Total frame capacity (own + relayed). */
+  get maxFrames() {
+    return this.limits.ownFrames + this.limits.relayedFrames;
+  }
+  /** Total byte capacity (own + relayed). */
+  get maxBytes() {
+    return this.limits.ownBytes + this.limits.relayedBytes;
+  }
+  /** Frames currently held (after purging expired ones). */
+  get size() {
+    this.sweep();
+    return this.entries.size;
+  }
+  /** Encoded bytes currently held (after purging expired ones). */
+  get bytes() {
+    this.sweep();
+    return this.totalBytes;
+  }
+  /** Frames and bytes per pool and per origin. */
+  occupancy() {
+    this.sweep();
+    const own = this.origins.get(OWN_ORIGIN);
+    const byOrigin = {};
+    for (const [o, b] of this.origins)
+      if (b.entries.size > 0)
+        byOrigin[o] = { frames: b.entries.size, bytes: b.bytes };
+    return {
+      own: { frames: own?.entries.size ?? 0, bytes: own?.bytes ?? 0 },
+      relayed: { frames: this.relayedCount, bytes: this.relayedBytes },
+      byOrigin
+    };
+  }
+  /**
+   * Store a frame as given (its ttl included), attributed to `origin`
+   * (OWN_ORIGIN, or the ingress link id). Returns false when it was not
+   * stored: link-local type, already held (the stored ttl is kept, never
+   * refreshed), already expired, or larger than its pool (or share) allows.
+   * Then evicts as described in the module comment.
+   */
+  put(frame, origin = OWN_ORIGIN) {
+    this.sweep();
+    if (isLinkLocal(frame.type) || !this.isLive(frame.issuedAt)) {
+      this.counters.refused++;
+      return false;
+    }
+    const keyBytes = dedupeKey(frame);
+    const key = bytesToHex3(keyBytes);
+    const prefix = key.slice(0, INVENTORY_PREFIX_BYTES * 2);
+    if (this.entries.has(key) || this.byPrefix.has(prefix)) {
+      this.counters.refused++;
+      return false;
+    }
+    const size = encodeFrame(frame).length;
+    const own = origin === OWN_ORIGIN;
+    const l = this.limits;
+    if (size > (own ? l.ownBytes : l.maxShare * l.relayedBytes)) {
+      this.counters.refused++;
+      return false;
+    }
+    const entry = { key, prefix, prefixBytes: keyBytes.slice(0, INVENTORY_PREFIX_BYTES), frame: cloneFrame(frame), size, origin };
+    this.add(entry);
+    this.counters.stored++;
+    if (own) {
+      const b = this.bucket(OWN_ORIGIN);
+      while (b.entries.size > l.ownFrames || b.bytes > l.ownBytes)
+        this.evictOldestOf(b);
+    } else {
+      const b = this.bucket(origin);
+      const shareFrames = Math.floor(l.maxShare * l.relayedFrames);
+      const shareBytes = l.maxShare * l.relayedBytes;
+      while (b.entries.size > shareFrames || b.bytes > shareBytes)
+        this.evictOldestOf(b);
+      while (this.relayedCount > l.relayedFrames || this.relayedBytes > l.relayedBytes) {
+        this.evictOldestOf(this.largestRelayed());
+      }
+    }
+    return this.entries.has(key);
+  }
+  /**
+   * A copy of a frame arrived by a shorter path (higher ttl) after an earlier,
+   * lower-ttl copy was stored. Raise the stored ttl to `frame.ttl` when that is
+   * higher, never lower it; store the frame (attributed to `origin`) if it is
+   * not held yet. The router passes the ttl it forwards the better copy with
+   * (received − 1), so the stored ttl never exceeds what a copy actually
+   * carried and courier replay still cannot reach further than a live flood.
+   */
+  upgradeTtl(frame, origin = OWN_ORIGIN) {
+    const e = this.entries.get(bytesToHex3(dedupeKey(frame)));
+    if (!e)
+      return this.put(frame, origin);
+    if (!this.checkLive(e) || frame.ttl <= e.frame.ttl)
+      return false;
+    e.frame.ttl = frame.ttl;
+    this.counters.upgraded++;
+    return true;
+  }
+  /** True when a live frame with this dedupe key (hex) is held. */
+  has(keyHex) {
+    const e = this.entries.get(keyHex);
+    return e !== void 0 && this.checkLive(e);
+  }
+  /** True when a live frame whose dedupe key starts with this 8-byte prefix (hex) is held. */
+  hasPrefix(prefixHex) {
+    const e = this.byPrefix.get(prefixHex);
+    return e !== void 0 && this.checkLive(e);
+  }
+  /**
+   * 8-byte dedupe-key prefixes of live frames, at most `limit` (and never
+   * more than one INVENTORY can carry), leaving out prefixes for which `skip`
+   * returns true. Own frames first (newest first), then relayed frames
+   * round-robin across origins, newest first within each.
+   */
+  inventory(limit = INVENTORY_MAX, skip) {
+    this.sweep();
+    const n = Math.max(0, Math.min(limit, INVENTORY_MAX));
+    const out = [];
+    const take = (e) => {
+      if (out.length < n && !skip?.(e.prefix))
+        out.push(e.prefixBytes.slice());
+    };
+    const newestFirst = (b) => b ? Array.from(b.entries.values()).reverse() : [];
+    for (const e of newestFirst(this.origins.get(OWN_ORIGIN)))
+      take(e);
+    const lanes = Array.from(this.origins.entries()).filter(([o]) => o !== OWN_ORIGIN).map(([, b]) => newestFirst(b));
+    for (let i = 0; out.length < n && lanes.some((lane) => i < lane.length); i++) {
+      for (const lane of lanes)
+        if (i < lane.length)
+          take(lane[i]);
+    }
+    return out;
+  }
+  /** The live frame whose dedupe key starts with `prefix8`, as stored (ttl included), or null. */
+  getByPrefix(prefix8) {
+    if (prefix8.length !== INVENTORY_PREFIX_BYTES)
+      return null;
+    const e = this.byPrefix.get(bytesToHex3(prefix8));
+    if (!e || !this.checkLive(e))
+      return null;
+    return cloneFrame(e.frame);
+  }
+  /** Drop frames older than `maxAgeSec`. Returns how many. */
+  sweep() {
+    let n = 0;
+    for (const e of Array.from(this.entries.values())) {
+      if (!this.isLive(e.frame.issuedAt)) {
+        this.remove(e);
+        this.counters.expired++;
+        n++;
+      }
+    }
+    return n;
+  }
+  bucket(origin) {
+    let b = this.origins.get(origin);
+    if (!b) {
+      b = { entries: /* @__PURE__ */ new Map(), bytes: 0 };
+      this.origins.set(origin, b);
+    }
+    return b;
+  }
+  /**
+   * The relayed origin holding the most frames (bytes as the tiebreak).
+   *
+   * Residual (Q9): fairness is keyed on per-connection link ids. A peer that
+   * reconnects gets a fresh id, so its frames from earlier connections count
+   * as other origins and dilute an honest link's share until they age out or
+   * are evicted. Inherent without an authenticated peer identity on the link.
+   */
+  largestRelayed() {
+    let best;
+    for (const [o, b] of this.origins) {
+      if (o === OWN_ORIGIN || b.entries.size === 0)
+        continue;
+      if (!best || b.entries.size > best.entries.size || b.entries.size === best.entries.size && b.bytes > best.bytes)
+        best = b;
+    }
+    return best;
+  }
+  evictOldestOf(b) {
+    this.remove(b.entries.values().next().value);
+    this.counters.evicted++;
+  }
+  isLive(issuedAt) {
+    const nowSec2 = Math.floor(this.now() / 1e3);
+    return nowSec2 - issuedAt <= this.limits.maxAgeSec;
+  }
+  checkLive(e) {
+    if (this.isLive(e.frame.issuedAt))
+      return true;
+    this.remove(e);
+    this.counters.expired++;
+    return false;
+  }
+  add(e) {
+    this.entries.set(e.key, e);
+    this.byPrefix.set(e.prefix, e);
+    const b = this.bucket(e.origin);
+    b.entries.set(e.key, e);
+    b.bytes += e.size;
+    this.totalBytes += e.size;
+    if (e.origin !== OWN_ORIGIN) {
+      this.relayedCount++;
+      this.relayedBytes += e.size;
+    }
+  }
+  remove(e) {
+    if (this.entries.get(e.key) !== e)
+      return;
+    this.entries.delete(e.key);
+    this.byPrefix.delete(e.prefix);
+    const b = this.origins.get(e.origin);
+    if (b) {
+      b.entries.delete(e.key);
+      b.bytes -= e.size;
+      if (b.entries.size === 0)
+        this.origins.delete(e.origin);
+    }
+    this.totalBytes -= e.size;
+    if (e.origin !== OWN_ORIGIN) {
+      this.relayedCount--;
+      this.relayedBytes -= e.size;
+    }
+  }
+};
+
+// src/vendor/mesh/signal.js
+var SIGNAL_VERSION = 1;
+var MAX_SIGNAL_CANDIDATES = 4;
+var UFRAG_MIN = 4;
+var UFRAG_MAX = 256;
+var PWD_MIN = 22;
+var PWD_MAX = 256;
+var FINGERPRINT_BYTES = 32;
+var MAX_ENCODED_LENGTH = 1024;
+var MAX_SDP_LENGTH = 64 * 1024;
+var SignalError = class extends Error {
+  code;
+  constructor(code, detail) {
+    super(`pillar-mesh signal: ${code}: ${detail}`);
+    this.name = "SignalError";
+    this.code = code;
+  }
+};
+var KIND_IPV4 = 1;
+var KIND_IPV6 = 2;
+var KIND_MDNS = 3;
+var MDNS_UUID = /^([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})\.local$/i;
+var IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+function parseHex(hex) {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++)
+    out[i] = parseInt(hex.slice(2 * i, 2 * i + 2), 16);
+  return out;
+}
+function toHex(bytes) {
+  let out = "";
+  for (const b of bytes)
+    out += b.toString(16).padStart(2, "0");
+  return out;
+}
+function parseIPv4(s) {
+  const m = IPV4.exec(s);
+  if (!m)
+    return null;
+  const out = new Uint8Array(4);
+  for (let i = 0; i < 4; i++) {
+    const part = m[i + 1];
+    if (part.length > 1 && part[0] === "0")
+      return null;
+    const n = Number(part);
+    if (n > 255)
+      return null;
+    out[i] = n;
+  }
+  return out;
+}
+function parseIPv6(s) {
+  if (s.length < 2 || s.length > 39 || !/^[0-9a-fA-F:]+$/.test(s))
+    return null;
+  const halves = s.split("::");
+  if (halves.length > 2)
+    return null;
+  const groups = (part) => {
+    if (part === "")
+      return [];
+    const out2 = [];
+    for (const g of part.split(":")) {
+      if (!/^[0-9a-fA-F]{1,4}$/.test(g))
+        return null;
+      out2.push(parseInt(g, 16));
+    }
+    return out2;
+  };
+  const head = groups(halves[0]);
+  if (!head)
+    return null;
+  let all;
+  if (halves.length === 2) {
+    const tail = groups(halves[1]);
+    if (!tail || head.length + tail.length > 7)
+      return null;
+    all = [...head, ...new Array(8 - head.length - tail.length).fill(0), ...tail];
+  } else {
+    if (head.length !== 8)
+      return null;
+    all = head;
+  }
+  const out = new Uint8Array(16);
+  for (let i = 0; i < 8; i++) {
+    out[2 * i] = all[i] >> 8;
+    out[2 * i + 1] = all[i] & 255;
+  }
+  return out;
+}
+function formatIPv6(b) {
+  const g = [];
+  for (let i = 0; i < 8; i++)
+    g.push(b[2 * i] << 8 | b[2 * i + 1]);
+  let bestStart = -1;
+  let bestLen = 1;
+  for (let i = 0; i < 8; ) {
+    if (g[i] !== 0) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < 8 && g[j] === 0)
+      j++;
+    if (j - i > bestLen) {
+      bestStart = i;
+      bestLen = j - i;
+    }
+    i = j;
+  }
+  const hex = (xs) => xs.map((x) => x.toString(16)).join(":");
+  if (bestStart < 0)
+    return hex(g);
+  return `${hex(g.slice(0, bestStart))}::${hex(g.slice(bestStart + bestLen))}`;
+}
+function parseAddress(address) {
+  if (address.length > 64)
+    return null;
+  const m = MDNS_UUID.exec(address);
+  if (m)
+    return { kind: KIND_MDNS, bytes: parseHex(m.slice(1, 6).join("")) };
+  if (address.includes(":")) {
+    const bytes2 = parseIPv6(address);
+    return bytes2 ? { kind: KIND_IPV6, bytes: bytes2 } : null;
+  }
+  const bytes = parseIPv4(address);
+  return bytes ? { kind: KIND_IPV4, bytes } : null;
+}
+function formatAddress(a) {
+  if (a.kind === KIND_IPV4)
+    return Array.from(a.bytes).join(".");
+  if (a.kind === KIND_IPV6)
+    return formatIPv6(a.bytes);
+  const h = toHex(a.bytes);
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}.local`;
+}
+function isLanAddress(a) {
+  const [b0, b1] = a.bytes;
+  if (a.kind === KIND_MDNS)
+    return true;
+  if (a.kind === KIND_IPV4) {
+    return b0 === 10 || b0 === 172 && (b1 & 240) === 16 || b0 === 192 && b1 === 168 || b0 === 169 && b1 === 254;
+  }
+  return (b0 & 254) === 252 || b0 === 254 && (b1 & 192) === 128;
+}
+var ICE_CHARS = /^[A-Za-z0-9+/]+$/;
+var ICE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+var SETUPS = ["actpass", "active", "passive"];
+function isRecord(x) {
+  return typeof x === "object" && x !== null;
+}
+function checkIce(value, code, min, max) {
+  if (typeof value !== "string" || value.length < min || value.length > max || !ICE_CHARS.test(value)) {
+    throw new SignalError(code, `${code} must be ${min}\u2013${max} ice-chars`);
+  }
+  return value;
+}
+function normalize(input) {
+  if (!isRecord(input))
+    throw new SignalError("role", "signal must be an object");
+  const role = input.role;
+  if (role !== "offer" && role !== "answer")
+    throw new SignalError("role", "role must be offer or answer");
+  const setup = input.setup;
+  if (!SETUPS.includes(setup))
+    throw new SignalError("setup", "setup must be actpass, active or passive");
+  if (role === "offer" !== (setup === "actpass")) {
+    throw new SignalError("setup", "an offer must use setup actpass, and an answer active or passive");
+  }
+  const ufrag = checkIce(input.ufrag, "ufrag", UFRAG_MIN, UFRAG_MAX);
+  const pwd = checkIce(input.pwd, "pwd", PWD_MIN, PWD_MAX);
+  const fp = input.fingerprint;
+  if (!(fp instanceof Uint8Array) || fp.length !== FINGERPRINT_BYTES) {
+    throw new SignalError("fingerprint", `fingerprint must be ${FINGERPRINT_BYTES} bytes`);
+  }
+  const cands = input.candidates;
+  if (!Array.isArray(cands) || cands.length < 1 || cands.length > MAX_SIGNAL_CANDIDATES) {
+    throw new SignalError("candidates", `1\u2013${MAX_SIGNAL_CANDIDATES} candidates required`);
+  }
+  const addresses = [];
+  const candidates = [];
+  for (const c of cands) {
+    if (!isRecord(c) || typeof c.address !== "string")
+      throw new SignalError("address", "candidate address must be a string");
+    const parsed = parseAddress(c.address);
+    if (!parsed)
+      throw new SignalError("address", `not an IPv4, IPv6 or <uuid>.local address: ${JSON.stringify(c.address)}`);
+    if (!isLanAddress(parsed))
+      throw new SignalError("policy", `public address refused: ${formatAddress(parsed)}`);
+    const port = c.port;
+    if (typeof port !== "number" || !Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new SignalError("port", "port must be an integer 1\u201365535");
+    }
+    addresses.push(parsed);
+    candidates.push({ address: formatAddress(parsed), port });
+  }
+  return { signal: { role, ufrag, pwd, fingerprint: fp.slice(), setup, candidates }, addresses };
+}
+function packIce(s) {
+  const out = new Uint8Array(Math.ceil(s.length * 6 / 8));
+  let o = 0;
+  let acc = 0;
+  let bits = 0;
+  for (let i = 0; i < s.length; i++) {
+    acc = acc << 6 | ICE_ALPHABET.indexOf(s[i]);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out[o++] = acc >>> bits & 255;
+    }
+    acc &= (1 << bits) - 1;
+  }
+  if (bits > 0)
+    out[o] = acc << 8 - bits & 255;
+  return out;
+}
+function unpackIce(bytes, n) {
+  let out = "";
+  let acc = 0;
+  let bits = 0;
+  let i = 0;
+  for (let k = 0; k < n; k++) {
+    while (bits < 6) {
+      acc = acc << 8 | bytes[i++];
+      bits += 8;
+    }
+    bits -= 6;
+    out += ICE_ALPHABET[acc >>> bits & 63];
+    acc &= (1 << bits) - 1;
+  }
+  return acc === 0 && i === bytes.length ? out : null;
+}
+var Reader = class {
+  b;
+  off = 0;
+  constructor(b) {
+    this.b = b;
+  }
+  u8(what) {
+    if (this.off >= this.b.length)
+      throw new SignalError("truncated", `input ends before ${what}`);
+    return this.b[this.off++];
+  }
+  bytes(n, what) {
+    if (this.off + n > this.b.length)
+      throw new SignalError("truncated", `input ends inside ${what}`);
+    const out = this.b.slice(this.off, this.off + n);
+    this.off += n;
+    return out;
+  }
+  get remaining() {
+    return this.b.length - this.off;
+  }
+};
+function encodeSignal(s) {
+  const { signal, addresses } = normalize(s);
+  const ufrag = packIce(signal.ufrag);
+  const pwd = packIce(signal.pwd);
+  const out = [
+    SIGNAL_VERSION,
+    (signal.role === "answer" ? 1 : 0) | SETUPS.indexOf(signal.setup) << 1,
+    signal.ufrag.length - UFRAG_MIN,
+    ...ufrag,
+    signal.pwd.length - PWD_MIN,
+    ...pwd,
+    ...signal.fingerprint,
+    addresses.length
+  ];
+  addresses.forEach((a, i) => {
+    const port = signal.candidates[i].port;
+    out.push(a.kind, ...a.bytes, port >> 8, port & 255);
+  });
+  return base64Encode(Uint8Array.from(out), "url");
+}
+function decodeSignal(str) {
+  if (typeof str !== "string" || str.length === 0 || str.length > MAX_ENCODED_LENGTH) {
+    throw new SignalError("encoding", "signal must be a non-empty string of plausible length");
+  }
+  let bytes;
+  try {
+    bytes = base64Decode(str, "url");
+  } catch {
+    throw new SignalError("encoding", "signal is not canonical unpadded base64url");
+  }
+  const r = new Reader(bytes);
+  const version = r.u8("version");
+  if (version !== SIGNAL_VERSION)
+    throw new SignalError("version", `unknown signal version ${version}`);
+  const flags = r.u8("flags");
+  if (flags & 248)
+    throw new SignalError("reserved", "reserved flag bits set");
+  const setup = SETUPS[flags >> 1 & 3];
+  if (!setup)
+    throw new SignalError("setup", "unknown setup code 3");
+  const ufragLen = r.u8("ufrag length") + UFRAG_MIN;
+  if (ufragLen > UFRAG_MAX)
+    throw new SignalError("ufrag", `ufrag length ${ufragLen} over ${UFRAG_MAX}`);
+  const ufrag = unpackIce(r.bytes(Math.ceil(ufragLen * 6 / 8), "ufrag"), ufragLen);
+  if (ufrag === null)
+    throw new SignalError("ufrag", "non-canonical ufrag packing");
+  const pwdLen = r.u8("pwd length") + PWD_MIN;
+  if (pwdLen > PWD_MAX)
+    throw new SignalError("pwd", `pwd length ${pwdLen} over ${PWD_MAX}`);
+  const pwd = unpackIce(r.bytes(Math.ceil(pwdLen * 6 / 8), "pwd"), pwdLen);
+  if (pwd === null)
+    throw new SignalError("pwd", "non-canonical pwd packing");
+  const fingerprint = r.bytes(FINGERPRINT_BYTES, "fingerprint");
+  const count = r.u8("candidate count");
+  if (count < 1 || count > MAX_SIGNAL_CANDIDATES) {
+    throw new SignalError("candidates", `candidate count ${count} outside 1\u2013${MAX_SIGNAL_CANDIDATES}`);
+  }
+  const candidates = [];
+  for (let i = 0; i < count; i++) {
+    const kind = r.u8("candidate kind");
+    let size;
+    if (kind === KIND_IPV4)
+      size = 4;
+    else if (kind === KIND_IPV6 || kind === KIND_MDNS)
+      size = 16;
+    else
+      throw new SignalError("reserved", `unknown candidate kind ${kind}`);
+    const address = formatAddress({ kind, bytes: r.bytes(size, "candidate address") });
+    const port = r.u8("candidate port") << 8 | r.u8("candidate port");
+    candidates.push({ address, port });
+  }
+  if (r.remaining > 0)
+    throw new SignalError("trailing", `${r.remaining} bytes after the last candidate`);
+  const role = flags & 1 ? "answer" : "offer";
+  return normalize({ role, ufrag, pwd, fingerprint, setup, candidates }).signal;
+}
+var FINGERPRINT_HEX = /^[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){31}$/;
+function signalFromSdp(sdp, opts2 = {}) {
+  if (typeof sdp !== "string" || sdp.length > MAX_SDP_LENGTH)
+    throw new SignalError("sdp", "SDP must be a string under 64 KiB");
+  const lines = sdp.split(/\r?\n/);
+  if (lines[0] !== "v=0")
+    throw new SignalError("sdp", "SDP must start with v=0");
+  const attrs = { session: /* @__PURE__ */ new Map(), media: /* @__PURE__ */ new Map() };
+  let section = "session";
+  let mediaLines = 0;
+  const candidateValues = [];
+  for (const line of lines) {
+    if (line === "")
+      continue;
+    if (!/^[a-z]=/.test(line))
+      throw new SignalError("sdp", `malformed line ${JSON.stringify(line.slice(0, 40))}`);
+    const value = line.slice(2);
+    if (line[0] === "m") {
+      const parts = value.split(" ");
+      if (parts[0] !== "application")
+        throw new SignalError("media", `${parts[0]} m-line refused: data channels only`);
+      if (++mediaLines > 1)
+        throw new SignalError("media", "more than one m-line");
+      if (parts.length !== 4 || parts[2].toUpperCase() !== "UDP/DTLS/SCTP" || parts[3] !== "webrtc-datachannel") {
+        throw new SignalError("media", "m-line must be UDP/DTLS/SCTP webrtc-datachannel");
+      }
+      section = "media";
+      continue;
+    }
+    if (line[0] !== "a")
+      continue;
+    const colon = value.indexOf(":");
+    const name = colon < 0 ? value : value.slice(0, colon);
+    const val = colon < 0 ? "" : value.slice(colon + 1);
+    if (name === "candidate") {
+      if (section !== "media")
+        throw new SignalError("sdp", "candidate outside the m-section");
+      candidateValues.push(val);
+      continue;
+    }
+    if (name === "ice-ufrag" || name === "ice-pwd" || name === "fingerprint" || name === "setup") {
+      const map = attrs[section];
+      map.set(name, [...map.get(name) ?? [], val.trim()]);
+    }
+  }
+  if (mediaLines === 0)
+    throw new SignalError("media", "no data-channel m-line");
+  const one = (name, code) => {
+    const vals = attrs.media.get(name) ?? attrs.session.get(name) ?? [];
+    if (vals.length !== 1)
+      throw new SignalError(code, `expected exactly one a=${name}, found ${vals.length}`);
+    return vals[0];
+  };
+  const ufrag = one("ice-ufrag", "ufrag");
+  const pwd = one("ice-pwd", "pwd");
+  const fpParts = one("fingerprint", "fingerprint").split(/\s+/);
+  if (fpParts.length !== 2 || fpParts[0].toLowerCase() !== "sha-256") {
+    throw new SignalError("fingerprint", `fingerprint must be sha-256, got ${JSON.stringify(fpParts[0])}`);
+  }
+  if (!FINGERPRINT_HEX.test(fpParts[1]))
+    throw new SignalError("fingerprint", "fingerprint must be 32 colon-separated hex bytes");
+  const fingerprint = parseHex(fpParts[1].replace(/:/g, ""));
+  const setup = one("setup", "setup");
+  if (!SETUPS.includes(setup))
+    throw new SignalError("setup", `unsupported setup ${JSON.stringify(setup)}`);
+  const candidates = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const val of candidateValues) {
+    const f = val.trim().split(/\s+/);
+    if (f.length < 8 || f[6] !== "typ")
+      throw new SignalError("sdp", "malformed candidate line");
+    const [, component, transport, , address, portText, , type] = f;
+    if (component !== "1" || transport.toLowerCase() !== "udp" || type !== "host")
+      continue;
+    if (!/^\d{1,5}$/.test(portText))
+      throw new SignalError("port", `bad candidate port ${JSON.stringify(portText)}`);
+    const port = Number(portText);
+    if (port < 1 || port > 65535)
+      throw new SignalError("port", `candidate port ${port} out of range`);
+    const parsed = parseAddress(address);
+    if (!parsed) {
+      if (opts2.lenient)
+        continue;
+      throw new SignalError("address", `unparseable host candidate address ${JSON.stringify(address)}`);
+    }
+    if (!isLanAddress(parsed)) {
+      if (opts2.lenient)
+        continue;
+      throw new SignalError("policy", `public host candidate refused: ${formatAddress(parsed)}`);
+    }
+    const canonical = formatAddress(parsed);
+    const key = `${canonical} ${port}`;
+    if (seen.has(key))
+      continue;
+    seen.add(key);
+    candidates.push({ address: canonical, port });
+  }
+  if (candidates.length === 0)
+    throw new SignalError("candidates", "no usable host candidate");
+  if (candidates.length > MAX_SIGNAL_CANDIDATES) {
+    if (!opts2.lenient) {
+      throw new SignalError("candidates", `${candidates.length} host candidates, at most ${MAX_SIGNAL_CANDIDATES}`);
+    }
+    candidates.length = MAX_SIGNAL_CANDIDATES;
+  }
+  const role = setup === "actpass" ? "offer" : "answer";
+  return normalize({ role, ufrag, pwd, fingerprint, setup, candidates }).signal;
+}
+var HOST_PRIORITY = 126 * 2 ** 24 + 65535 * 2 ** 8 + 255;
+function sdpFromSignal(s) {
+  const { signal } = normalize(s);
+  const fp = Array.from(signal.fingerprint, (b) => b.toString(16).padStart(2, "0").toUpperCase()).join(":");
+  let sessionId = 0;
+  for (let i = 0; i < 6; i++)
+    sessionId = sessionId * 256 + signal.fingerprint[i];
+  const lines = [
+    "v=0",
+    `o=- ${sessionId} 0 IN IP4 127.0.0.1`,
+    "s=-",
+    "t=0 0",
+    "a=group:BUNDLE 0",
+    "m=application 9 UDP/DTLS/SCTP webrtc-datachannel",
+    "c=IN IP4 0.0.0.0",
+    `a=ice-ufrag:${signal.ufrag}`,
+    `a=ice-pwd:${signal.pwd}`,
+    `a=fingerprint:sha-256 ${fp}`,
+    `a=setup:${signal.setup}`,
+    "a=mid:0",
+    "a=sctp-port:5000",
+    "a=max-message-size:262144",
+    ...signal.candidates.map((c, i) => `a=candidate:${i + 1} 1 udp ${HOST_PRIORITY - 256 * i} ${c.address} ${c.port} typ host`),
+    "a=end-of-candidates"
+  ];
+  return `${lines.join("\r\n")}\r
+`;
+}
+
+// src/vendor/mesh/rtc-signal.js
+var RTC_SIGNAL_VERSION = 1;
+var RTC_SIGNAL_TTL_SEC = 60;
+var RTC_SIGNAL_MAX_SKEW_SEC = 120;
+var RTC_NONCE_CAPACITY = 1024;
+var RTC_OUTSTANDING_OFFERS = 64;
+var RTC_ID_BYTES = 16;
+var ID_HEX = /^[0-9a-f]{32}$/;
+var KEYS_OFFER = /* @__PURE__ */ new Set(["v", "kind", "sid", "nonce", "expiresAt", "signal"]);
+var KEYS_ANSWER = /* @__PURE__ */ new Set(["v", "kind", "sid", "nonce", "inReplyTo", "expiresAt", "signal"]);
+var KEYS_CLOSE = /* @__PURE__ */ new Set(["v", "kind", "sid", "nonce", "inReplyTo", "expiresAt"]);
+var RTC_SIGNAL_REJECTIONS = Object.freeze([
+  "unauthorized",
+  "shape",
+  "version",
+  "expired",
+  "expiry_too_far",
+  "replay",
+  "nonce_table_full",
+  "no_offer",
+  "wrong_counterpart",
+  "reply_mismatch",
+  "signal"
+]);
+function newRtcId(env) {
+  return bytesToHex3(env.random(RTC_ID_BYTES));
+}
+var nowSec = (env) => Math.floor(env.now() / 1e3);
+function assertId(name, v) {
+  if (typeof v !== "string" || !ID_HEX.test(v))
+    throw new RangeError(`_rtc: ${name} must be 32 lower-case hex characters`);
+}
+function buildRtcOffer(env, signal, sid = newRtcId(env)) {
+  if (signal.role !== "offer")
+    throw new RangeError("buildRtcOffer: the signal's role must be offer");
+  assertId("sid", sid);
+  return {
+    _rtc: { v: RTC_SIGNAL_VERSION, kind: "offer", sid, nonce: newRtcId(env), expiresAt: nowSec(env) + RTC_SIGNAL_TTL_SEC, signal: encodeSignal(signal) }
+  };
+}
+function buildRtcAnswer(env, signal, offer) {
+  if (signal.role !== "answer")
+    throw new RangeError("buildRtcAnswer: the signal's role must be answer");
+  assertId("sid", offer.sid);
+  assertId("inReplyTo", offer.nonce);
+  return {
+    _rtc: {
+      v: RTC_SIGNAL_VERSION,
+      kind: "answer",
+      sid: offer.sid,
+      nonce: newRtcId(env),
+      inReplyTo: offer.nonce,
+      expiresAt: nowSec(env) + RTC_SIGNAL_TTL_SEC,
+      signal: encodeSignal(signal)
+    }
+  };
+}
+function buildRtcClose(env, sid, inReplyTo) {
+  assertId("sid", sid);
+  const fields = { v: RTC_SIGNAL_VERSION, kind: "close", sid, nonce: newRtcId(env), expiresAt: nowSec(env) + RTC_SIGNAL_TTL_SEC };
+  if (inReplyTo !== void 0) {
+    assertId("inReplyTo", inReplyTo);
+    fields.inReplyTo = inReplyTo;
+  }
+  return { _rtc: fields };
+}
+function isPlainRecord(x) {
+  return typeof x === "object" && x !== null && !Array.isArray(x);
+}
+function parseFields(r) {
+  const kind = r.kind;
+  const allowed = kind === "offer" ? KEYS_OFFER : kind === "answer" ? KEYS_ANSWER : kind === "close" ? KEYS_CLOSE : null;
+  if (allowed === null)
+    return null;
+  for (const k of Object.keys(r))
+    if (!allowed.has(k))
+      return null;
+  const { sid, nonce, inReplyTo, expiresAt, signal } = r;
+  if (typeof sid !== "string" || !ID_HEX.test(sid))
+    return null;
+  if (typeof nonce !== "string" || !ID_HEX.test(nonce))
+    return null;
+  if (typeof expiresAt !== "number" || !Number.isSafeInteger(expiresAt) || expiresAt < 0)
+    return null;
+  if (kind === "answer" && inReplyTo === void 0)
+    return null;
+  if (inReplyTo !== void 0 && (typeof inReplyTo !== "string" || !ID_HEX.test(inReplyTo)))
+    return null;
+  if (kind === "close") {
+    if (signal !== void 0)
+      return null;
+  } else if (typeof signal !== "string") {
+    return null;
+  }
+  const out = { v: RTC_SIGNAL_VERSION, kind, sid, nonce, expiresAt };
+  if (inReplyTo !== void 0)
+    out.inReplyTo = inReplyTo;
+  if (signal !== void 0)
+    out.signal = signal;
+  return out;
+}
+var RtcSignalGuard = class {
+  env;
+  authorize;
+  maxSkewSec;
+  /** nonce → its expiresAt (unix seconds). */
+  nonces = /* @__PURE__ */ new Map();
+  /** sid → the offer we sent and are waiting on. */
+  offers = /* @__PURE__ */ new Map();
+  unauthorizedCbs = /* @__PURE__ */ new Set();
+  s;
+  constructor(opts2) {
+    if (typeof opts2.isAuthorizedCounterpart !== "function")
+      throw new TypeError("RtcSignalGuard: isAuthorizedCounterpart must be a function");
+    const maxSkewSec = opts2.maxSkewSec ?? RTC_SIGNAL_MAX_SKEW_SEC;
+    if (!Number.isInteger(maxSkewSec) || maxSkewSec < 1)
+      throw new RangeError("RtcSignalGuard: maxSkewSec must be a positive integer");
+    this.env = opts2.env;
+    this.authorize = opts2.isAuthorizedCounterpart;
+    this.maxSkewSec = maxSkewSec;
+    const rejected = {};
+    for (const r of RTC_SIGNAL_REJECTIONS)
+      rejected[r] = 0;
+    this.s = { accepted: { offer: 0, answer: 0, close: 0 }, rejected, errors: { authorizer: 0, listener: 0 }, nonces: 0, outstandingOffers: 0 };
+  }
+  /** Ask the app whether `uuaid` is the paired counterpart now. Never throws; a throw is a no. */
+  isAuthorized(uuaid) {
+    if (typeof uuaid !== "string" || uuaid.length === 0)
+      return false;
+    try {
+      return this.authorize(uuaid) === true;
+    } catch {
+      this.s.errors.authorizer++;
+      return false;
+    }
+  }
+  /** Called with the sender of every message refused as unauthorized (a revoked pairing). */
+  onUnauthorized(cb) {
+    this.unauthorizedCbs.add(cb);
+    return () => {
+      this.unauthorizedCbs.delete(cb);
+    };
+  }
+  /**
+   * Record an offer we are about to send, so exactly one matching answer from
+   * `to` is accepted. It stays outstanding until the offer's own `expiresAt`
+   * (default now + 60 s, what the builders set; never beyond now + maxSkewSec).
+   */
+  noteSentOffer(sid, nonce, to, expiresAt) {
+    assertId("sid", sid);
+    assertId("nonce", nonce);
+    if (typeof to !== "string" || to.length === 0)
+      throw new RangeError("noteSentOffer: counterpart required");
+    const now = nowSec(this.env);
+    const until = expiresAt ?? now + RTC_SIGNAL_TTL_SEC;
+    if (!Number.isSafeInteger(until) || until < now)
+      throw new RangeError("noteSentOffer: expiresAt must be unix seconds, not in the past");
+    this.purgeOffers(now);
+    this.offers.delete(sid);
+    while (this.offers.size >= RTC_OUTSTANDING_OFFERS)
+      this.offers.delete(this.offers.keys().next().value);
+    this.offers.set(sid, { nonce, to, until: Math.min(until, now + this.maxSkewSec) });
+  }
+  accept(payload, ctx) {
+    const from = ctx?.from;
+    if (!this.isAuthorized(from)) {
+      for (const cb of Array.from(this.unauthorizedCbs)) {
+        try {
+          cb(from);
+        } catch {
+          this.s.errors.listener++;
+        }
+      }
+      return this.reject("unauthorized");
+    }
+    if (!isPlainRecord(payload))
+      return this.reject("shape");
+    const top = Object.keys(payload);
+    if (top.length !== 1 || top[0] !== "_rtc" || !isPlainRecord(payload._rtc))
+      return this.reject("shape");
+    const raw = payload._rtc;
+    if (raw.v !== RTC_SIGNAL_VERSION)
+      return this.reject(raw.v === void 0 ? "shape" : "version");
+    const f = parseFields(raw);
+    if (f === null)
+      return this.reject("shape");
+    const now = nowSec(this.env);
+    if (f.expiresAt < now)
+      return this.reject("expired");
+    if (f.expiresAt > now + this.maxSkewSec)
+      return this.reject("expiry_too_far");
+    this.purgeNonces(now);
+    if (this.nonces.has(f.nonce))
+      return this.reject("replay");
+    if (this.nonces.size >= RTC_NONCE_CAPACITY)
+      return this.reject("nonce_table_full");
+    if (f.kind === "answer") {
+      this.purgeOffers(now);
+      const offer = this.offers.get(f.sid);
+      if (!offer)
+        return this.reject("no_offer");
+      if (offer.to !== from)
+        return this.reject("wrong_counterpart");
+      if (f.inReplyTo !== offer.nonce)
+        return this.reject("reply_mismatch");
+    }
+    let signal = null;
+    if (f.kind !== "close") {
+      try {
+        signal = decodeSignal(f.signal);
+      } catch {
+        return this.reject("signal");
+      }
+      if (signal.role !== f.kind)
+        return this.reject("signal");
+    }
+    this.nonces.set(f.nonce, f.expiresAt);
+    if (f.kind === "answer")
+      this.offers.delete(f.sid);
+    this.s.accepted[f.kind]++;
+    return {
+      ok: true,
+      msg: { kind: f.kind, sid: f.sid, nonce: f.nonce, inReplyTo: f.inReplyTo ?? null, expiresAt: f.expiresAt, from, signal }
+    };
+  }
+  stats() {
+    return {
+      accepted: { ...this.s.accepted },
+      rejected: { ...this.s.rejected },
+      errors: { ...this.s.errors },
+      nonces: this.nonces.size,
+      outstandingOffers: this.offers.size
+    };
+  }
+  reject(reason) {
+    this.s.rejected[reason]++;
+    return { ok: false, reason };
+  }
+  purgeNonces(now) {
+    for (const [n, exp] of this.nonces)
+      if (exp < now)
+        this.nonces.delete(n);
+  }
+  purgeOffers(now) {
+    for (const [sid, o] of this.offers)
+      if (o.until < now)
+        this.offers.delete(sid);
+  }
+};
+
+// src/vendor/mesh/ratelimit.js
+var TokenBucket = class {
+  ratePerSec;
+  burst;
+  now;
+  tokens;
+  last;
+  constructor(opts2) {
+    if (!(opts2.ratePerSec > 0))
+      throw new RangeError("TokenBucket: ratePerSec must be > 0");
+    if (!(opts2.burst >= 1))
+      throw new RangeError("TokenBucket: burst must be >= 1");
+    this.ratePerSec = opts2.ratePerSec;
+    this.burst = opts2.burst;
+    this.now = opts2.now;
+    this.tokens = opts2.burst;
+    this.last = opts2.now();
+  }
+  /** Take one token if available. */
+  take() {
+    return this.tryTake(1);
+  }
+  /**
+   * Take `cost` tokens, but only while at least `minTokens` are available. A
+   * `minTokens` above the cost leaves a reserve for higher-priority callers;
+   * one below it lets a send costing more than the burst go once the bucket
+   * is full, leaving the bucket in debt that later sends must wait out (the
+   * egress rule for large frames on small-MTU links).
+   */
+  tryTake(minTokens = 1, cost = 1) {
+    this.refill();
+    if (this.tokens < minTokens)
+      return false;
+    this.tokens -= cost;
+    return true;
+  }
+  /** Milliseconds until `n` tokens are available (0 if they already are). */
+  msUntil(n) {
+    this.refill();
+    if (this.tokens >= n)
+      return 0;
+    return Math.ceil((n - this.tokens) * 1e3 / this.ratePerSec);
+  }
+  refill() {
+    const now = this.now();
+    const elapsed = Math.max(0, now - this.last);
+    this.last = now;
+    this.tokens = Math.min(this.burst, this.tokens + elapsed * this.ratePerSec / 1e3);
+  }
+};
+
+// src/vendor/mesh/egress.js
+var DEFAULT_EGRESS_LIMITS = Object.freeze({
+  ratePerSec: 50,
+  burst: 100,
+  relayReserve: 10,
+  maxBacklog: 256
+});
+var EgressBudget = class {
+  limits;
+  bucket;
+  schedule;
+  /** One FIFO per priority, highest first. */
+  queues = { control: [], originated: [], sync: [] };
+  armed = false;
+  constructor(limits, now, schedule) {
+    this.limits = Object.freeze({ ...DEFAULT_EGRESS_LIMITS, ...limits });
+    const { burst, relayReserve, maxBacklog } = this.limits;
+    if (!(relayReserve >= 0 && relayReserve < burst)) {
+      throw new RangeError("EgressBudget: relayReserve must be in [0, burst)");
+    }
+    if (!(maxBacklog >= 1))
+      throw new RangeError("EgressBudget: maxBacklog must be >= 1");
+    this.bucket = new TokenBucket({ ratePerSec: this.limits.ratePerSec, burst, now });
+    this.schedule = schedule;
+  }
+  /** Queued sends waiting for tokens. */
+  get backlog() {
+    return this.queues.control.length + this.queues.originated.length + this.queues.sync.length;
+  }
+  /**
+   * Run `send` (costing `cost` packets) now if the tokens are there and
+   * nothing of equal or higher priority is waiting; otherwise queue it (FIFO
+   * within its priority). Returns false only when the backlog is full.
+   */
+  submit(priority, send, cost = 1) {
+    const q = this.queues;
+    const ahead = priority === "control" ? q.control.length : priority === "originated" ? q.control.length + q.originated.length : this.backlog;
+    if (ahead === 0 && this.bucket.tryTake(this.need(cost), cost)) {
+      send();
+      return true;
+    }
+    if (this.backlog >= this.limits.maxBacklog)
+      return false;
+    q[priority].push({ send, cost });
+    this.arm();
+    return true;
+  }
+  /**
+   * Spend `cost` tokens on a relay or replay. Refused while any queued send
+   * waits (even if tokens have piled up because the drain timer ran late)
+   * and when it would dip into the reserve.
+   */
+  tryBestEffort(cost = 1) {
+    if (this.backlog > 0)
+      return false;
+    return this.bucket.tryTake(this.needBestEffort(cost), cost);
+  }
+  /** Milliseconds until a best-effort send of `cost` could go (0 if now). */
+  msUntilBestEffort(cost = 1) {
+    return this.bucket.msUntil(this.needBestEffort(cost));
+  }
+  /** Forget queued sends (router close). */
+  clear() {
+    this.queues.control.length = 0;
+    this.queues.originated.length = 0;
+    this.queues.sync.length = 0;
+  }
+  /** Tokens that must be available for a queued-priority send: the cost, capped at a full bucket. */
+  need(cost) {
+    return Math.min(cost, this.limits.burst);
+  }
+  /** Same, plus the reserve, capped so that a full bucket always suffices. */
+  needBestEffort(cost) {
+    const { burst, relayReserve } = this.limits;
+    return Math.min(cost, burst - relayReserve) + relayReserve;
+  }
+  head() {
+    const q = this.queues;
+    return q.control[0] ?? q.originated[0] ?? q.sync[0];
+  }
+  arm() {
+    if (this.armed)
+      return;
+    const head = this.head();
+    if (!head)
+      return;
+    this.armed = true;
+    this.schedule(() => this.drain(), Math.max(1, this.bucket.msUntil(this.need(head.cost))));
+  }
+  drain() {
+    this.armed = false;
+    const q = this.queues;
+    for (let head = this.head(); head && this.bucket.tryTake(this.need(head.cost), head.cost); head = this.head()) {
+      (q.control.shift() ?? q.originated.shift() ?? q.sync.shift())?.send();
+    }
+    if (this.backlog > 0)
+      this.arm();
+  }
+};
+
+// src/vendor/mesh/router.js
+var NODE_TAG_BYTES = 16;
+var LINK_NONCE_BYTES = 16;
+var MAX_ANNOUNCE_TTL = 3;
+var DEFAULT_KEEPALIVE_MS = 15e3;
+var DEFAULT_DEAD_MS = 45e3;
+var DEFAULT_PACKET_INGRESS = Object.freeze({ ratePerSec: 200, burst: 400 });
+var KEEPALIVES_FREE_PER_SEC = 2;
+var KEEPALIVE_PACKET = Uint8Array.of(PACKET_KEEPALIVE);
+var DEFAULT_SERVE_WINDOW_MS = 6e5;
+var DEFAULT_RELAY_QUEUE_LIMIT = 64;
+var DEFAULT_RELAY_TOTAL_LIMIT = 256;
+var RELAY_QUANTUM = 1;
+var DEFAULT_FLOOD_WINDOWS = 5;
+var FLOOD_WINDOW_MS = 1e3;
+var DEFAULT_OPEN_BUDGET = Object.freeze({ ratePerSec: 25, burst: 50 });
+var OPEN_QUEUE_PER_LINK = 128;
+var OPEN_QUEUE_TOTAL = 512;
+var DEFAULT_MAX_LINKS = 8;
+var DEFAULT_INVENTORY_INTERVAL_MS = 6e4;
+var INVENTORY_SILENT_ROUNDS = 2;
+var MAX_SERVES_PER_LINK = 2;
+var SYNC_SPACING = 0.5;
+var DUPLICATE_DEFER_RETRIES = 4;
+var ORIGIN_MARK = 255;
+var MAX_PENDING_OPENS = 4096;
+var DEFAULT_HELLO_TIMING = Object.freeze({
+  retryMs: 500,
+  backoff: 1.25,
+  maxRetryMs: 2e3,
+  timeoutMs: 1e4
+});
+var DROP_REASONS = [
+  "reassembly",
+  "decode",
+  "rate_limited",
+  "not_established",
+  "bad_link_local",
+  "sync_throttled",
+  "announce_ttl",
+  "duplicate",
+  "refused_on_link",
+  "send_failed",
+  "egress_relay",
+  "egress_backlog",
+  "open_budget",
+  "link_closed",
+  "packet_rate"
+];
+function isPromiseLike(v) {
+  return v !== null && (typeof v === "object" || typeof v === "function") && typeof v.then === "function";
+}
+function connectionKey(a, b) {
+  return compareBytes(a, b) <= 0 ? concatBytes4(a, b) : concatBytes4(b, a);
+}
+function encodePrefixList(prefixes) {
+  const out = new Uint8Array(2 + prefixes.length * INVENTORY_PREFIX_BYTES);
+  new DataView(out.buffer).setUint16(0, prefixes.length, false);
+  prefixes.forEach((p, i) => out.set(p, 2 + i * INVENTORY_PREFIX_BYTES));
+  return out;
+}
+function decodePrefixList(body) {
+  if (body.length < 2)
+    return null;
+  const count = body[0] << 8 | body[1];
+  if (count > INVENTORY_MAX || body.length !== 2 + count * INVENTORY_PREFIX_BYTES)
+    return null;
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const off = 2 + i * INVENTORY_PREFIX_BYTES;
+    out.push(body.slice(off, off + INVENTORY_PREFIX_BYTES));
+  }
+  return out;
+}
+function prefixCapacity(mtu) {
+  const maxFrame = maxFrameBytesForMtu(mtu);
+  let bucket = 0;
+  for (const b of BUCKETS)
+    if (b <= maxFrame)
+      bucket = b;
+  if (bucket === 0)
+    return 0;
+  return Math.min(INVENTORY_MAX, Math.floor((bucket - HEADER - 2) / INVENTORY_PREFIX_BYTES));
+}
+function cloneFrame2(f) {
+  return { ...f, frameId: f.frameId.slice(), body: f.body.slice() };
+}
+function isCarried(type) {
+  return type === FrameType.Direct || type === FrameType.Drop;
+}
+var MeshRouter = class {
+  /** Random per router instance (per app session). Never derived from identity. */
+  nodeTag;
+  seen;
+  courier;
+  env;
+  opener;
+  relayAlways;
+  jitter;
+  ingress;
+  egress;
+  maxLinks;
+  hello;
+  inventoryIntervalMs;
+  /** Minimum spacing between processed INVENTORYs from one peer (hence between WANTs to it). */
+  syncSpacingMs;
+  replayIntervalMs;
+  /**
+   * Dedupe keys already emitted to subscribers. Kept for the whole issuedAt
+   * window (the seen-set forgets after 15 min) so "delivered once per dedupe
+   * key" holds even when a courier replays a frame hours later.
+   *
+   * It is capped at 4096 keys (SeenSet default). Beyond that, a very old
+   * delivery can be evicted and a late replay of it delivered again;
+   * exactly-once at that point rests on the mailbox deduping on envelope.id
+   * (P1b), which it already does for the carrier path.
+   */
+  delivered;
+  links = /* @__PURE__ */ new Map();
+  subscribers = /* @__PURE__ */ new Set();
+  timers = /* @__PURE__ */ new Set();
+  bgTimers = /* @__PURE__ */ new Set();
+  keepaliveMs;
+  deadMs;
+  supervise;
+  serveWindowMs;
+  relayQueueLimit;
+  floodWindows;
+  packetIngress;
+  /** Trial-decrypt budget and the frames waiting for it, per ingress link (served round-robin). */
+  openBucket;
+  openQueues = /* @__PURE__ */ new Map();
+  openQueued = 0;
+  openTurn = 0;
+  openPumpArmed = false;
+  /** Relay items per ingress link id, served by deficit round robin in packet-cost units. */
+  relayQueues = /* @__PURE__ */ new Map();
+  relayTurn = 0;
+  /** The queue currently being visited (it got its quantum), or null. */
+  relayVisiting = null;
+  relayItemCount = 0;
+  relayTotalLimit;
+  relayByIngress = /* @__PURE__ */ new Map();
+  closeSubscribers = /* @__PURE__ */ new Set();
+  relayPumpArmed = false;
+  pendingRelays = /* @__PURE__ */ new Map();
+  /** relayAlways=false only: frames whose async opener has not answered, with the best copy seen meanwhile. */
+  pendingOpens = /* @__PURE__ */ new Map();
+  closed = false;
+  /** Rotates the first link each relay tries, so a scarce egress budget is shared fairly. */
+  relayCursor = 0;
+  c = {
+    packetsIn: 0,
+    packetsOut: 0,
+    framesIn: 0,
+    framesOriginated: 0,
+    framesRelayed: 0,
+    framesReRelayed: 0,
+    ttlUpgrades: 0,
+    framesReplayed: 0,
+    framesDelivered: 0,
+    framesSent: 0,
+    opener: 0,
+    subscriber: 0,
+    internal: 0,
+    selfLoopsClosed: 0,
+    duplicatesClosed: 0,
+    overCapClosed: 0,
+    establishTimeouts: 0,
+    hellosAnswered: 0,
+    keepalives: 0,
+    supervisionClosed: 0,
+    floodClosed: 0
+  };
+  tx = {
+    control: 0,
+    originated: 0,
+    sync: 0,
+    relayed: 0,
+    reRelayed: 0,
+    replayed: 0
+  };
+  dropped;
+  constructor(opts2) {
+    this.env = opts2.env;
+    this.opener = opts2.opener;
+    this.relayAlways = opts2.relayAlways ?? true;
+    this.jitter = opts2.jitterMs ?? [10, 200];
+    this.ingress = opts2.ingress ?? { ratePerSec: 20, burst: 40 };
+    const [lo, hi] = this.jitter;
+    if (!(lo >= 0 && hi >= lo))
+      throw new RangeError("MeshRouter: jitterMs must be [min, max] with 0 <= min <= max");
+    this.maxLinks = opts2.maxLinks ?? DEFAULT_MAX_LINKS;
+    if (!(Number.isInteger(this.maxLinks) && this.maxLinks >= 1))
+      throw new RangeError("MeshRouter: maxLinks must be >= 1");
+    this.hello = Object.freeze({ ...DEFAULT_HELLO_TIMING, ...opts2.hello });
+    if (!(this.hello.retryMs > 0 && this.hello.backoff >= 1 && this.hello.timeoutMs > 0)) {
+      throw new RangeError("MeshRouter: hello timing must have retryMs > 0, backoff >= 1, timeoutMs > 0");
+    }
+    this.inventoryIntervalMs = opts2.inventoryIntervalMs ?? DEFAULT_INVENTORY_INTERVAL_MS;
+    this.syncSpacingMs = (this.inventoryIntervalMs > 0 ? this.inventoryIntervalMs : DEFAULT_INVENTORY_INTERVAL_MS) * SYNC_SPACING;
+    const replayRate = opts2.replayRatePerSec ?? this.ingress.ratePerSec / 2;
+    if (!(replayRate > 0 && replayRate <= this.ingress.ratePerSec)) {
+      throw new RangeError("MeshRouter: replayRatePerSec must be in (0, ingress.ratePerSec]");
+    }
+    this.replayIntervalMs = 1e3 / replayRate;
+    this.supervise = opts2.supervision !== false;
+    const sup = opts2.supervision === false ? {} : opts2.supervision ?? {};
+    this.keepaliveMs = sup.keepaliveMs ?? DEFAULT_KEEPALIVE_MS;
+    this.deadMs = sup.deadMs ?? DEFAULT_DEAD_MS;
+    if (!(this.keepaliveMs > 0 && this.deadMs > this.keepaliveMs)) {
+      throw new RangeError("MeshRouter: supervision needs keepaliveMs > 0 and deadMs > keepaliveMs");
+    }
+    this.serveWindowMs = opts2.serveWindowMs ?? DEFAULT_SERVE_WINDOW_MS;
+    this.relayQueueLimit = opts2.relayQueueLimit ?? DEFAULT_RELAY_QUEUE_LIMIT;
+    this.relayTotalLimit = opts2.relayTotalLimit ?? DEFAULT_RELAY_TOTAL_LIMIT;
+    this.floodWindows = opts2.floodWindows ?? DEFAULT_FLOOD_WINDOWS;
+    this.packetIngress = { ...DEFAULT_PACKET_INGRESS, ...opts2.packetIngress };
+    this.openBucket = new TokenBucket({ ...DEFAULT_OPEN_BUDGET, ...opts2.openBudget, now: () => this.env.now() });
+    const now = () => this.env.now();
+    this.egress = new EgressBudget(opts2.egress ?? {}, now, (fn, ms) => this.later(fn, ms));
+    this.seen = opts2.seen ?? new SeenSet({ now });
+    this.courier = opts2.courier ?? new Courier({ now });
+    this.delivered = new SeenSet({
+      now,
+      ttlMs: (ISSUED_AT_MAX_AGE_SEC + ISSUED_AT_MAX_FUTURE_SEC) * 1e3
+    });
+    this.nodeTag = this.env.random(NODE_TAG_BYTES);
+    this.dropped = Object.fromEntries(DROP_REASONS.map((r) => [r, 0]));
+  }
+  /** Hex of `nodeTag`. */
+  get nodeTagHex() {
+    return bytesToHex3(this.nodeTag);
+  }
+  /**
+   * Start using a link: send HELLO (our node tag and a fresh nonce for this
+   * link), listen, and keep retrying HELLO until the link is established and
+   * confirmed or the establish timeout closes it.
+   */
+  attach(link) {
+    if (this.closed)
+      throw new Error("MeshRouter: closed");
+    if (this.links.has(link.id))
+      throw new Error(`MeshRouter: link ${link.id} already attached`);
+    const now = () => this.env.now();
+    const state = {
+      link,
+      nonce: this.env.random(LINK_NONCE_BYTES),
+      reassembler: new Reassembler({ now }),
+      bucket: new TokenBucket({ ...this.ingress, now }),
+      packetBucket: new TokenBucket({ ...this.packetLimitsFor(link.mtu), now }),
+      attachedAt: this.env.now(),
+      established: false,
+      confirmed: false,
+      pending: null,
+      peerTag: null,
+      peerNonce: null,
+      helloDelay: this.hello.retryMs,
+      helloAnswers: 0,
+      lastHelloAnswerAt: -Infinity,
+      offered: /* @__PURE__ */ new Set(),
+      served: /* @__PURE__ */ new Map(),
+      lastHeardAt: this.env.now(),
+      lastSentAt: this.env.now(),
+      lastKeepaliveAt: -Infinity,
+      floodWindowStart: -Infinity,
+      floodOffered: 0,
+      floodDropped: 0,
+      floodStreak: 0,
+      keepaliveWindowStart: -Infinity,
+      keepaliveCount: 0,
+      lastInventoryAt: -Infinity,
+      replayQueue: [],
+      replayQueued: /* @__PURE__ */ new Set(),
+      replayArmed: false,
+      inventoryArmed: false,
+      inventorySilentRounds: 0
+    };
+    link.onPacket((p) => {
+      try {
+        this.onPacket(state, p);
+      } catch {
+        this.c.internal++;
+      }
+    });
+    link.onClose(() => {
+      if (this.links.get(link.id) === state)
+        this.removeLink(link.id, "closed");
+    });
+    this.links.set(link.id, state);
+    this.sendHello(state);
+    this.later(() => this.helloTick(state), Math.min(this.hello.retryMs, this.hello.timeoutMs));
+  }
+  /**
+   * Stop using a link (without closing it). Returns false if it was not
+   * attached. (A second link waiting on this one takes over at its
+   * resolution deadline, at most DUPLICATE_DEFER_RETRIES retry periods later.)
+   */
+  detach(linkId) {
+    return this.removeLink(linkId, "detached");
+  }
+  /** Subscribe to links the router stops using, with the reason. Returns an unsubscribe function. */
+  onLinkClosed(cb) {
+    this.closeSubscribers.add(cb);
+    return () => {
+      this.closeSubscribers.delete(cb);
+    };
+  }
+  /**
+   * Forget a link: its relay items (queued from it, or to it) are dropped and
+   * its pending opens settled as "not for us" (Q1), so a closed link neither
+   * keeps a round-robin turn nor holds queue space. Emits onLinkClosed.
+   */
+  removeLink(linkId, reason) {
+    const state = this.links.get(linkId);
+    if (!state)
+      return false;
+    this.links.delete(linkId);
+    this.relayByIngress.delete(linkId);
+    const own = this.relayQueues.get(linkId);
+    if (own) {
+      this.dropped.link_closed += own.items.length;
+      this.relayItemCount -= own.items.length;
+      this.relayQueues.delete(linkId);
+    }
+    for (const [id, q] of Array.from(this.relayQueues)) {
+      const kept = q.items.filter((it) => it.target !== state);
+      this.dropped.link_closed += q.items.length - kept.length;
+      this.relayItemCount -= q.items.length - kept.length;
+      q.items = kept;
+      if (kept.length === 0)
+        this.relayQueues.delete(id);
+    }
+    if (this.relayVisiting !== null && !this.relayQueues.has(this.relayVisiting))
+      this.relayVisiting = null;
+    const opens = this.openQueues.get(linkId);
+    if (opens) {
+      this.openQueues.delete(linkId);
+      this.openQueued -= opens.length;
+      this.dropped.link_closed += opens.length;
+      for (const o of opens)
+        this.afterOpen(o.key, o.frame, o.ingress, null);
+    }
+    for (const cb of Array.from(this.closeSubscribers)) {
+      try {
+        cb(linkId, reason);
+      } catch {
+        this.c.subscriber++;
+      }
+    }
+    return true;
+  }
+  /**
+   * Originate a frame: fresh random frameId, issuedAt = now. It is marked
+   * seen (so echoes are ignored), carried in the courier with its origin ttl,
+   * and sent to every established link with originated priority on the
+   * egress budget. ANNOUNCE defaults to, and may not exceed, ttl 3.
+   * Returns the dedupe key (hex).
+   */
+  originate(type, body, opts2 = {}) {
+    if (this.closed)
+      throw new Error("MeshRouter: closed");
+    if (!isFrameType(type) || isLinkLocal(type)) {
+      throw new RangeError(`MeshRouter.originate: type ${type} is not a routable frame type`);
+    }
+    const maxTtl = type === FrameType.Announce ? MAX_ANNOUNCE_TTL : MAX_TTL;
+    const ttl = opts2.ttl ?? maxTtl;
+    if (!Number.isInteger(ttl) || ttl < 1 || ttl > maxTtl) {
+      throw new RangeError(`MeshRouter.originate: ttl must be 1..${maxTtl} for type ${type}`);
+    }
+    if (body.length > MAX_BODY)
+      throw new RangeError(`MeshRouter.originate: body exceeds ${MAX_BODY} bytes`);
+    if (opts2.frameId !== void 0 && !(opts2.frameId instanceof Uint8Array && opts2.frameId.length === FRAME_ID_BYTES)) {
+      throw new RangeError(`MeshRouter.originate: frameId must be ${FRAME_ID_BYTES} bytes`);
+    }
+    const nowSec2 = this.nowSec();
+    if (opts2.issuedAt !== void 0 && !(Number.isInteger(opts2.issuedAt) && opts2.issuedAt >= nowSec2 - ISSUED_AT_MAX_AGE_SEC && opts2.issuedAt <= nowSec2 + ISSUED_AT_MAX_FUTURE_SEC)) {
+      throw new RangeError("MeshRouter.originate: issuedAt must be integer unix seconds inside the decode window");
+    }
+    const frame = this.buildFrame(type, body, ttl);
+    if (opts2.frameId)
+      frame.frameId = opts2.frameId.slice();
+    if (opts2.issuedAt !== void 0)
+      frame.issuedAt = opts2.issuedAt;
+    const key = bytesToHex3(dedupeKey(frame));
+    this.seen.add(key, ORIGIN_MARK);
+    this.courier.put(frame);
+    this.c.framesOriginated++;
+    const bytes = encodeFrame(frame);
+    for (const s of Array.from(this.links.values())) {
+      if (s.established)
+        this.sendPriority(s, bytes, "originated");
+    }
+    return key;
+  }
+  /**
+   * Subscribe to locally delivered frames. Returns an unsubscribe function.
+   * The payloads are whatever the opener returned: opened, but NOT
+   * authenticated. Transport consumers must use MeshTransport.subscribe,
+   * which authenticates, checks the recipient and dedupes by envelope id.
+   */
+  onDeliver(cb) {
+    this.subscribers.add(cb);
+    return () => {
+      this.subscribers.delete(cb);
+    };
+  }
+  /** Snapshot of counters. */
+  stats() {
+    let established = 0;
+    for (const s of this.links.values())
+      if (s.established)
+        established++;
+    return {
+      packetsIn: this.c.packetsIn,
+      packetsOut: this.c.packetsOut,
+      framesIn: this.c.framesIn,
+      framesOriginated: this.c.framesOriginated,
+      framesRelayed: this.c.framesRelayed,
+      framesReRelayed: this.c.framesReRelayed,
+      ttlUpgrades: this.c.ttlUpgrades,
+      framesReplayed: this.c.framesReplayed,
+      framesDelivered: this.c.framesDelivered,
+      framesSent: this.c.framesSent,
+      transmissions: { ...this.tx },
+      dropped: { ...this.dropped },
+      errors: { opener: this.c.opener, subscriber: this.c.subscriber, internal: this.c.internal },
+      links: {
+        attached: this.links.size,
+        established,
+        selfLoopsClosed: this.c.selfLoopsClosed,
+        duplicatesClosed: this.c.duplicatesClosed,
+        overCapClosed: this.c.overCapClosed,
+        establishTimeouts: this.c.establishTimeouts,
+        hellosAnswered: this.c.hellosAnswered,
+        keepalives: this.c.keepalives,
+        supervisionClosed: this.c.supervisionClosed,
+        floodClosed: this.c.floodClosed
+      },
+      pendingTimers: this.timers.size,
+      backgroundTimers: this.bgTimers.size,
+      relayQueued: this.relayItemCount,
+      relayByIngress: Object.fromEntries(this.relayByIngress),
+      openQueued: this.openQueued
+    };
+  }
+  /** Attached links, in attach order. */
+  linkInfo() {
+    return Array.from(this.links.values(), (s) => ({
+      id: s.link.id,
+      kind: s.link.kind,
+      established: s.established,
+      confirmed: s.confirmed,
+      peerTag: s.peerTag
+    }));
+  }
+  /**
+   * Stop: cancel all scheduled work (relays, retries, pacing), detach every
+   * link (links are not closed; their owner decides), drop subscribers and
+   * queued sends. Later packets are ignored.
+   */
+  close() {
+    if (this.closed)
+      return;
+    this.closed = true;
+    for (const cancel of this.timers)
+      cancel();
+    for (const cancel of this.bgTimers)
+      cancel();
+    this.timers.clear();
+    this.bgTimers.clear();
+    this.relayQueues.clear();
+    this.relayItemCount = 0;
+    this.openQueues.clear();
+    this.closeSubscribers.clear();
+    this.openQueued = 0;
+    this.links.clear();
+    this.subscribers.clear();
+    this.pendingRelays.clear();
+    this.pendingOpens.clear();
+    this.egress.clear();
+  }
+  // ─── inbound ────────────────────────────────────────────────────────────
+  onPacket(state, packet) {
+    if (this.closed || this.links.get(state.link.id) !== state)
+      return;
+    this.c.packetsIn++;
+    const now = this.env.now();
+    if (!state.packetBucket.take()) {
+      this.dropped.packet_rate++;
+      this.floodCheck(state, true);
+      return;
+    }
+    if (packet.length > 0 && packet[0] === PACKET_KEEPALIVE) {
+      if (packet.length !== 1) {
+        this.dropped.reassembly++;
+        this.floodCheck(state, true);
+        return;
+      }
+      state.lastHeardAt = now;
+      if (now - state.keepaliveWindowStart >= 1e3) {
+        state.keepaliveWindowStart = now;
+        state.keepaliveCount = 0;
+      }
+      if (++state.keepaliveCount > KEEPALIVES_FREE_PER_SEC)
+        this.floodCheck(state, true);
+      return;
+    }
+    let bytes;
+    const evictedBefore = state.reassembler.counters.evicted + state.reassembler.counters.expired;
+    try {
+      bytes = state.reassembler.push(packet);
+    } catch {
+      this.dropped.reassembly++;
+      if (this.chargeEvictions(state, evictedBefore))
+        return;
+      this.floodCheck(state, true);
+      return;
+    }
+    if (this.chargeEvictions(state, evictedBefore))
+      return;
+    if (!bytes) {
+      state.lastHeardAt = now;
+      return;
+    }
+    let frame;
+    try {
+      frame = decodeFrame(bytes, { nowSec: this.nowSec() });
+    } catch {
+      this.dropped.decode++;
+      this.floodCheck(state, true);
+      return;
+    }
+    this.c.framesIn++;
+    state.lastHeardAt = now;
+    const admitted = state.bucket.take();
+    if (this.floodCheck(state, !admitted))
+      return;
+    if (!admitted) {
+      this.dropped.rate_limited++;
+      return;
+    }
+    if (frame.type === FrameType.Hello) {
+      this.onHello(state, frame);
+      return;
+    }
+    if (!state.established) {
+      this.dropped.not_established++;
+      return;
+    }
+    if (!state.confirmed) {
+      state.confirmed = true;
+      for (const p of Array.from(this.links.values()))
+        if (p.pending?.tag === state.peerTag)
+          this.resolveDuplicate(p);
+    }
+    if (frame.type === FrameType.Inventory) {
+      this.onInventory(state, frame);
+      return;
+    }
+    if (frame.type === FrameType.Want) {
+      this.onWant(state, frame);
+      return;
+    }
+    this.onFlood(state, frame);
+  }
+  /**
+   * HELLO (plan §3.2, 0x06). Our own node tag means the link loops back to
+   * us. A second link to a peer we already have an established link to is
+   * resolved by `resolveDuplicate`:
+   *   - the existing link is confirmed (the peer has talked to us over it):
+   *     it always wins and the newcomer is closed, so a HELLO that spoofs a
+   *     neighbour's tag with a tiny nonce cannot evict the real link;
+   *   - otherwise we cannot know whether the PEER sees the existing link as
+   *     confirmed (our INVENTORY to it may have been lost), so the newcomer
+   *     waits: we nudge the existing link with a HELLO (a peer that has it
+   *     confirmed answers with an empty WANT, which confirms it here too).
+   *     If it confirms, it wins; if it closes, the newcomer takes over; if
+   *     neither happens in time, both ends fall back to keeping the
+   *     connection with the smallest sort(ownNonce, peerNonce), which they
+   *     compute identically. That fallback is only reached when neither end
+   *     can confirm the other's first link: each established a different one.
+   * Beyond `maxLinks` established links, new ones are closed.
+   */
+  onHello(state, frame) {
+    if (frame.body.length !== NODE_TAG_BYTES + LINK_NONCE_BYTES) {
+      this.dropped.bad_link_local++;
+      return;
+    }
+    const peerTagBytes = frame.body.subarray(0, NODE_TAG_BYTES);
+    const peerNonce = frame.body.slice(NODE_TAG_BYTES);
+    const peerTag = bytesToHex3(peerTagBytes);
+    if (state.established) {
+      if (peerTag === state.peerTag && equalBytes3(peerNonce, state.peerNonce)) {
+        this.answerHello(state);
+      } else {
+        this.dropped.bad_link_local++;
+      }
+      return;
+    }
+    if (equalBytes3(peerTagBytes, this.nodeTag)) {
+      this.c.selfLoopsClosed++;
+      this.dropLink(state, "self");
+      return;
+    }
+    if (state.pending)
+      return;
+    const other = this.establishedTo(peerTag, state);
+    if (!other) {
+      this.establish(state, peerTag, peerNonce);
+      return;
+    }
+    state.pending = { tag: peerTag, nonce: peerNonce };
+    if (other.confirmed) {
+      this.resolveDuplicate(state);
+      return;
+    }
+    const wait = this.hello.retryMs * DUPLICATE_DEFER_RETRIES;
+    this.sendHello(other);
+    this.later(() => {
+      if (state.pending && !other.confirmed && this.links.get(other.link.id) === other)
+        this.sendHello(other);
+    }, wait / 2);
+    this.later(() => this.resolveDuplicate(state), wait);
+  }
+  /** The established link to `peerTag` other than `except`, if any. */
+  establishedTo(peerTag, except) {
+    for (const s of this.links.values())
+      if (s !== except && s.established && s.peerTag === peerTag)
+        return s;
+    return void 0;
+  }
+  /** Settle a waiting second link: see onHello. */
+  resolveDuplicate(state) {
+    if (this.links.get(state.link.id) !== state || state.established || !state.pending)
+      return;
+    const { tag, nonce } = state.pending;
+    const other = this.establishedTo(tag, state);
+    if (other) {
+      const keepThis = !other.confirmed && compareBytes(connectionKey(state.nonce, nonce), connectionKey(other.nonce, other.peerNonce)) < 0;
+      this.c.duplicatesClosed++;
+      if (!keepThis) {
+        this.dropLink(state, "duplicate");
+        return;
+      }
+      this.dropLink(other, "duplicate");
+    }
+    this.establish(state, tag, nonce);
+  }
+  /** Mark a link established (unless `maxLinks` are already) and offer our courier on it. */
+  establish(state, peerTag, peerNonce) {
+    state.pending = null;
+    let established = 0;
+    for (const s of this.links.values())
+      if (s !== state && s.established)
+        established++;
+    if (established >= this.maxLinks) {
+      this.c.overCapClosed++;
+      this.dropLink(state, "overCap");
+      return;
+    }
+    state.established = true;
+    state.peerTag = peerTag;
+    state.peerNonce = peerNonce;
+    if (this.sendInventory(state, true) > 0)
+      this.armInventory(state);
+    if (this.supervise)
+      this.later(() => this.superviseTick(state), this.keepaliveMs, true);
+  }
+  /**
+   * W5 P1: every incomplete fragment group the reassembler evicted (timeout or
+   * overflow) during this push counts as one offered-and-dropped frame, so a
+   * stream of fresh groups that never complete is flood-closed. True if the
+   * link was closed.
+   */
+  chargeEvictions(state, before) {
+    const evicted = state.reassembler.counters.evicted + state.reassembler.counters.expired - before;
+    for (let i = 0; i < evicted; i++)
+      if (this.floodCheck(state, true))
+        return true;
+    return false;
+  }
+  /** The packet bucket for a link of this MTU (see DEFAULT_PACKET_INGRESS). */
+  packetLimitsFor(mtu) {
+    const floor = this.packetIngress;
+    const maxFrame = maxFrameBytesForMtu(mtu);
+    let bucket = 0;
+    for (const b of BUCKETS)
+      if (b <= maxFrame)
+        bucket = b;
+    const perFrame = bucket > 0 ? packetCount(bucket, mtu) : 1;
+    const ratePerSec = Math.max(floor.ratePerSec, this.ingress.ratePerSec * perFrame);
+    return { ratePerSec, burst: Math.max(floor.burst, this.ingress.burst * perFrame) };
+  }
+  /**
+   * Flood closing (RedTeam P2 condition 1). Counts, per 1 s window, the
+   * frames a link offered and how many its ingress bucket dropped; a window
+   * is scored when the next frame arrives after it. A window with at least
+   * half its frames dropped and at least ratePerSec/2 drops is a flooding
+   * window; `floodWindows` of them in a row close the link (a quiet gap
+   * resets the streak). Packets that fail reassembly or decode count as
+   * offered-and-dropped frames (Q3). Returns true when the link was closed.
+   *
+   * Residual (Q9): a peer that floods for floodWindows-1 windows, goes quiet
+   * for one, and repeats is never closed; it gets at most (floodWindows-1)/
+   * floodWindows of the time at full ingress rate, which the bucket already
+   * bounds. A decaying score would catch it; deferred.
+   */
+  floodCheck(state, droppedNow) {
+    if (this.floodWindows <= 0)
+      return false;
+    const now = this.env.now();
+    if (now - state.floodWindowStart >= FLOOD_WINDOW_MS) {
+      const first = !Number.isFinite(state.floodWindowStart);
+      const flooding = !first && state.floodDropped >= this.ingress.ratePerSec / 2 && state.floodDropped * 2 >= state.floodOffered;
+      const elapsed = first ? 0 : Math.floor((now - state.floodWindowStart) / FLOOD_WINDOW_MS);
+      state.floodStreak = flooding && elapsed === 1 ? state.floodStreak + 1 : 0;
+      state.floodWindowStart = first ? now : state.floodWindowStart + elapsed * FLOOD_WINDOW_MS;
+      state.floodOffered = 0;
+      state.floodDropped = 0;
+      if (state.floodStreak >= this.floodWindows) {
+        this.c.floodClosed++;
+        this.dropLink(state, "flood");
+        return true;
+      }
+    }
+    state.floodOffered++;
+    if (droppedNow)
+      state.floodDropped++;
+    return false;
+  }
+  /**
+   * Link supervision (C4): close a link heard from for nothing for `deadMs`
+   * (closes V9: an established-but-unconfirmed end whose peer is gone), and
+   * keep an idle one alive with at most one keepalive per `keepaliveMs`.
+   * Runs on background timers, so it never keeps a simulation busy.
+   */
+  superviseTick(state) {
+    if (this.links.get(state.link.id) !== state)
+      return;
+    const now = this.env.now();
+    if (now - state.lastHeardAt > this.deadMs) {
+      this.c.supervisionClosed++;
+      this.dropLink(state, "dead");
+      return;
+    }
+    const quietSince = Math.max(state.lastSentAt, state.lastKeepaliveAt);
+    if (now - quietSince >= this.keepaliveMs) {
+      state.lastKeepaliveAt = now;
+      this.c.keepalives++;
+      this.sendKeepalive(state);
+    }
+    const next = Math.min(Math.max(state.lastSentAt, state.lastKeepaliveAt) + this.keepaliveMs, state.lastHeardAt + this.deadMs + 1);
+    this.later(() => this.superviseTick(state), Math.max(1, next - now), true);
+  }
+  /**
+   * Retry HELLO until established and confirmed; at the timeout, close a link
+   * that never established (an established but unconfirmed one is kept: the
+   * peer has shown it exists, and its own timeout will close the link if it
+   * never heard us).
+   */
+  helloTick(state) {
+    if (this.links.get(state.link.id) !== state)
+      return;
+    if (state.established && state.confirmed)
+      return;
+    const now = this.env.now();
+    const deadline = state.attachedAt + this.hello.timeoutMs;
+    if (now >= deadline) {
+      if (!state.established) {
+        this.c.establishTimeouts++;
+        this.dropLink(state, "timeout");
+      }
+      return;
+    }
+    this.sendHello(state);
+    state.helloDelay = Math.min(this.hello.maxRetryMs, state.helloDelay * this.hello.backoff);
+    this.later(() => this.helloTick(state), Math.min(state.helloDelay, deadline - now));
+  }
+  /**
+   * Answer a repeated HELLO. The peer is retrying because it lacks either our
+   * HELLO or any other frame from us over this link (so it cannot confirm it).
+   * If we have not heard anything but HELLO from it, it may lack our HELLO:
+   * send ours. Either way send an empty WANT (count 0): the cheapest
+   * non-HELLO frame, whose only effect at the receiver is to confirm the link
+   * (W1: otherwise a lost INVENTORY leaves the two ends disagreeing about
+   * which link is confirmed). A HELLO is never answered with a HELLO once
+   * confirmed, so two nodes cannot ping-pong; rate-limited and capped per link.
+   */
+  answerHello(state) {
+    const now = this.env.now();
+    const maxAnswers = Math.ceil(this.hello.timeoutMs / this.hello.retryMs);
+    if (state.helloAnswers >= maxAnswers || now - state.lastHelloAnswerAt < this.hello.retryMs / 2)
+      return;
+    state.helloAnswers++;
+    state.lastHelloAnswerAt = now;
+    this.c.hellosAnswered++;
+    if (!state.confirmed)
+      this.sendHello(state);
+    this.sendPriority(state, encodeFrame(this.buildFrame(FrameType.Want, Uint8Array.of(0, 0), 1)), "sync");
+  }
+  sendHello(state) {
+    const hello = this.buildFrame(FrameType.Hello, concatBytes4(this.nodeTag, state.nonce), 1);
+    this.sendPriority(state, encodeFrame(hello), "control");
+  }
+  /**
+   * Offer what the courier carries, sized to fit this link, leaving out frames
+   * already served to this link MAX_SERVES_PER_LINK times. `always` sends
+   * even an empty offer (on establishment). Returns how many prefixes were offered.
+   */
+  sendInventory(state, always) {
+    const now = this.env.now();
+    const servedOut = (h) => {
+      const e = state.served.get(h);
+      return e !== void 0 && e.count >= MAX_SERVES_PER_LINK && now - e.since < this.serveWindowMs;
+    };
+    const prefixes = this.courier.inventory(prefixCapacity(state.link.mtu), servedOut);
+    if (prefixes.length === 0 && !always)
+      return 0;
+    state.offered = new Set(prefixes.map((p) => bytesToHex3(p)));
+    this.sendPriority(state, encodeFrame(this.buildFrame(FrameType.Inventory, encodePrefixList(prefixes), 1)), "sync");
+    return prefixes.length;
+  }
+  /**
+   * (Re)start the repeated INVENTORY on a link: after a non-empty offer, after
+   * serving a WANT, or after the egress budget dropped a carried frame meant
+   * for this link. Each call resets the silent-round count.
+   */
+  armInventory(state) {
+    state.inventorySilentRounds = 0;
+    if (state.inventoryArmed || this.inventoryIntervalMs <= 0)
+      return;
+    state.inventoryArmed = true;
+    this.later(() => this.inventoryTick(state), this.inventoryIntervalMs);
+  }
+  inventoryTick(state) {
+    state.inventoryArmed = false;
+    if (this.links.get(state.link.id) !== state || !state.established)
+      return;
+    if (state.inventorySilentRounds >= INVENTORY_SILENT_ROUNDS)
+      return;
+    if (this.sendInventory(state, false) === 0) {
+      const next = this.nextServeWindowEnd(state);
+      if (next !== null) {
+        state.inventoryArmed = true;
+        this.later(() => this.inventoryTick(state), Math.max(1, next - this.env.now()));
+      }
+      return;
+    }
+    state.inventorySilentRounds++;
+    state.inventoryArmed = true;
+    this.later(() => this.inventoryTick(state), this.inventoryIntervalMs);
+  }
+  /** When the earliest served-out (still carried) frame on this link leaves its serve window, or null. */
+  nextServeWindowEnd(state) {
+    const now = this.env.now();
+    let next = null;
+    for (const [h, e] of state.served) {
+      const end = e.since + this.serveWindowMs;
+      if (e.count < MAX_SERVES_PER_LINK || end <= now || !this.courier.hasPrefix(h))
+        continue;
+      if (next === null || end < next)
+        next = end;
+    }
+    return next;
+  }
+  /**
+   * INVENTORY → WANT the prefixes this node has neither seen, delivered nor
+   * stored. Throttled per link: within one sync spacing of the last processed
+   * INVENTORY from this peer the offer is ignored, so at most one WANT per
+   * interval goes to it. Without this, any neighbour could list random
+   * prefixes at its full ingress rate and make us answer with WANTs.
+   */
+  onInventory(state, frame) {
+    const now = this.env.now();
+    if (now - state.lastInventoryAt < this.syncSpacingMs) {
+      this.dropped.sync_throttled++;
+      return;
+    }
+    const prefixes = decodePrefixList(frame.body);
+    if (!prefixes) {
+      this.dropped.bad_link_local++;
+      return;
+    }
+    state.lastInventoryAt = now;
+    const hexLen = INVENTORY_PREFIX_BYTES * 2;
+    const known = /* @__PURE__ */ new Set();
+    for (const k of this.seen.keys())
+      known.add(k.slice(0, hexLen));
+    for (const k of this.delivered.keys())
+      known.add(k.slice(0, hexLen));
+    const want = [];
+    const asked = /* @__PURE__ */ new Set();
+    const cap = prefixCapacity(state.link.mtu);
+    for (const p of prefixes) {
+      const h = bytesToHex3(p);
+      if (known.has(h) || asked.has(h) || this.courier.hasPrefix(h))
+        continue;
+      asked.add(h);
+      want.push(p);
+      if (want.length >= cap)
+        break;
+    }
+    if (want.length === 0)
+      return;
+    this.sendPriority(state, encodeFrame(this.buildFrame(FrameType.Want, encodePrefixList(want), 1)), "sync");
+  }
+  /**
+   * WANT → queue the requested frames for replay, as stored (ttl included,
+   * never refreshed). Only prefixes offered in our latest INVENTORY on this
+   * link are served, each once per offer, and each frame at most
+   * MAX_SERVES_PER_LINK times per link (served-out frames are no longer
+   * offered): otherwise a peer could pull the whole courier every round.
+   * Replays are paced at `replayRatePerSec` and spend egress tokens.
+   */
+  onWant(state, frame) {
+    const prefixes = decodePrefixList(frame.body);
+    if (!prefixes) {
+      this.dropped.bad_link_local++;
+      return;
+    }
+    let queued = 0;
+    const now = this.env.now();
+    for (const p of prefixes) {
+      const h = bytesToHex3(p);
+      if (!state.offered.delete(h) || state.replayQueued.has(h))
+        continue;
+      const e = state.served.get(h);
+      if (!e || now - e.since >= this.serveWindowMs)
+        state.served.set(h, { count: 1, since: now });
+      else
+        e.count++;
+      state.replayQueue.push(p);
+      state.replayQueued.add(h);
+      queued++;
+    }
+    if (queued === 0)
+      return;
+    if (state.served.size > this.courier.maxFrames) {
+      for (const [h, e] of Array.from(state.served)) {
+        if (now - e.since >= this.serveWindowMs || !this.courier.hasPrefix(h))
+          state.served.delete(h);
+      }
+    }
+    this.armInventory(state);
+    if (!state.replayArmed) {
+      state.replayArmed = true;
+      this.replayTick(state);
+    }
+  }
+  replayTick(state) {
+    state.replayArmed = false;
+    if (this.links.get(state.link.id) !== state)
+      return;
+    let stored = null;
+    while (state.replayQueue.length > 0 && !(stored = this.courier.getByPrefix(state.replayQueue[0]))) {
+      state.replayQueued.delete(bytesToHex3(state.replayQueue.shift()));
+    }
+    if (!stored)
+      return;
+    const bytes = encodeFrame(stored);
+    const cost = packetCount(bytes.length, state.link.mtu);
+    if (cost === 0) {
+      state.replayQueued.delete(bytesToHex3(state.replayQueue.shift()));
+      this.dropped.refused_on_link++;
+    } else if (this.egress.tryBestEffort(cost)) {
+      state.replayQueued.delete(bytesToHex3(state.replayQueue.shift()));
+      if (this.sendBytes(state, bytes, "replayed"))
+        this.c.framesReplayed++;
+    }
+    if (state.replayQueue.length > 0) {
+      state.replayArmed = true;
+      this.later(() => this.replayTick(state), this.replayIntervalMs);
+    }
+  }
+  /** Relayed types: ANNOUNCE ttl cap, dedupe / ttl upgrade, relay, carry, then open and deliver. */
+  onFlood(state, frame) {
+    if (frame.type === FrameType.Announce && frame.ttl > MAX_ANNOUNCE_TTL) {
+      this.dropped.announce_ttl++;
+      return;
+    }
+    const ingress = state.link.id;
+    const key = bytesToHex3(dedupeKey(frame));
+    const best = this.seen.mark(key);
+    if (best !== void 0) {
+      if (frame.ttl > best)
+        this.onUpgrade(key, frame, ingress);
+      else
+        this.dropped.duplicate++;
+      return;
+    }
+    this.seen.add(key, frame.ttl);
+    if (this.relayAlways || !this.opener)
+      this.relay(key, frame, ingress, "relayed");
+    if (!this.opener)
+      return;
+    if (!this.relayAlways) {
+      if (this.pendingOpens.size >= MAX_PENDING_OPENS) {
+        this.pendingOpens.delete(this.pendingOpens.keys().next().value);
+      }
+      this.pendingOpens.set(key, { best: frame, ingress });
+    }
+    if (this.openQueued === 0 && this.openBucket.take()) {
+      this.runOpener(key, frame, ingress);
+      return;
+    }
+    this.queueOpen(key, frame, ingress);
+  }
+  /**
+   * Trial-decrypt budget (RedTeam P2 condition 2): a frame that found no open
+   * token waits in its ingress link's queue. At most OPEN_QUEUE_PER_LINK per
+   * link (overflow drops that link's OLDEST entry) and OPEN_QUEUE_TOTAL in
+   * total (overflow drops the oldest entry of the longest queue, so a
+   * flooding link cannot push out an honest one's). A dropped entry is
+   * settled as "not for us" and counted `open_budget`.
+   */
+  queueOpen(key, frame, ingress) {
+    let q = this.openQueues.get(ingress);
+    if (!q) {
+      q = [];
+      this.openQueues.set(ingress, q);
+    }
+    if (q.length >= OPEN_QUEUE_PER_LINK)
+      this.dropPendingOpen(q);
+    else if (this.openQueued >= OPEN_QUEUE_TOTAL) {
+      let longest = q;
+      for (const other of this.openQueues.values())
+        if (other.length > longest.length)
+          longest = other;
+      this.dropPendingOpen(longest);
+    }
+    q.push({ key, frame, ingress });
+    this.openQueued++;
+    this.pumpOpens();
+  }
+  dropPendingOpen(q) {
+    const old = q.shift();
+    if (!old)
+      return;
+    this.openQueued--;
+    this.dropped.open_budget++;
+    this.afterOpen(old.key, old.frame, old.ingress, null);
+  }
+  /** Serve the pending opens round-robin by ingress link (deficit round robin, one open per turn). */
+  pumpOpens() {
+    if (this.openPumpArmed || this.closed)
+      return;
+    while (this.openQueued > 0) {
+      for (const [id, q2] of Array.from(this.openQueues))
+        if (q2.length === 0)
+          this.openQueues.delete(id);
+      const ids = Array.from(this.openQueues.keys());
+      if (!this.openBucket.take()) {
+        this.openPumpArmed = true;
+        this.later(() => {
+          this.openPumpArmed = false;
+          this.pumpOpens();
+        }, Math.max(1, this.openBucket.msUntil(1)));
+        return;
+      }
+      const q = this.openQueues.get(ids[this.openTurn++ % ids.length]);
+      const next = q.shift();
+      this.openQueued--;
+      this.runOpener(next.key, next.frame, next.ingress);
+    }
+  }
+  runOpener(key, frame, ingress) {
+    let r;
+    try {
+      r = this.opener(cloneFrame2(frame));
+    } catch {
+      this.c.opener++;
+      r = null;
+    }
+    if (!isPromiseLike(r)) {
+      this.afterOpen(key, frame, ingress, r);
+      return;
+    }
+    Promise.resolve(r).then((v) => this.afterOpen(key, frame, ingress, v), () => {
+      this.c.opener++;
+      this.afterOpen(key, frame, ingress, null);
+    }).catch(() => {
+      this.c.internal++;
+    });
+  }
+  afterOpen(key, frame, ingress, payload) {
+    if (this.closed)
+      return;
+    const deliveredHere = payload !== null && payload !== void 0;
+    if (deliveredHere)
+      this.deliver(key, payload, frame);
+    if (this.relayAlways)
+      return;
+    const pending = this.pendingOpens.get(key);
+    this.pendingOpens.delete(key);
+    if (!deliveredHere)
+      this.relay(key, pending?.best ?? frame, pending?.ingress ?? ingress, "relayed");
+  }
+  /**
+   * A copy with a strictly higher ttl than any earlier one: it came by a
+   * shorter path. Forward it again with that ttl-1 (no reopen, no
+   * redelivery), so a node within T hops is never left unreached just
+   * because a longer path won the race.
+   */
+  onUpgrade(key, frame, ingress) {
+    this.seen.add(key, frame.ttl);
+    this.c.ttlUpgrades++;
+    if (this.relayAlways) {
+      this.relay(key, frame, ingress, "reRelayed");
+      return;
+    }
+    const pending = this.pendingOpens.get(key);
+    if (pending) {
+      pending.best = frame;
+      pending.ingress = ingress;
+      return;
+    }
+    if (!this.delivered.has(key))
+      this.relay(key, frame, ingress, "reRelayed");
+  }
+  /**
+   * Carry (DIRECT/DROP) and schedule a relay with ttl-1 after jitter. If a
+   * relay of the same frame is still waiting out its jitter, the better copy
+   * replaces it in place instead of costing a second transmission.
+   */
+  relay(key, frame, ingress, kind) {
+    if (frame.ttl <= 1)
+      return;
+    const fwd = { ...frame, ttl: frame.ttl - 1 };
+    if (isCarried(fwd.type)) {
+      if (kind === "relayed")
+        this.courier.put(fwd, ingress);
+      else
+        this.courier.upgradeTtl(fwd, ingress);
+    }
+    const waiting = this.pendingRelays.get(key);
+    if (waiting) {
+      waiting.fwd = fwd;
+      waiting.ingress = ingress;
+      return;
+    }
+    this.pendingRelays.set(key, { fwd, ingress, kind });
+    this.later(() => this.fireRelay(key), this.jitterDelay());
+  }
+  /**
+   * Queue the frame for every established link except the ingress one (split
+   * horizon), in the ingress link's fair queue. The starting target rotates
+   * from relay to relay, so under a scarce budget no single outbound link
+   * takes every token (its peer's ingress would then drop our own frames).
+   * An ingress queue that is full drops the item (egress_relay).
+   */
+  fireRelay(key) {
+    const p = this.pendingRelays.get(key);
+    if (!p)
+      return;
+    this.pendingRelays.delete(key);
+    if (!this.links.has(p.ingress)) {
+      this.dropped.link_closed++;
+      return;
+    }
+    const bytes = encodeFrame(p.fwd);
+    const job = { kind: p.kind, sent: false };
+    const all = Array.from(this.links.values());
+    const start = all.length > 0 ? this.relayCursor++ % all.length : 0;
+    let queue = this.relayQueues.get(p.ingress);
+    if (!queue) {
+      queue = { items: [], deficit: 0 };
+      this.relayQueues.set(p.ingress, queue);
+    }
+    for (let i = 0; i < all.length; i++) {
+      const s = all[(start + i) % all.length];
+      if (!s.established || s.link.id === p.ingress)
+        continue;
+      const cost = packetCount(bytes.length, s.link.mtu);
+      if (cost === 0) {
+        this.dropped.refused_on_link++;
+        continue;
+      }
+      if (queue.items.length >= this.relayQueueLimit) {
+        this.dropped.egress_relay++;
+        if (isCarried(p.fwd.type))
+          this.armInventory(s);
+        continue;
+      }
+      if (this.relayItemCount >= this.relayTotalLimit)
+        this.evictLongestRelay();
+      queue.items.push({ target: s, bytes, cost, job });
+      this.relayItemCount++;
+    }
+    if (queue.items.length === 0 && this.relayQueues.get(p.ingress) === queue)
+      this.relayQueues.delete(p.ingress);
+    this.pumpRelays();
+  }
+  /** Global relay cap (Q1): drop the oldest item of the longest queue. */
+  evictLongestRelay() {
+    let longestId = null;
+    let longest = null;
+    for (const [id, q] of this.relayQueues) {
+      if (!longest || q.items.length > longest.items.length) {
+        longest = q;
+        longestId = id;
+      }
+    }
+    if (!longest || longestId === null)
+      return;
+    const old = longest.items.shift();
+    this.relayItemCount--;
+    this.dropped.egress_relay++;
+    if (isCarried(old.bytes[1]))
+      this.armInventory(old.target);
+    if (longest.items.length === 0) {
+      this.relayQueues.delete(longestId);
+      if (this.relayVisiting === longestId)
+        this.relayVisiting = null;
+    }
+  }
+  /**
+   * Fair-queued relay egress (C2, Q2): deficit round robin over the
+   * per-ingress queues in PACKET-COST units. Each visit credits a queue
+   * RELAY_QUANTUM packets; it sends while its head costs no more than its
+   * credit, then the turn moves on (unused credit carries over; an emptied
+   * queue forfeits it). A link relaying 1024-byte frames (6 packets at MTU
+   * 185) therefore gets the same packet airtime as one relaying small frames,
+   * not 6×. Each send spends its packet cost from the egress budget.
+   */
+  pumpRelays() {
+    if (this.relayPumpArmed || this.closed)
+      return;
+    for (; ; ) {
+      const ids = Array.from(this.relayQueues.keys());
+      if (ids.length === 0) {
+        this.relayVisiting = null;
+        return;
+      }
+      const id = ids[this.relayTurn % ids.length];
+      const queue = this.relayQueues.get(id);
+      if (this.relayVisiting !== id) {
+        queue.deficit += RELAY_QUANTUM;
+        this.relayVisiting = id;
+      }
+      const item = queue.items[0];
+      if (!item) {
+        this.relayQueues.delete(id);
+        this.relayVisiting = null;
+        continue;
+      }
+      if (this.links.get(item.target.link.id) !== item.target || !item.target.established) {
+        queue.items.shift();
+        this.relayItemCount--;
+      } else if (item.cost > queue.deficit) {
+        this.relayVisiting = null;
+        this.relayTurn++;
+        continue;
+      } else if (this.egress.tryBestEffort(item.cost)) {
+        queue.items.shift();
+        this.relayItemCount--;
+        queue.deficit -= item.cost;
+        if (this.sendBytes(item.target, item.bytes, item.job.kind)) {
+          this.relayByIngress.set(id, (this.relayByIngress.get(id) ?? 0) + item.cost);
+          if (!item.job.sent) {
+            item.job.sent = true;
+            if (item.job.kind === "relayed")
+              this.c.framesRelayed++;
+            else
+              this.c.framesReRelayed++;
+          }
+        }
+      } else {
+        this.relayPumpArmed = true;
+        this.later(() => {
+          this.relayPumpArmed = false;
+          this.pumpRelays();
+        }, Math.max(1, this.egress.msUntilBestEffort(item.cost)));
+        return;
+      }
+      if (queue.items.length === 0) {
+        this.relayQueues.delete(id);
+        this.relayVisiting = null;
+      }
+    }
+  }
+  deliver(key, payload, frame) {
+    if (this.delivered.has(key))
+      return;
+    this.delivered.add(key);
+    this.c.framesDelivered++;
+    for (const cb of Array.from(this.subscribers)) {
+      try {
+        cb(payload, cloneFrame2(frame));
+      } catch {
+        this.c.subscriber++;
+      }
+    }
+  }
+  // ─── outbound ───────────────────────────────────────────────────────────
+  buildFrame(type, body, ttl) {
+    return {
+      version: FRAME_VERSION,
+      type,
+      ttl,
+      flags: 0,
+      frameId: this.env.random(FRAME_ID_BYTES),
+      issuedAt: this.nowSec(),
+      body: body.slice()
+    };
+  }
+  /**
+   * K1: the 1-byte KEEPALIVE packet, at control priority with cost 1. One
+   * packet, so on a lossy small-MTU link it arrives (or not) as a unit instead
+   * of needing all ~22 fragments of a 256-byte frame.
+   */
+  sendKeepalive(state) {
+    const ok = this.egress.submit("control", () => {
+      if (this.links.get(state.link.id) !== state)
+        return;
+      try {
+        const r = state.link.send(KEEPALIVE_PACKET.slice());
+        if (isPromiseLike(r)) {
+          r.then(void 0, () => {
+            this.dropped.send_failed++;
+          });
+        }
+      } catch {
+        this.dropped.send_failed++;
+        return;
+      }
+      this.c.packetsOut++;
+      state.lastSentAt = this.env.now();
+    }, 1);
+    if (!ok)
+      this.dropped.egress_backlog++;
+  }
+  /**
+   * Control, originated and sync frames: sent now if the budget allows, else
+   * queued by priority. Costs its packet count on this link (C5).
+   */
+  sendPriority(state, bytes, kind) {
+    const cost = packetCount(bytes.length, state.link.mtu);
+    if (cost === 0) {
+      this.dropped.refused_on_link++;
+      return;
+    }
+    const ok = this.egress.submit(kind, () => {
+      if (this.links.get(state.link.id) === state)
+        this.sendBytes(state, bytes, kind);
+    }, cost);
+    if (!ok)
+      this.dropped.egress_backlog++;
+  }
+  /** Fragment to the link MTU and send. False when the link refused the frame. */
+  sendBytes(state, frameBytes, kind) {
+    let packets;
+    try {
+      packets = packetize(frameBytes, state.link.mtu, (n) => this.env.random(n));
+    } catch {
+      this.dropped.refused_on_link++;
+      return false;
+    }
+    for (const p of packets) {
+      try {
+        const r = state.link.send(p);
+        if (isPromiseLike(r)) {
+          r.then(void 0, () => {
+            this.dropped.send_failed++;
+          });
+        }
+      } catch {
+        this.dropped.send_failed++;
+        return false;
+      }
+      this.c.packetsOut++;
+    }
+    this.c.framesSent++;
+    this.tx[kind]++;
+    state.lastSentAt = this.env.now();
+    return true;
+  }
+  // ─── env helpers ────────────────────────────────────────────────────────
+  nowSec() {
+    return Math.floor(this.env.now() / 1e3);
+  }
+  jitterDelay() {
+    const [lo, hi] = this.jitter;
+    if (hi === lo)
+      return lo;
+    const r = this.env.random(4);
+    const u = (r[0] << 24 | r[1] << 16 | r[2] << 8 | r[3]) >>> 0;
+    return lo + Math.floor(u / 4294967296 * (hi - lo + 1));
+  }
+  /**
+   * Forget and close a link, telling onLinkClosed subscribers and the
+   * transport (`close(reason)`) why. A throwing transport must not break the
+   * caller (often a timer or link callback).
+   */
+  dropLink(state, reason) {
+    this.removeLink(state.link.id, reason);
+    try {
+      state.link.close(reason);
+    } catch {
+      this.c.internal++;
+    }
+  }
+  /**
+   * Schedule via env, tracked so `close()` can cancel it. An env whose
+   * schedule runs the callback synchronously must not leave a stale cancel
+   * function behind, hence the `ran` flag.
+   */
+  later(fn, delayMs, background = false) {
+    const set = background ? this.bgTimers : this.timers;
+    let ran = false;
+    let cancel;
+    const run = () => {
+      ran = true;
+      if (cancel)
+        set.delete(cancel);
+      if (!this.closed)
+        fn();
+    };
+    cancel = background ? this.env.schedule(run, delayMs, { background: true }) : this.env.schedule(run, delayMs);
+    if (!ran)
+      set.add(cancel);
+  }
+};
+
+// src/vendor/mesh/seal.js
+var MESH_AAD_PREFIX = "uuaid-pillar-mesh/1:";
+var DIRECT_EPK_BYTES = 32;
+var DIRECT_IV_BYTES = 12;
+var DIRECT_TAG_BYTES = 16;
+var MIN_DIRECT_BODY = DIRECT_EPK_BYTES + DIRECT_IV_BYTES + DIRECT_TAG_BYTES;
+function meshAad(frameId, issuedAt) {
+  return MESH_AAD_PREFIX + bytesToHex(frameId) + ":" + String(issuedAt);
+}
+var MeshTooLargeError = class extends Error {
+  bodyLength;
+  constructor(bodyLength) {
+    super(`pillar-mesh: sealed envelope is ${bodyLength} bytes, over MAX_BODY ${MAX_BODY}`);
+    this.name = "MeshTooLargeError";
+    this.bodyLength = bodyLength;
+  }
+};
+async function sealDirect(envelope, recipientPublicKeyHex, params) {
+  if (!(params.frameId instanceof Uint8Array) || params.frameId.length !== FRAME_ID_BYTES) {
+    throw new RangeError(`sealDirect: frameId must be ${FRAME_ID_BYTES} bytes`);
+  }
+  if (!Number.isInteger(params.issuedAt) || params.issuedAt < 0)
+    throw new RangeError("sealDirect: issuedAt must be unix seconds");
+  const enc = await sealPayload(recipientPublicKeyHex, envelope, { aad: meshAad(params.frameId, params.issuedAt) });
+  if (enc.alg !== E2E_ALG)
+    throw new Error(`sealDirect: unexpected alg ${enc.alg}`);
+  const epk = hexToBytes(enc.epk);
+  const iv = hexToBytes(enc.iv);
+  const ct = hexToBytes(enc.ct);
+  if (epk.length !== DIRECT_EPK_BYTES || iv.length !== DIRECT_IV_BYTES || ct.length < DIRECT_TAG_BYTES) {
+    throw new Error("sealDirect: unexpected seal layout");
+  }
+  const bodyLength = epk.length + iv.length + ct.length;
+  if (bodyLength > MAX_BODY)
+    throw new MeshTooLargeError(bodyLength);
+  const body = new Uint8Array(bodyLength);
+  body.set(epk, 0);
+  body.set(iv, DIRECT_EPK_BYTES);
+  body.set(ct, DIRECT_EPK_BYTES + DIRECT_IV_BYTES);
+  return body;
+}
+function isEnvelopeShaped(v) {
+  if (v === null || typeof v !== "object" || Array.isArray(v))
+    return false;
+  const e = v;
+  return typeof e.version === "string" && typeof e.id === "string" && typeof e.sender === "string" && typeof e.recipient === "string" && typeof e.kind === "string" && e.transportSignature !== null && typeof e.transportSignature === "object";
+}
+function directBodyToEnc(body) {
+  if (body.length < MIN_DIRECT_BODY)
+    return null;
+  return {
+    alg: E2E_ALG,
+    epk: bytesToHex(body.subarray(0, DIRECT_EPK_BYTES)),
+    iv: bytesToHex(body.subarray(DIRECT_EPK_BYTES, DIRECT_EPK_BYTES + DIRECT_IV_BYTES)),
+    ct: bytesToHex(body.subarray(DIRECT_EPK_BYTES + DIRECT_IV_BYTES))
+  };
+}
+async function openDirectWith(openSealed, body, frame) {
+  const enc = directBodyToEnc(body);
+  if (enc === null)
+    return null;
+  try {
+    const payload = await openSealed(enc, { aad: meshAad(frame.frameId, frame.issuedAt) });
+    return isEnvelopeShaped(payload) ? payload : null;
+  } catch {
+    return null;
+  }
+}
+
+// src/vendor/mesh/transport.js
+var EMITTED_IDS_CAPACITY = 4096;
+function authenticateEnvelope(env, now = /* @__PURE__ */ new Date()) {
+  const v = verify(env);
+  if (v.ok)
+    return { ok: true };
+  const attributionMismatch = v.reason === "keyId-sender-mismatch" || v.reason === "publicKey-sender-mismatch";
+  if (attributionMismatch && env.delegation) {
+    const dv = verifyDelegatedEnvelope(env, now);
+    return dv.ok ? { ok: true } : { ok: false, error: `invalid delegated envelope: ${dv.reason}` };
+  }
+  return { ok: false, error: `invalid envelope: ${v.reason}` };
+}
+var MeshTransport = class {
+  router;
+  env;
+  identity;
+  openSealed;
+  subscribers = /* @__PURE__ */ new Set();
+  /** Envelope ids already emitted: the same envelope in two frames is emitted once. */
+  emittedIds;
+  inFlight = 0;
+  s = {
+    sent: 0,
+    emitted: 0,
+    trialOpens: 0,
+    openFailures: 0,
+    rejected: { unauthenticated: 0, wrong_recipient: 0, duplicate: 0 },
+    errors: { subscriber: 0 }
+  };
+  constructor(opts2) {
+    const { env, identity, openSealed } = opts2;
+    const extra = Object.keys(identity).filter((k) => k !== "uuaid" && k !== "publicKeyHex");
+    if (extra.length > 0) {
+      throw new Error(`MeshTransport: identity must be exactly { uuaid, publicKeyHex } (got also ${extra.join(", ")}); private keys stay with the caller`);
+    }
+    if (!verifyUuaidBinding(identity.uuaid, identity.publicKeyHex)) {
+      throw new Error("MeshTransport: identity.publicKeyHex does not derive identity.uuaid");
+    }
+    if (typeof openSealed !== "function")
+      throw new TypeError("MeshTransport: openSealed must be a function");
+    this.env = env;
+    this.identity = Object.freeze({ uuaid: identity.uuaid, publicKeyHex: identity.publicKeyHex });
+    this.openSealed = openSealed;
+    this.emittedIds = new SeenSet({
+      capacity: EMITTED_IDS_CAPACITY,
+      ttlMs: (ISSUED_AT_MAX_AGE_SEC + ISSUED_AT_MAX_FUTURE_SEC) * 1e3,
+      now: () => env.now()
+    });
+    this.router = new MeshRouter({
+      ...opts2.router,
+      env,
+      opener: (frame) => this.trialOpen(frame),
+      relayAlways: true
+      // wins over anything smuggled in via a cast
+    });
+    this.router.onDeliver((payload, frame) => this.onOpened(payload, frame));
+  }
+  /** Trial-opens still running (for tests and shutdown). */
+  get pendingOpens() {
+    return this.inFlight;
+  }
+  /**
+   * Seal `envelope` to `recipientPublicKeyHex` and flood it as a DIRECT frame.
+   * Throws when the key does not derive `envelope.recipient` (we never seal to
+   * a key that is not the recipient's) or when the envelope does not
+   * authenticate (the mesh must not flood what every receiver would drop).
+   * A sealed envelope over MAX_BODY resolves ok:false "too-large" and nothing
+   * is originated.
+   */
+  async deliver(envelope, recipientPublicKeyHex, opts2 = {}) {
+    if (!verifyUuaidBinding(envelope.recipient, recipientPublicKeyHex)) {
+      throw new Error("MeshTransport.deliver: recipientPublicKeyHex does not derive envelope.recipient");
+    }
+    const auth = authenticateEnvelope(envelope, new Date(this.env.now()));
+    if (!auth.ok)
+      throw new Error(`MeshTransport.deliver: refusing to flood an ${auth.error}`);
+    const params = newFrameParams(this.env);
+    let body;
+    try {
+      body = await sealDirect(envelope, recipientPublicKeyHex, params);
+    } catch (e) {
+      if (e instanceof MeshTooLargeError)
+        return { carrier: "mesh", ok: false, error: "too-large" };
+      throw e;
+    }
+    const key = this.router.originate(FrameType.Direct, body, { ...params, ttl: opts2.ttl });
+    this.s.sent++;
+    const links = this.router.linkInfo().filter((l) => l.established).length;
+    return { carrier: "mesh", ok: true, links, key };
+  }
+  /** Subscribe to authenticated envelopes addressed to this identity. Returns an unsubscribe function. */
+  subscribe(onEnvelope) {
+    this.subscribers.add(onEnvelope);
+    return () => {
+      this.subscribers.delete(onEnvelope);
+    };
+  }
+  stats() {
+    return { ...this.s, rejected: { ...this.s.rejected }, errors: { ...this.s.errors } };
+  }
+  /** Stop the router (cancels scheduled work, detaches links) and drop subscribers. */
+  close() {
+    this.router.close();
+    this.subscribers.clear();
+  }
+  async trialOpen(frame) {
+    if (frame.type !== FrameType.Direct)
+      return null;
+    this.inFlight++;
+    this.s.trialOpens++;
+    try {
+      const payload = await openDirectWith(this.openSealed, frame.body, frame);
+      if (payload === null)
+        this.s.openFailures++;
+      return payload;
+    } finally {
+      this.inFlight--;
+    }
+  }
+  onOpened(opened, frame) {
+    const payload = opened;
+    if (!authenticateEnvelope(payload, new Date(this.env.now())).ok) {
+      this.s.rejected.unauthenticated++;
+      return;
+    }
+    if (payload.recipient !== this.identity.uuaid) {
+      this.s.rejected.wrong_recipient++;
+      return;
+    }
+    if (this.emittedIds.has(payload.id)) {
+      this.s.rejected.duplicate++;
+      return;
+    }
+    this.emittedIds.add(payload.id);
+    this.s.emitted++;
+    const ctx = { via: "mesh", key: bytesToHex3(dedupeKey(frame)) };
+    for (const cb of Array.from(this.subscribers)) {
+      try {
+        cb(payload, ctx);
+      } catch {
+        this.s.errors.subscriber++;
+      }
+    }
+  }
+};
+
+// src/vendor/mesh/memory-contract.js
+var MESH_MEMORY_CONTRACT = Object.freeze({
+  storage: "memory-only",
+  courierMaxAgeSec: DEFAULT_COURIER_LIMITS.maxAgeSec,
+  ownPool: Object.freeze({ frames: DEFAULT_COURIER_LIMITS.ownFrames, bytes: DEFAULT_COURIER_LIMITS.ownBytes }),
+  relayedPool: Object.freeze({
+    frames: DEFAULT_COURIER_LIMITS.relayedFrames,
+    bytes: DEFAULT_COURIER_LIMITS.relayedBytes,
+    maxShare: DEFAULT_COURIER_LIMITS.maxShare
+  }),
+  reassembly: Object.freeze({
+    maxGroups: DEFAULT_REASSEMBLER_LIMITS.maxGroups,
+    timeoutMs: DEFAULT_REASSEMBLER_LIMITS.timeoutMs,
+    maxBufferedBytes: DEFAULT_REASSEMBLER_LIMITS.maxBufferedBytes
+  }),
+  seenSet: Object.freeze({ capacity: DEFAULT_SEEN_CAPACITY, ttlMs: DEFAULT_SEEN_TTL_MS }),
+  emittedIds: EMITTED_IDS_CAPACITY,
+  rtcNonces: RTC_NONCE_CAPACITY,
+  rtcOutstandingOffers: RTC_OUTSTANDING_OFFERS
+});
+
+// src/vendor/mesh/links/memory.js
+var MemoryEnd = class {
+  id;
+  mtu;
+  env;
+  latencyMs;
+  lossRate;
+  shared;
+  kind = "memory";
+  peer;
+  packetCbs = [];
+  closeCbs = [];
+  pending = [];
+  constructor(id, mtu, env, latencyMs, lossRate, shared) {
+    this.id = id;
+    this.mtu = mtu;
+    this.env = env;
+    this.latencyMs = latencyMs;
+    this.lossRate = lossRate;
+    this.shared = shared;
+  }
+  send(packet) {
+    if (packet.length > this.mtu) {
+      throw new RangeError(`memory link ${this.id}: packet of ${packet.length} bytes exceeds mtu ${this.mtu}`);
+    }
+    if (this.shared.closed)
+      return;
+    if (this.lossRate > 0) {
+      const r = this.env.random(4);
+      const u = (r[0] << 24 | r[1] << 16 | r[2] << 8 | r[3]) >>> 0;
+      if (u / 4294967296 < this.lossRate)
+        return;
+    }
+    const copy = packet.slice();
+    const peer = this.peer;
+    this.env.schedule(() => peer.deliver(copy), this.latencyMs);
+  }
+  onPacket(cb) {
+    this.packetCbs.push(cb);
+    if (this.packetCbs.length === 1 && this.pending.length > 0) {
+      this.env.schedule(() => {
+        const queued = this.pending.splice(0);
+        for (const p of queued)
+          this.deliver(p);
+      }, 0);
+    }
+  }
+  onClose(cb) {
+    this.closeCbs.push(cb);
+  }
+  close(reason) {
+    void reason;
+    if (this.shared.closed)
+      return;
+    this.shared.closed = true;
+    this.fireClose();
+    this.peer.fireClose();
+  }
+  deliver(p) {
+    if (this.shared.closed)
+      return;
+    if (this.packetCbs.length === 0) {
+      this.pending.push(p);
+      return;
+    }
+    for (const cb of this.packetCbs.slice())
+      cb(p);
+  }
+  fireClose() {
+    this.pending.length = 0;
+    for (const cb of this.closeCbs.slice())
+      cb();
+  }
+};
+function createMemoryLinkPair(opts2) {
+  const latencyMs = opts2.latencyMs ?? 5;
+  const lossRate = opts2.lossRate ?? 0;
+  if (!(lossRate >= 0 && lossRate < 1))
+    throw new RangeError("createMemoryLinkPair: lossRate must be in [0, 1)");
+  if (!(latencyMs >= 0))
+    throw new RangeError("createMemoryLinkPair: latencyMs must be >= 0");
+  let ids = opts2.ids;
+  if (!ids) {
+    const tag = bytesToHex3(opts2.env.random(4));
+    ids = [`mem-${tag}/a`, `mem-${tag}/b`];
+  }
+  const shared = { closed: false };
+  const a = new MemoryEnd(ids[0], opts2.mtu, opts2.env, latencyMs, lossRate, shared);
+  const b = new MemoryEnd(ids[1], opts2.mtu, opts2.env, latencyMs, lossRate, shared);
+  a.peer = b;
+  b.peer = a;
+  return [a, b];
+}
+
+// src/vendor/mesh/links/ble.js
+var BLE_MIN_MTU = 20;
+var BLE_MAX_MTU = 514;
+var DEFAULT_BLE_MAX_LINKS = 8;
+var MAX_LINK_ID_LENGTH = 128;
+var UUID_128 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var BleLink = class {
+  linkId;
+  mtu;
+  role;
+  openedAt;
+  owner;
+  kind = "ble";
+  id;
+  closed = false;
+  packetCbs = [];
+  closeCbs = [];
+  constructor(linkId, mtu, role, openedAt, owner) {
+    this.linkId = linkId;
+    this.mtu = mtu;
+    this.role = role;
+    this.openedAt = openedAt;
+    this.owner = owner;
+    this.id = `ble:${linkId}`;
+  }
+  /** Fire-and-forget: plugin rejections are counted by the manager, never surfaced. */
+  send(packet) {
+    if (packet.length > this.mtu) {
+      throw new RangeError(`ble link ${this.id}: packet of ${packet.length} bytes exceeds mtu ${this.mtu}`);
+    }
+    this.owner.send(this, packet);
+  }
+  onPacket(cb) {
+    this.packetCbs.push(cb);
+  }
+  onClose(cb) {
+    this.closeCbs.push(cb);
+  }
+  close(reason) {
+    void reason;
+    this.owner.close(this);
+  }
+  deliver(p) {
+    for (const cb of this.packetCbs.slice()) {
+      try {
+        cb(p);
+      } catch {
+        this.owner.callbackError();
+      }
+    }
+  }
+  fireClose() {
+    for (const cb of this.closeCbs.slice()) {
+      try {
+        cb();
+      } catch {
+        this.owner.callbackError();
+      }
+    }
+  }
+};
+function isRecord2(x) {
+  return typeof x === "object" && x !== null;
+}
+function isBleState(x) {
+  return x === "unsupported" || x === "unauthorized" || x === "poweredOff" || x === "poweredOn" || x === "resetting";
+}
+function validLinkId(x) {
+  return typeof x === "string" && x.length > 0 && x.length <= MAX_LINK_ID_LENGTH;
+}
+function clampMtu(x) {
+  if (typeof x !== "number" || !Number.isFinite(x))
+    return BLE_MIN_MTU;
+  return Math.min(BLE_MAX_MTU, Math.max(BLE_MIN_MTU, Math.floor(x)));
+}
+function isThenable(x) {
+  return isRecord2(x) && typeof x.then === "function";
+}
+var BleLinkManager = class {
+  plugin;
+  router;
+  env;
+  stopTimeoutMs;
+  serviceUuid;
+  characteristicUuid;
+  maxLinks;
+  live = /* @__PURE__ */ new Map();
+  stateCbs = /* @__PURE__ */ new Set();
+  owner;
+  handles = [];
+  running = false;
+  /** Bumped by every start/stop; listeners from an older session ignore their events. */
+  session = 0;
+  starting = null;
+  state = null;
+  c = {
+    opened: 0,
+    closed: 0,
+    packetsIn: 0,
+    packetsOut: 0,
+    bytesIn: 0,
+    bytesOut: 0,
+    duplicateOpen: 0,
+    overCap: 0,
+    badEvent: 0,
+    unknownLink: 0,
+    oversize: 0,
+    badBase64: 0,
+    sendFailed: 0,
+    sendClosed: 0,
+    notPoweredOn: 0,
+    afterStop: 0,
+    callback: 0,
+    attach: 0,
+    plugin: 0,
+    stopTimeout: 0
+  };
+  constructor(opts2) {
+    const maxLinks = opts2.maxLinks ?? DEFAULT_BLE_MAX_LINKS;
+    if (!Number.isInteger(maxLinks) || maxLinks < 1)
+      throw new RangeError("BleLinkManager: maxLinks must be an integer >= 1");
+    if (!UUID_128.test(opts2.serviceUuid))
+      throw new RangeError("BleLinkManager: serviceUuid must be a 128-bit UUID");
+    if (!UUID_128.test(opts2.characteristicUuid))
+      throw new RangeError("BleLinkManager: characteristicUuid must be a 128-bit UUID");
+    this.plugin = opts2.plugin;
+    this.router = opts2.router;
+    this.env = opts2.env ?? realEnv();
+    this.stopTimeoutMs = opts2.stopTimeoutMs ?? 5e3;
+    this.serviceUuid = opts2.serviceUuid;
+    this.characteristicUuid = opts2.characteristicUuid;
+    this.maxLinks = maxLinks;
+    this.owner = {
+      send: (link, packet) => this.sendPacket(link, packet),
+      close: (link) => {
+        if (link.closed)
+          return;
+        this.teardown(link);
+        this.pluginClose(link.linkId);
+      },
+      callbackError: () => {
+        this.c.callback++;
+      }
+    };
+  }
+  /**
+   * Register the four listeners (awaiting their handles), then start the
+   * radio. Resolves with the radio state. Calling it again while running
+   * returns the same promise. If the plugin refuses, listeners are removed and
+   * the error propagates.
+   */
+  start() {
+    if (this.starting)
+      return this.starting;
+    const session = ++this.session;
+    this.running = true;
+    const p = this.run(session);
+    this.starting = p;
+    return p;
+  }
+  /**
+   * Close every link (plugin.close each, onClose fired, router detached),
+   * stop the radio (plugin.stop) and only then remove the listeners: native
+   * may still be delivering events while it winds down, and removing the
+   * listeners first raced it (Q6). Events that arrive once stop has begun are
+   * ignored and counted (`dropped.afterStop`). Plugin failures are counted,
+   * not thrown, so teardown always completes. Idempotent.
+   */
+  async stop() {
+    if (!this.running)
+      return;
+    this.running = false;
+    this.session++;
+    this.starting = null;
+    for (const link of Array.from(this.live.values()))
+      this.owner.close(link);
+    const outcome = await this.settleWithin(() => this.plugin.stop(), this.stopTimeoutMs);
+    if (outcome === "timeout")
+      this.c.stopTimeout++;
+    else if (outcome === "error")
+      this.c.plugin++;
+    await this.removeListeners();
+  }
+  /** Run `start` and wait at most `ms` (on the injected clock) for it to settle. */
+  settleWithin(start, ms) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (r) => {
+        if (done)
+          return;
+        done = true;
+        cancel();
+        resolve(r);
+      };
+      const cancel = this.env.schedule(() => finish("timeout"), ms);
+      try {
+        Promise.resolve(start()).then(() => finish("ok"), () => finish("error"));
+      } catch {
+        finish("error");
+      }
+    });
+  }
+  /** Subscribe to radio state reports. Returns an unsubscribe function. */
+  onState(cb) {
+    this.stateCbs.add(cb);
+    return () => {
+      this.stateCbs.delete(cb);
+    };
+  }
+  stats() {
+    const c = this.c;
+    return {
+      running: this.running,
+      state: this.state,
+      links: this.live.size,
+      opened: c.opened,
+      closed: c.closed,
+      packetsIn: c.packetsIn,
+      packetsOut: c.packetsOut,
+      bytesIn: c.bytesIn,
+      bytesOut: c.bytesOut,
+      dropped: {
+        duplicateOpen: c.duplicateOpen,
+        overCap: c.overCap,
+        badEvent: c.badEvent,
+        unknownLink: c.unknownLink,
+        oversize: c.oversize,
+        badBase64: c.badBase64,
+        sendFailed: c.sendFailed,
+        sendClosed: c.sendClosed,
+        notPoweredOn: c.notPoweredOn,
+        afterStop: c.afterStop
+      },
+      errors: { callback: c.callback, attach: c.attach, plugin: c.plugin, stopTimeout: c.stopTimeout }
+    };
+  }
+  /** Live links, in open order. */
+  links() {
+    return Array.from(this.live.values(), (l) => ({
+      id: l.id,
+      linkId: l.linkId,
+      mtu: l.mtu,
+      role: l.role,
+      openedAt: l.openedAt
+    }));
+  }
+  // ─── session ──────────────────────────────────────────────────────────
+  async run(session) {
+    const guard = (fn) => (e) => {
+      if (session !== this.session) {
+        this.c.afterStop++;
+        return;
+      }
+      try {
+        fn(e);
+      } catch {
+        this.c.badEvent++;
+      }
+    };
+    try {
+      this.handles.push(this.plugin.addListener("linkOpen", guard((e) => this.handleOpen(e))));
+      this.handles.push(this.plugin.addListener("packet", guard((e) => this.handlePacket(e))));
+      this.handles.push(this.plugin.addListener("linkClosed", guard((e) => this.handleClosed(e))));
+      this.handles.push(this.plugin.addListener("state", guard((e) => this.handleState(e))));
+      await Promise.all(this.handles);
+    } catch (err) {
+      await this.abort(session);
+      throw err;
+    }
+    if (session !== this.session)
+      throw new Error("BleLinkManager: stopped before start completed");
+    let result;
+    try {
+      result = await this.plugin.start({
+        serviceUuid: this.serviceUuid,
+        characteristicUuid: this.characteristicUuid,
+        maxLinks: this.maxLinks
+      });
+    } catch (err) {
+      await this.abort(session);
+      throw err;
+    }
+    if (session !== this.session)
+      throw new Error("BleLinkManager: stopped before start completed");
+    let state = "unsupported";
+    if (isRecord2(result) && isBleState(result.state))
+      state = result.state;
+    else
+      this.c.badEvent++;
+    this.setState(state);
+    return state;
+  }
+  async abort(session) {
+    if (session !== this.session)
+      return;
+    this.running = false;
+    this.session++;
+    this.starting = null;
+    await this.removeListeners();
+  }
+  async removeListeners() {
+    const handles = this.handles;
+    this.handles = [];
+    await Promise.all(handles.map(async (h) => {
+      try {
+        const handle = await h;
+        await handle.remove();
+      } catch {
+        this.c.plugin++;
+      }
+    }));
+  }
+  // ─── plugin events ────────────────────────────────────────────────────
+  handleOpen(e) {
+    if (!isRecord2(e) || !validLinkId(e.linkId)) {
+      this.c.badEvent++;
+      return;
+    }
+    const linkId = e.linkId;
+    if (this.live.has(linkId)) {
+      this.c.duplicateOpen++;
+      return;
+    }
+    if (this.live.size >= this.maxLinks) {
+      this.c.overCap++;
+      this.pluginClose(linkId);
+      return;
+    }
+    if (this.state !== "poweredOn") {
+      this.c.notPoweredOn++;
+      this.pluginClose(linkId);
+      return;
+    }
+    const role = e.role === "central" || e.role === "peripheral" ? e.role : null;
+    const link = new BleLink(linkId, clampMtu(e.mtu), role, this.env.now(), this.owner);
+    this.live.set(linkId, link);
+    this.c.opened++;
+    try {
+      this.router.attach(link);
+    } catch {
+      this.c.attach++;
+      link.closed = true;
+      this.live.delete(linkId);
+      this.pluginClose(linkId);
+    }
+  }
+  handlePacket(e) {
+    if (!isRecord2(e) || typeof e.linkId !== "string") {
+      this.c.badEvent++;
+      return;
+    }
+    const link = this.live.get(e.linkId);
+    if (!link) {
+      this.c.unknownLink++;
+      return;
+    }
+    const data = e.data;
+    if (typeof data !== "string") {
+      this.c.badBase64++;
+      return;
+    }
+    if (data.length > 4 * Math.ceil(link.mtu / 3)) {
+      this.c.oversize++;
+      return;
+    }
+    let bytes;
+    try {
+      bytes = base64Decode(data);
+    } catch {
+      this.c.badBase64++;
+      return;
+    }
+    if (bytes.length > link.mtu) {
+      this.c.oversize++;
+      return;
+    }
+    this.c.packetsIn++;
+    this.c.bytesIn += bytes.length;
+    link.deliver(bytes);
+  }
+  handleClosed(e) {
+    if (!isRecord2(e) || typeof e.linkId !== "string") {
+      this.c.badEvent++;
+      return;
+    }
+    const link = this.live.get(e.linkId);
+    if (link)
+      this.teardown(link);
+  }
+  handleState(e) {
+    if (!isRecord2(e) || !isBleState(e.state)) {
+      this.c.badEvent++;
+      return;
+    }
+    this.setState(e.state);
+  }
+  setState(state) {
+    this.state = state;
+    if (state !== "poweredOn") {
+      for (const link of Array.from(this.live.values()))
+        this.teardown(link);
+    }
+    for (const cb of Array.from(this.stateCbs)) {
+      try {
+        cb(state);
+      } catch {
+        this.c.callback++;
+      }
+    }
+  }
+  // ─── links ────────────────────────────────────────────────────────────
+  /** Local teardown: forget the link, fire its onClose subscribers, detach it. No plugin call. */
+  teardown(link) {
+    if (link.closed)
+      return;
+    link.closed = true;
+    if (this.live.get(link.linkId) === link)
+      this.live.delete(link.linkId);
+    this.c.closed++;
+    link.fireClose();
+    try {
+      this.router.detach(link.id);
+    } catch {
+      this.c.callback++;
+    }
+  }
+  sendPacket(link, packet) {
+    if (link.closed || !this.running) {
+      this.c.sendClosed++;
+      return;
+    }
+    const data = base64Encode(packet);
+    try {
+      const r = this.plugin.send({ linkId: link.linkId, data });
+      if (isThenable(r)) {
+        r.then(void 0, () => {
+          this.c.sendFailed++;
+        });
+      }
+    } catch {
+      this.c.sendFailed++;
+      return;
+    }
+    this.c.packetsOut++;
+    this.c.bytesOut += packet.length;
+  }
+  pluginClose(linkId) {
+    try {
+      const r = this.plugin.close({ linkId });
+      if (isThenable(r)) {
+        r.then(void 0, () => {
+          this.c.plugin++;
+        });
+      }
+    } catch {
+      this.c.plugin++;
+    }
+  }
+};
+
+// src/vendor/mesh/links/rtc.js
+var DEFAULT_RTC_MTU = 16384;
+var MAX_RTC_MTU = 262144;
+var DEFAULT_RTC_MAX_BUFFERED_BYTES = 1024 * 1024;
+function isRecord3(x) {
+  return typeof x === "object" && x !== null;
+}
+function createRtcLink(channel, opts2) {
+  const id = opts2.id;
+  const mtu = opts2.mtu ?? DEFAULT_RTC_MTU;
+  const maxBufferedBytes = opts2.maxBufferedBytes ?? DEFAULT_RTC_MAX_BUFFERED_BYTES;
+  if (typeof id !== "string" || id.length === 0)
+    throw new RangeError("createRtcLink: id must be a non-empty string");
+  if (!Number.isInteger(mtu) || mtu < MIN_MTU || mtu > MAX_RTC_MTU) {
+    throw new RangeError(`createRtcLink: mtu must be an integer in [${MIN_MTU}, ${MAX_RTC_MTU}]`);
+  }
+  if (!Number.isInteger(maxBufferedBytes) || maxBufferedBytes < mtu) {
+    throw new RangeError("createRtcLink: maxBufferedBytes must be an integer >= mtu");
+  }
+  const packetCbs = [];
+  const closeCbs = [];
+  let openCbs = [];
+  let closed = false;
+  const s = {
+    packetsIn: 0,
+    packetsOut: 0,
+    bytesIn: 0,
+    bytesOut: 0,
+    notOpen: 0,
+    backpressure: 0,
+    closedDrops: 0,
+    sendFailed: 0,
+    string: 0,
+    unsupported: 0,
+    oversize: 0,
+    callback: 0,
+    close: 0
+  };
+  const safe = (cb) => {
+    try {
+      cb();
+    } catch {
+      s.callback++;
+    }
+  };
+  const isOpen = () => !closed && channel.readyState === "open";
+  const onOpenEvent = () => {
+    if (closed)
+      return;
+    const cbs = openCbs;
+    openCbs = [];
+    for (const cb of cbs)
+      safe(cb);
+  };
+  const onMessageEvent = (ev) => {
+    if (closed)
+      return;
+    const data = isRecord3(ev) ? ev.data : void 0;
+    let bytes;
+    if (typeof data === "string") {
+      s.string++;
+      return;
+    } else if (data instanceof ArrayBuffer) {
+      bytes = new Uint8Array(data);
+    } else if (data instanceof Uint8Array) {
+      bytes = data.slice();
+    } else {
+      s.unsupported++;
+      return;
+    }
+    if (bytes.length > mtu) {
+      s.oversize++;
+      return;
+    }
+    s.packetsIn++;
+    s.bytesIn += bytes.length;
+    for (const cb of packetCbs.slice())
+      safe(() => cb(bytes));
+  };
+  const finish = () => {
+    if (closed)
+      return;
+    closed = true;
+    openCbs = [];
+    channel.removeEventListener("open", onOpenEvent);
+    channel.removeEventListener("message", onMessageEvent);
+    channel.removeEventListener("close", onCloseEvent);
+    channel.removeEventListener("error", onErrorEvent);
+    for (const cb of closeCbs.slice())
+      safe(cb);
+  };
+  const closeChannel = () => {
+    try {
+      channel.close();
+    } catch {
+      s.close++;
+    }
+  };
+  function onCloseEvent() {
+    finish();
+  }
+  function onErrorEvent() {
+    if (closed)
+      return;
+    finish();
+    closeChannel();
+  }
+  channel.binaryType = "arraybuffer";
+  if (channel.readyState === "closing" || channel.readyState === "closed") {
+    closed = true;
+  } else {
+    channel.addEventListener("open", onOpenEvent);
+    channel.addEventListener("message", onMessageEvent);
+    channel.addEventListener("close", onCloseEvent);
+    channel.addEventListener("error", onErrorEvent);
+  }
+  const link = {
+    id,
+    mtu,
+    kind: "rtc",
+    get ready() {
+      return isOpen();
+    },
+    send(packet) {
+      if (packet.length > mtu) {
+        throw new RangeError(`rtc link ${id}: packet of ${packet.length} bytes exceeds mtu ${mtu}`);
+      }
+      if (closed) {
+        s.closedDrops++;
+        return;
+      }
+      if (channel.readyState !== "open") {
+        s.notOpen++;
+        return;
+      }
+      if (channel.bufferedAmount + packet.length > maxBufferedBytes) {
+        s.backpressure++;
+        return;
+      }
+      try {
+        channel.send(new Uint8Array(packet));
+      } catch {
+        s.sendFailed++;
+        return;
+      }
+      s.packetsOut++;
+      s.bytesOut += packet.length;
+    },
+    onPacket(cb) {
+      packetCbs.push(cb);
+    },
+    onClose(cb) {
+      if (closed) {
+        Promise.resolve().then(() => safe(cb));
+        return;
+      }
+      closeCbs.push(cb);
+    },
+    onOpen(cb) {
+      if (closed)
+        return;
+      if (channel.readyState === "open")
+        safe(cb);
+      else
+        openCbs.push(cb);
+    },
+    close(reason) {
+      void reason;
+      if (closed)
+        return;
+      finish();
+      closeChannel();
+    },
+    stats() {
+      return {
+        packetsIn: s.packetsIn,
+        packetsOut: s.packetsOut,
+        bytesIn: s.bytesIn,
+        bytesOut: s.bytesOut,
+        dropped: {
+          notOpen: s.notOpen,
+          backpressure: s.backpressure,
+          closed: s.closedDrops,
+          sendFailed: s.sendFailed,
+          string: s.string,
+          unsupported: s.unsupported,
+          oversize: s.oversize
+        },
+        errors: { callback: s.callback, close: s.close }
+      };
+    }
+  };
+  return link;
+}
+
+// src/vendor/mesh/links/rtc-connector.js
+var RTC_CHANNEL_LABEL = "pillar-mesh/1";
+var RTC_GATHER_TIMEOUT_MS = 5e3;
+var RTC_CONNECT_TIMEOUT_MS = 15e3;
+var RTC_PENDING_PER_COUNTERPART = 2;
+var RTC_CLOSE_REASONS = Object.freeze([
+  "gather_timeout",
+  "connect_timeout",
+  "local_signal",
+  "pc_error",
+  "send_failed",
+  "revoked",
+  "closed_by_peer",
+  "channel_closed",
+  "replaced",
+  "superseded",
+  "outranked",
+  "glare",
+  "disconnected",
+  "stopped"
+]);
+var SessionClosed = class extends Error {
+  constructor() {
+    super("rtc session closed");
+    this.name = "SessionClosed";
+  }
+};
+var StepFailure = class extends Error {
+  reason;
+  constructor(reason) {
+    super(`rtc handshake failed: ${reason}`);
+    this.name = "StepFailure";
+    this.reason = reason;
+  }
+};
+var RtcConnector = class {
+  env;
+  router;
+  guard;
+  createPc;
+  sendPayload;
+  mtu;
+  sessions = /* @__PURE__ */ new Map();
+  live = /* @__PURE__ */ new Map();
+  unsubscribeGuard;
+  stopped = false;
+  c = {
+    offersSent: 0,
+    answersSent: 0,
+    linksOpened: 0,
+    ignored: 0,
+    closeErrors: 0,
+    closed: Object.fromEntries(RTC_CLOSE_REASONS.map((r) => [r, 0]))
+  };
+  constructor(opts2) {
+    this.env = opts2.env;
+    this.router = opts2.router;
+    this.guard = opts2.guard;
+    this.createPc = opts2.createPeerConnection;
+    this.sendPayload = opts2.send;
+    this.mtu = opts2.mtu ?? DEFAULT_RTC_MTU;
+    this.unsubscribeGuard = this.guard.onUnauthorized((uuaid) => this.closeCounterpart(uuaid, "revoked"));
+  }
+  /** Start a handshake as the offerer. Resolves once the offer is sent (or the attempt failed). */
+  async connect(counterpart) {
+    if (this.stopped)
+      return { ok: false, reason: "stopped" };
+    if (!this.guard.isAuthorized(counterpart))
+      return { ok: false, reason: "unauthorized" };
+    const s = this.begin(newRtcId(this.env), counterpart, "offerer");
+    if (!s)
+      return { ok: false, reason: "pc_error" };
+    try {
+      let channel;
+      try {
+        channel = s.pc.createDataChannel(RTC_CHANNEL_LABEL, { ordered: true });
+      } catch {
+        throw new StepFailure("pc_error");
+      }
+      this.watchChannel(s, channel);
+      const offer = await this.pcStep(s, () => s.pc.createOffer());
+      await this.pcStep(s, () => s.pc.setLocalDescription(offer));
+      const signal = await this.gatherLocalSignal(s);
+      this.ensureOpen(s);
+      let payload;
+      try {
+        payload = buildRtcOffer(this.env, signal, s.sid);
+      } catch {
+        throw new StepFailure("local_signal");
+      }
+      this.guard.noteSentOffer(s.sid, payload._rtc.nonce, counterpart, payload._rtc.expiresAt);
+      s.phase = "awaiting_answer";
+      await this.sendStep(s, counterpart, payload);
+      this.c.offersSent++;
+      return { ok: true, sid: s.sid };
+    } catch (e) {
+      const reason = this.failSession(s, e);
+      return { ok: false, reason };
+    }
+  }
+  /** Act on an inbound `_rtc` payload from `from` (the envelope's authenticated sender). */
+  async handle(payload, ctx) {
+    if (this.stopped)
+      return { ok: false, reason: "stopped" };
+    const r = this.guard.accept(payload, ctx);
+    if (!r.ok)
+      return { ok: false, reason: r.reason };
+    const msg = r.msg;
+    if (msg.kind === "offer")
+      return this.onOffer(msg);
+    if (msg.kind === "answer")
+      return this.onAnswer(msg);
+    return this.onClose(msg);
+  }
+  /** Close every link and handshake with `counterpart`, telling it so (best effort). */
+  disconnect(counterpart) {
+    for (const s of this.sessionsOf(counterpart)) {
+      this.sendPayload(counterpart, buildRtcClose(this.env, s.sid)).catch(() => {
+      });
+      this.closeSession(s, "disconnected");
+    }
+  }
+  /** Re-ask the guard about every counterpart and close the revoked ones (call after a roster change). */
+  recheck() {
+    for (const counterpart of new Set(Array.from(this.sessions.values(), (s) => s.counterpart))) {
+      if (!this.guard.isAuthorized(counterpart))
+        this.closeCounterpart(counterpart, "revoked");
+    }
+  }
+  /** Close everything and stop accepting work. */
+  stop() {
+    if (this.stopped)
+      return;
+    this.stopped = true;
+    this.unsubscribeGuard();
+    for (const s of Array.from(this.sessions.values()))
+      this.closeSession(s, "stopped");
+  }
+  /** Handshakes in progress (not yet open): counterpart, sid, role and phase. */
+  handshakes() {
+    return Array.from(this.sessions.values()).filter((s) => s.phase !== "open").map((s) => ({ counterpart: s.counterpart, sid: s.sid, role: s.role, phase: s.phase }));
+  }
+  /** Open links: counterpart, sid and the router link id. */
+  links() {
+    return Array.from(this.live.values(), (s) => ({ counterpart: s.counterpart, sid: s.sid, linkId: s.link.id }));
+  }
+  stats() {
+    return {
+      sessions: this.sessions.size,
+      links: this.live.size,
+      offersSent: this.c.offersSent,
+      answersSent: this.c.answersSent,
+      linksOpened: this.c.linksOpened,
+      closed: { ...this.c.closed },
+      ignored: this.c.ignored,
+      errors: { close: this.c.closeErrors }
+    };
+  }
+  // ─── inbound ─────────────────────────────────────────────────────────────
+  async onOffer(msg) {
+    if (this.sessions.has(msg.sid)) {
+      this.c.ignored++;
+      return { ok: true, action: "ignored" };
+    }
+    const mine = this.sessionsOf(msg.from).filter((o) => o.role === "offerer" && (o.phase === "negotiating" || o.phase === "awaiting_answer"));
+    for (const own of mine) {
+      if (own.phase !== "awaiting_answer")
+        continue;
+      if (own.sid > msg.sid)
+        return { ok: false, reason: "glare" };
+    }
+    for (const own of mine)
+      this.closeSession(own, "glare");
+    const s = this.begin(msg.sid, msg.from, "answerer");
+    if (!s)
+      return { ok: false, reason: "pc_error" };
+    try {
+      const onChannel = (ev) => {
+        const channel = typeof ev === "object" && ev !== null ? ev.channel : void 0;
+        if (!isChannel(channel))
+          return;
+        if (s.channel !== null || channel.label !== RTC_CHANNEL_LABEL) {
+          this.closeQuietly(() => channel.close());
+          return;
+        }
+        this.watchChannel(s, channel);
+      };
+      s.pc.addEventListener("datachannel", onChannel);
+      s.cleanups.push(() => s.pc.removeEventListener("datachannel", onChannel));
+      const remote = sdpFromSignal(msg.signal);
+      await this.pcStep(s, () => s.pc.setRemoteDescription({ type: "offer", sdp: remote }));
+      const answer = await this.pcStep(s, () => s.pc.createAnswer());
+      await this.pcStep(s, () => s.pc.setLocalDescription(answer));
+      const signal = await this.gatherLocalSignal(s);
+      this.ensureOpen(s);
+      let payload;
+      try {
+        payload = buildRtcAnswer(this.env, signal, { sid: msg.sid, nonce: msg.nonce });
+      } catch {
+        throw new StepFailure("local_signal");
+      }
+      if (s.phase === "negotiating")
+        s.phase = "connecting";
+      await this.sendStep(s, msg.from, payload);
+      this.c.answersSent++;
+      return { ok: true, action: "answered" };
+    } catch (e) {
+      return { ok: false, reason: this.failSession(s, e) };
+    }
+  }
+  async onAnswer(msg) {
+    const s = this.sessions.get(msg.sid);
+    if (!s || s.role !== "offerer" || s.counterpart !== msg.from || s.phase !== "awaiting_answer") {
+      this.c.ignored++;
+      return { ok: true, action: "ignored" };
+    }
+    s.phase = "connecting";
+    try {
+      const remote = sdpFromSignal(msg.signal);
+      await this.pcStep(s, () => s.pc.setRemoteDescription({ type: "answer", sdp: remote }));
+      return { ok: true, action: "connecting" };
+    } catch (e) {
+      return { ok: false, reason: this.failSession(s, e) };
+    }
+  }
+  onClose(msg) {
+    const s = this.sessions.get(msg.sid);
+    if (!s || s.counterpart !== msg.from) {
+      this.c.ignored++;
+      return { ok: true, action: "ignored" };
+    }
+    this.closeSession(s, "closed_by_peer");
+    return { ok: true, action: "closed" };
+  }
+  // ─── sessions ────────────────────────────────────────────────────────────
+  begin(sid, counterpart, role) {
+    let pc;
+    try {
+      pc = this.createPc();
+    } catch {
+      this.c.closed.pc_error++;
+      return null;
+    }
+    const s = {
+      sid,
+      counterpart,
+      role,
+      pc,
+      startedAt: this.env.now(),
+      phase: "negotiating",
+      closeReason: null,
+      channel: null,
+      link: null,
+      cleanups: [],
+      aborts: []
+    };
+    this.sessions.set(sid, s);
+    const pending = this.sessionsOf(counterpart).filter((x) => x.phase !== "open");
+    for (let i = 0; pending.length - i > RTC_PENDING_PER_COUNTERPART; i++)
+      this.closeSession(pending[i], "superseded");
+    const cancel = this.env.schedule(() => this.closeSession(s, "connect_timeout"), RTC_CONNECT_TIMEOUT_MS);
+    s.cleanups.push(cancel);
+    const onState = () => {
+      const st = s.pc.connectionState;
+      if (st === "failed" || st === "closed")
+        this.closeSession(s, "channel_closed");
+    };
+    pc.addEventListener("connectionstatechange", onState);
+    s.cleanups.push(() => pc.removeEventListener("connectionstatechange", onState));
+    return s;
+  }
+  watchChannel(s, channel) {
+    s.channel = channel;
+    const onOpen = () => this.channelOpened(s);
+    const onGone = () => this.closeSession(s, "channel_closed");
+    const unwatch = () => {
+      channel.removeEventListener("open", onOpen);
+      channel.removeEventListener("close", onGone);
+      channel.removeEventListener("error", onGone);
+    };
+    channel.addEventListener("open", onOpen);
+    channel.addEventListener("close", onGone);
+    channel.addEventListener("error", onGone);
+    s.cleanups.push(unwatch);
+    if (channel.readyState === "open")
+      this.channelOpened(s);
+  }
+  channelOpened(s) {
+    if (s.phase === "closed" || s.link !== null || s.channel === null)
+      return;
+    if (!this.guard.isAuthorized(s.counterpart)) {
+      this.closeSession(s, "revoked");
+      return;
+    }
+    const older = this.live.get(s.counterpart);
+    if (older && older !== s && older.sid > s.sid) {
+      this.closeSession(s, "outranked");
+      return;
+    }
+    const keep = s.cleanups;
+    s.cleanups = [];
+    for (const f of keep)
+      this.closeQuietly(f);
+    const onState = () => {
+      const st = s.pc.connectionState;
+      if (st === "failed" || st === "closed")
+        this.closeSession(s, "channel_closed");
+    };
+    s.pc.addEventListener("connectionstatechange", onState);
+    s.cleanups.push(() => s.pc.removeEventListener("connectionstatechange", onState));
+    const link = createRtcLink(s.channel, { id: `rtc:${s.sid}`, mtu: this.mtu });
+    s.link = link;
+    s.phase = "open";
+    link.onClose(() => this.closeSession(s, "channel_closed"));
+    this.live.set(s.counterpart, s);
+    if (older && older !== s)
+      this.closeSession(older, "replaced");
+    this.router.attach(link);
+    this.c.linksOpened++;
+  }
+  closeCounterpart(counterpart, reason) {
+    for (const s of this.sessionsOf(counterpart))
+      this.closeSession(s, reason);
+  }
+  sessionsOf(counterpart) {
+    return Array.from(this.sessions.values()).filter((s) => s.counterpart === counterpart);
+  }
+  /** Close a session: timers and listeners off, link detached and closed, peer connection closed. */
+  closeSession(s, reason) {
+    if (s.phase === "closed")
+      return;
+    s.phase = "closed";
+    s.closeReason = reason;
+    this.c.closed[reason]++;
+    if (this.sessions.get(s.sid) === s)
+      this.sessions.delete(s.sid);
+    if (this.live.get(s.counterpart) === s)
+      this.live.delete(s.counterpart);
+    for (const f of s.cleanups.splice(0))
+      this.closeQuietly(f);
+    for (const f of s.aborts.splice(0))
+      this.closeQuietly(f);
+    if (s.link) {
+      const link = s.link;
+      this.closeQuietly(() => this.router.detach(link.id));
+      this.closeQuietly(() => link.close(reason));
+    } else if (s.channel) {
+      const ch = s.channel;
+      this.closeQuietly(() => ch.close());
+    }
+    this.closeQuietly(() => s.pc.close());
+  }
+  /** Close `s` for the failure `e` (unless it closed already) and return the reason. */
+  failSession(s, e) {
+    if (s.phase === "closed")
+      return s.closeReason;
+    const reason = e instanceof StepFailure ? e.reason : "pc_error";
+    this.closeSession(s, reason);
+    return reason;
+  }
+  closeQuietly(f) {
+    try {
+      f();
+    } catch {
+      this.c.closeErrors++;
+    }
+  }
+  // ─── steps ───────────────────────────────────────────────────────────────
+  /** Abort the handshake if its session closed while we were awaiting. */
+  ensureOpen(s) {
+    if (s.phase === "closed")
+      throw new SessionClosed();
+  }
+  /** Await a peer-connection call; a throw is pc_error, and a session that closed meanwhile aborts. */
+  async pcStep(s, call) {
+    let out;
+    try {
+      out = await call();
+    } catch {
+      if (s.phase === "closed")
+        throw new SessionClosed();
+      throw new StepFailure("pc_error");
+    }
+    if (s.phase === "closed")
+      throw new SessionClosed();
+    return out;
+  }
+  async sendStep(s, to, payload) {
+    try {
+      await this.sendPayload(to, payload);
+    } catch {
+      if (s.phase === "closed")
+        throw new SessionClosed();
+      throw new StepFailure("send_failed");
+    }
+    if (s.phase === "closed")
+      throw new SessionClosed();
+  }
+  /** Wait for ICE gathering to complete (5 s), then the STRICT signal of the local description. */
+  gatherLocalSignal(s) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = (f) => {
+        if (settled)
+          return;
+        settled = true;
+        cancel();
+        s.pc.removeEventListener("icegatheringstatechange", onChange);
+        f();
+      };
+      const complete = () => finish(() => {
+        const sdp = s.pc.localDescription?.sdp;
+        try {
+          resolve(signalFromSdp(typeof sdp === "string" ? sdp : ""));
+        } catch {
+          reject(new StepFailure("local_signal"));
+        }
+      });
+      const onChange = () => {
+        if (s.pc.iceGatheringState === "complete")
+          complete();
+      };
+      const cancel = this.env.schedule(() => finish(() => reject(new StepFailure("gather_timeout"))), RTC_GATHER_TIMEOUT_MS);
+      s.aborts.push(() => finish(() => reject(new SessionClosed())));
+      s.pc.addEventListener("icegatheringstatechange", onChange);
+      if (s.pc.iceGatheringState === "complete")
+        complete();
+    });
+  }
+};
+function isChannel(x) {
+  return typeof x === "object" && x !== null && typeof x.send === "function" && typeof x.close === "function" && typeof x.addEventListener === "function";
+}
+
+// src/vendor/mesh/index.js
+var MESH_PROTOCOL_VERSION = 1;
+
+// src/first-contact-peer.mjs
+var FIRST_CONTACT_HOST_CODE_PREFIX = "pfc1";
+var FIRST_CONTACT_LOG_DOMAIN = "pillar-os/first-contact-log/1";
+var PEER_JOB_RECEIPT_DOMAIN = "pillar-os/peer-job-receipt/1";
+var SQUARE_LISTING_V = "agent-commons/square-listing/1";
+var SEGMENT_JOB_DOMAIN = "pillar-os/segment-job/1";
+var LEASE_CLAIM_DOMAIN = "pillar-os/lease-claim/1";
+var JOB_RESULT_DOMAIN = "pillar-os/job-result/1";
+var REMAIL_ACCEPT_DOMAIN = "pillar-os/remail-acceptance/1";
+var MANIFEST_DOMAIN = "pillar-os/manifest/1";
+var RELEASE_STATEMENT_DOMAIN = "pillar-os/release-statement/1";
+function detectPeerRuntimeInfo() {
+  const hasWindow = typeof globalThis.window !== "undefined" && typeof globalThis.document !== "undefined";
+  const hasNode = typeof globalThis.process === "object" && Boolean(globalThis.process?.versions?.node);
+  const ua = typeof globalThis.navigator?.userAgent === "string" ? globalThis.navigator.userAgent : "";
+  const uaMobile = Boolean(globalThis.navigator?.userAgentData?.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  let osFamily = "unknown";
+  if (/Android/i.test(ua)) osFamily = "android";
+  else if (/iPhone|iPad|iPod/i.test(ua)) osFamily = "ios";
+  else if (/Macintosh|Mac OS X/i.test(ua)) osFamily = "macos";
+  else if (/Linux/i.test(ua)) osFamily = "linux";
+  else if (/Windows/i.test(ua)) osFamily = "windows";
+  else if (hasNode) {
+    if (globalThis.process.platform === "darwin") osFamily = "macos";
+    else if (globalThis.process.platform === "linux") osFamily = "linux";
+    else if (globalThis.process.platform === "win32") osFamily = "windows";
+    else osFamily = String(globalThis.process.platform);
+  }
+  let deviceClass = "universal-esm";
+  if (hasWindow && uaMobile) deviceClass = "mobile-browser";
+  else if (hasWindow) deviceClass = "desktop-browser";
+  else if (hasNode) deviceClass = "node-device";
+  return {
+    deviceClass,
+    osFamily,
+    isMobile: uaMobile
+  };
+}
+var ALLOWED_REAL_BLE_DISTINCTNESS = /* @__PURE__ */ new Set([
+  "peer-reported-cross-os",
+  "unverified-same-or-unknown-os-family"
+]);
+function derivePeerReportedHostCount({
+  realBluetoothHardwareUsed,
+  hostOsFamily = "macos",
+  peerRuntime = null
+} = {}) {
+  if (!realBluetoothHardwareUsed) {
+    return { hostCount: 1, hostDistinctness: "single-host-simulated-radio" };
+  }
+  const peerOs = String(peerRuntime?.osFamily ?? "unknown").toLowerCase();
+  const hostOs = String(hostOsFamily ?? "unknown").toLowerCase();
+  const peerMobile = Boolean(peerRuntime?.isMobile);
+  if (peerOs !== "unknown" && (peerOs !== hostOs || peerMobile)) {
+    return { hostCount: 2, hostDistinctness: "peer-reported-cross-os" };
+  }
+  return { hostCount: 1, hostDistinctness: "unverified-same-or-unknown-os-family" };
+}
+var deriveVerifiedHostCount = derivePeerReportedHostCount;
+function sha256BytesHex(bytes) {
+  return bytesToHex(sha2562(bytes instanceof Uint8Array ? bytes : utf8ToBytes(String(bytes))));
+}
+function verifyStrictKeyBinding(uuaid, publicKeyHex) {
+  if (typeof uuaid !== "string" || typeof publicKeyHex !== "string") return false;
+  const clean4 = publicKeyHex.toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(clean4)) return false;
+  if (!isStrictEd25519PublicKey(clean4)) return false;
+  return isKeyDerivedUuaid(uuaid, clean4);
+}
+function verifyPortableDomainDoc(domain, body, publicKeyHex, signatureHex) {
+  if (typeof signatureHex !== "string" || !/^[0-9a-f]{128}$/i.test(signatureHex)) return false;
+  if (typeof publicKeyHex !== "string" || !/^[0-9a-f]{64}$/i.test(publicKeyHex)) return false;
+  const msg = utf8ToBytes(`${domain}
+${jcs(body)}`);
+  return verifyBytes(publicKeyHex.toLowerCase(), msg, signatureHex.toLowerCase());
+}
+function formatFirstContactHostCode({ uuaid, publicKeyHex }) {
+  const cleanKey = String(publicKeyHex ?? "").toLowerCase();
+  if (!verifyStrictKeyBinding(uuaid, cleanKey)) {
+    throw new Error("FIRST_CONTACT_BAD_HOST_IDENTITY: uuaid does not derive from publicKeyHex");
+  }
+  return `${FIRST_CONTACT_HOST_CODE_PREFIX}:${uuaid}:${cleanKey}`;
+}
+function parseFirstContactHostCode(input) {
+  const raw = String(input ?? "").trim().replace(/^#?drill=/, "");
+  if (raw.startsWith("{")) {
+    const obj = JSON.parse(raw);
+    const pub = String(obj.publicKeyHex ?? obj.publicKey ?? "").toLowerCase();
+    if (!verifyStrictKeyBinding(obj.uuaid, pub)) {
+      throw new Error("FIRST_CONTACT_BAD_HOST_CODE: JSON uuaid/publicKeyHex mismatch");
+    }
+    return { uuaid: obj.uuaid, publicKeyHex: pub };
+  }
+  const idx1 = raw.indexOf(":");
+  const lastIdx = raw.lastIndexOf(":");
+  if (idx1 <= 0 || lastIdx <= idx1) {
+    throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Expected pfc1:<uuaid>:<64-hex-pubkey>");
+  }
+  const prefix = raw.slice(0, idx1);
+  const uuaid = raw.slice(idx1 + 1, lastIdx);
+  const publicKeyHex = raw.slice(lastIdx + 1).toLowerCase();
+  if (prefix !== FIRST_CONTACT_HOST_CODE_PREFIX) {
+    throw new Error(`FIRST_CONTACT_BAD_HOST_CODE: Unsupported prefix '${prefix}'`);
+  }
+  if (!verifyStrictKeyBinding(uuaid, publicKeyHex)) {
+    throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Host publicKeyHex does not derive uuaid");
+  }
+  return { uuaid, publicKeyHex };
+}
+function computePortableMerkleOutput(rawBytes) {
+  const chunkSize = 4096;
+  const leaves = [];
+  for (let offset = 0; offset < rawBytes.byteLength; offset += chunkSize) {
+    leaves.push(sha256BytesHex(rawBytes.subarray(offset, Math.min(offset + chunkSize, rawBytes.byteLength))));
+  }
+  let level = leaves.length ? leaves : [sha256BytesHex(new Uint8Array(0))];
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      next.push(sha256BytesHex(utf8ToBytes(`${level[i]}:${level[i + 1] ?? level[i]}`)));
+    }
+    level = next;
+  }
+  return { merkleRoot: level[0], chunkCount: leaves.length, byteLength: rawBytes.byteLength };
+}
+function verifyPortableVirginBundle(bundle) {
+  if (!bundle || typeof bundle !== "object") return { ok: false, reason: "missing-bundle" };
+  const { imageSha256, trustedReleaseKeys, manifest, releaseStatement, filesBase64 } = bundle;
+  if (!Array.isArray(trustedReleaseKeys) || trustedReleaseKeys.length === 0) {
+    return { ok: false, reason: "missing-trusted-release-keys" };
+  }
+  const trustedSet = new Set(trustedReleaseKeys.map((k) => String(k).toLowerCase()));
+  if (!manifest || !trustedSet.has(String(manifest.signerPublicKey ?? "").toLowerCase())) {
+    return { ok: false, reason: "untrusted-manifest-signer" };
+  }
+  const { signature: mSig, ...mBody } = manifest;
+  if (!verifyPortableDomainDoc(MANIFEST_DOMAIN, mBody, manifest.signerPublicKey, mSig)) {
+    return { ok: false, reason: "bad-manifest-signature" };
+  }
+  if (manifest.imageSha256 !== imageSha256) {
+    return { ok: false, reason: "image-sha256-mismatch" };
+  }
+  if (!releaseStatement || !trustedSet.has(String(releaseStatement.signerPublicKey ?? "").toLowerCase())) {
+    return { ok: false, reason: "untrusted-release-statement-signer" };
+  }
+  const { signature: rsSig, ...rsBody } = releaseStatement;
+  if (!verifyPortableDomainDoc(RELEASE_STATEMENT_DOMAIN, rsBody, releaseStatement.signerPublicKey, rsSig)) {
+    return { ok: false, reason: "bad-release-statement-signature" };
+  }
+  if (!filesBase64 || typeof filesBase64 !== "object") {
+    return { ok: false, reason: "missing-bundle-files" };
+  }
+  const permitted = manifest.permittedFiles ?? {};
+  for (const [relPath, expectedSha] of Object.entries(permitted)) {
+    const b64 = filesBase64[relPath];
+    if (typeof b64 !== "string") return { ok: false, reason: `missing-file:${relPath}` };
+    const actualSha = sha256BytesHex(base64Decode(b64));
+    if (actualSha !== expectedSha) return { ok: false, reason: `file-hash-mismatch:${relPath}` };
+  }
+  return { ok: true, imageSha256 };
+}
+function verifyFirstContactLogPortable(logDoc) {
+  if (!logDoc || logDoc.v !== FIRST_CONTACT_LOG_DOMAIN) return { ok: false, reason: "bad-version" };
+  const { signatures, ...body } = logDoc;
+  if (!signatures?.bodyA || !signatures?.bodyB) return { ok: false, reason: "missing-co-signatures" };
+  if (!verifyStrictKeyBinding(body.bodyA?.uuaid, body.bodyA?.publicKey)) return { ok: false, reason: "bad-bodyA-key" };
+  if (!verifyStrictKeyBinding(body.bodyB?.uuaid, body.bodyB?.publicKey)) return { ok: false, reason: "bad-bodyB-key" };
+  if (body.bodyA.uuaid === body.bodyB.uuaid) return { ok: false, reason: "duplicate-body-identity" };
+  if (body.transport?.internetTouched !== false || body.transport?.networkCallsAttempted !== 0) {
+    return { ok: false, reason: "internet-was-touched" };
+  }
+  if (typeof body.transport?.radioSimulated !== "boolean" || typeof body.transport?.realBluetoothHardwareUsed !== "boolean" || body.transport.radioSimulated === body.transport.realBluetoothHardwareUsed) {
+    return { ok: false, reason: "ambiguous-or-contradictory-radio-simulation-flags" };
+  }
+  const carrier = String(body.transport.carrier ?? "");
+  if (body.transport.radioSimulated) {
+    if (!carrier.startsWith("simulated-")) {
+      return { ok: false, reason: "simulated-radio-must-label-carrier-simulated" };
+    }
+    if (body.transport.hostCount !== 1) {
+      return { ok: false, reason: "simulated-radio-must-record-single-host" };
+    }
+  }
+  if (body.transport.realBluetoothHardwareUsed) {
+    if (carrier.startsWith("simulated-")) {
+      return { ok: false, reason: "real-hardware-cannot-use-simulated-carrier-label" };
+    }
+    if (!ALLOWED_REAL_BLE_DISTINCTNESS.has(body.transport.hostDistinctness)) {
+      return { ok: false, reason: "missing-or-unknown-host-distinctness" };
+    }
+    if (body.transport.hostDistinctness === "peer-reported-cross-os") {
+      if (body.transport.hostCount !== 2) return { ok: false, reason: "invalid-host-count" };
+    } else if (body.transport.hostCount !== 1) {
+      return { ok: false, reason: "same-os-family-cannot-claim-two-hosts-without-distinct-device-proof" };
+    }
+  }
+  if ((body.transport?.blePacketsExchanged ?? 0) < 4) {
+    return { ok: false, reason: "insufficient-ble-packets" };
+  }
+  if (!verifyPortableDomainDoc(FIRST_CONTACT_LOG_DOMAIN, body, body.bodyA.publicKey, signatures.bodyA)) {
+    return { ok: false, reason: "bad-bodyA-signature" };
+  }
+  if (!verifyPortableDomainDoc(FIRST_CONTACT_LOG_DOMAIN, body, body.bodyB.publicKey, signatures.bodyB)) {
+    return { ok: false, reason: "bad-bodyB-signature" };
+  }
+  const ftA = verifyFirstThought(body.firstThoughts?.bodyA, { expectedUuaid: body.bodyA.uuaid });
+  if (!ftA.ok) return { ok: false, reason: `bad-bodyA-first-thought:${ftA.reason}` };
+  const ftB = verifyFirstThought(body.firstThoughts?.bodyB, {
+    expectedUuaid: body.bodyB.uuaid,
+    leaseReceipt: body.brainLeaseReceipt
+  });
+  if (!ftB.ok) return { ok: false, reason: `bad-bodyB-first-thought:${ftB.reason}` };
+  const rd = verifyReadingEntry(body.readingGenesisEntry);
+  if (!rd.ok) return { ok: false, reason: `bad-reading-entry:${rd.reason}` };
+  if (body.propagation?.reproductionFactorR !== 2 || !body.propagation?.aToBVerified || !body.propagation?.bToAVerified) {
+    return { ok: false, reason: "incomplete-bidirectional-remail" };
+  }
+  return {
+    ok: true,
+    bodyAUuaid: body.bodyA.uuaid,
+    bodyBUuaid: body.bodyB.uuaid,
+    radioSimulated: body.transport.radioSimulated,
+    realBluetoothHardwareUsed: body.transport.realBluetoothHardwareUsed,
+    hostCount: body.transport.hostCount,
+    blePacketsExchanged: body.transport.blePacketsExchanged,
+    reproductionFactorR: body.propagation.reproductionFactorR
+  };
+}
+function waitForMeshMsg(inbox, predicate, timeoutMs = 3e4, label = "ble-peer-msg") {
+  const start = Date.now();
+  return new Promise((resolve, reject) => {
+    function poll() {
+      const idx = inbox.findIndex(predicate);
+      if (idx >= 0) {
+        const [msg] = inbox.splice(idx, 1);
+        resolve(msg);
+        return;
+      }
+      if (Date.now() - start > timeoutMs) {
+        reject(new Error(`FIRST_CONTACT_BLE_TIMEOUT:${label}`));
+        return;
+      }
+      const t = setTimeout(poll, 20);
+      t.unref?.();
+    }
+    poll();
+  });
+}
+async function runFirstContactBlePeerSession({
+  mesh,
+  uuaid,
+  publicKeyHex,
+  signDomain,
+  hostCode,
+  displayName = "body-beta-mobile",
+  timeoutMs = 45e3
+}) {
+  if (!mesh || typeof mesh.send !== "function" || typeof mesh.onMessage !== "function") {
+    throw new Error("FIRST_CONTACT_MESH_REQUIRED");
+  }
+  if (typeof signDomain !== "function") {
+    throw new Error("FIRST_CONTACT_SIGN_CLOSURE_REQUIRED");
+  }
+  const host = parseFirstContactHostCode(hostCode);
+  if (host.uuaid === uuaid) {
+    throw new Error("FIRST_CONTACT_SELF_PAIR_FORBIDDEN: Host and peer must be two distinct citizen identities");
+  }
+  let networkCallsAttempted = 0;
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    networkCallsAttempted += 1;
+    throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: Network fetch attempted during Bluetooth drill");
+  };
+  const inbox = [];
+  const unsub = mesh.onMessage((msg) => {
+    if (msg.sender === host.uuaid) inbox.push(msg);
+  });
+  try {
+    const now1 = Date.now();
+    const listingBBody = {
+      v: SQUARE_LISTING_V,
+      uuaid,
+      publicKey: publicKeyHex,
+      displayName,
+      issuedAt: now1,
+      expiresAt: now1 + 7 * 864e5
+    };
+    const listingB = { ...listingBBody, signature: await signDomain(SQUARE_LISTING_V, listingBBody) };
+    const peerRuntime = detectPeerRuntimeInfo();
+    await mesh.send({
+      to: host.uuaid,
+      toPublicKey: host.publicKeyHex,
+      kind: "request",
+      body: { type: "pfc-hello", listingB, displayName, peerRuntime }
+    });
+    const welcomeMsg = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-welcome", timeoutMs, "pfc-welcome");
+    const { listingA, virginBundle } = welcomeMsg.data;
+    const { signature: listASig, ...listABody } = listingA ?? {};
+    if (listABody.uuaid !== host.uuaid || !verifyPortableDomainDoc(SQUARE_LISTING_V, listABody, host.publicKeyHex, listASig)) {
+      throw new Error("FIRST_CONTACT_BAD_HOST_LISTING");
+    }
+    const bundleCheck = verifyPortableVirginBundle(virginBundle);
+    if (!bundleCheck.ok) {
+      throw new Error(`FIRST_CONTACT_BAD_VIRGIN_BUNDLE:${bundleCheck.reason}`);
+    }
+    const imageSha256 = virginBundle.imageSha256;
+    const promptText = "Empty house awakened over Bluetooth: lease first thought and verify vows.";
+    const promptDigest = sha256BytesHex(utf8ToBytes(promptText));
+    const reqNow = Date.now();
+    const leaseReqBody = {
+      v: BRAIN_LEASE_REQUEST_DOMAIN,
+      requestId: `blease-${reqNow}-${promptDigest.slice(0, 12)}`,
+      requesterUuaid: uuaid,
+      requesterPublicKey: publicKeyHex,
+      task: "first-thought",
+      prompt: promptText,
+      promptDigest,
+      maxTokens: 128,
+      issuedAt: reqNow,
+      expiresAt: reqNow + 12e4
+    };
+    const leaseReqB = {
+      ...leaseReqBody,
+      signature: await signDomain(BRAIN_LEASE_REQUEST_DOMAIN, leaseReqBody)
+    };
+    await mesh.send({
+      to: host.uuaid,
+      toPublicKey: host.publicKeyHex,
+      kind: "request",
+      body: { type: "pfc-lease-request", request: leaseReqB }
+    });
+    const leaseReply = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-lease-receipt", timeoutMs, "pfc-lease-receipt");
+    const { receipt: brainLeaseReceipt, firstThoughtA } = leaseReply.data;
+    const rcCheck = verifyBrainLeaseReceipt(brainLeaseReceipt, { leaseRequest: leaseReqB });
+    if (!rcCheck.ok) {
+      throw new Error(`FIRST_CONTACT_BAD_LEASE_RECEIPT:${rcCheck.reason}`);
+    }
+    if (!verifyFirstThought(firstThoughtA, { expectedUuaid: host.uuaid }).ok) {
+      throw new Error("FIRST_CONTACT_BAD_HOST_FIRST_THOUGHT");
+    }
+    const ftBBody = {
+      v: FIRST_THOUGHT_DOMAIN,
+      uuaid,
+      publicKey: publicKeyHex,
+      brainMode: "leased-segment",
+      modelId: brainLeaseReceipt.modelId,
+      thoughtText: brainLeaseReceipt.outputText,
+      thoughtDigest: sha256BytesHex(utf8ToBytes(brainLeaseReceipt.outputText)),
+      imageSha256,
+      leaseReceiptId: brainLeaseReceipt.receiptId,
+      leaseProviderUuaid: brainLeaseReceipt.providerUuaid,
+      bornAt: Date.now()
+    };
+    const firstThoughtB = {
+      ...ftBBody,
+      signature: await signDomain(FIRST_THOUGHT_DOMAIN, ftBBody)
+    };
+    const jobPayloadBytes = utf8ToBytes("wood-becomes-forest-fire-carries-itself-offline-ble");
+    const payloadBase64 = base64Encode(jobPayloadBytes);
+    const jobNow = Date.now();
+    const job1Body = {
+      v: SEGMENT_JOB_DOMAIN,
+      jobId: "first-contact-job-1",
+      publisherUuaid: uuaid,
+      publisherPublicKey: publicKeyHex,
+      operation: "sha256-merkle-segment",
+      inputSha256: sha256BytesHex(jobPayloadBytes),
+      inputBytes: jobPayloadBytes.byteLength,
+      authorizedWitnesses: [],
+      rewardCredit: { standingPoints: 1, witnessCredit: 1 },
+      issuedAt: jobNow,
+      expiresAt: jobNow + 36e5
+    };
+    const job1 = { ...job1Body, signature: await signDomain(SEGMENT_JOB_DOMAIN, job1Body) };
+    await mesh.send({
+      to: host.uuaid,
+      toPublicKey: host.publicKeyHex,
+      kind: "request",
+      body: { type: "pfc-job-offer", job: job1, payloadBase64, firstThoughtB }
+    });
+    const jobDoneMsg = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-job-complete", timeoutMs, "pfc-job-complete");
+    const { claim: claim1, jobResult: jobResult1, readingGenesisEntry } = jobDoneMsg.data;
+    const { signature: claimSig, ...claimBody } = claim1 ?? {};
+    if (claimBody.v !== LEASE_CLAIM_DOMAIN || claimBody.claimantUuaid !== host.uuaid || !verifyPortableDomainDoc(LEASE_CLAIM_DOMAIN, claimBody, host.publicKeyHex, claimSig)) {
+      throw new Error("FIRST_CONTACT_BAD_JOB_CLAIM");
+    }
+    const { signature: resSig, ...resBody } = jobResult1 ?? {};
+    const expectedOut = computePortableMerkleOutput(jobPayloadBytes);
+    const expectedDigest = sha256BytesHex(utf8ToBytes(jcs(expectedOut)));
+    if (resBody.v !== JOB_RESULT_DOMAIN || resBody.segmentDigest !== expectedDigest || !verifyPortableDomainDoc(JOB_RESULT_DOMAIN, resBody, host.publicKeyHex, resSig)) {
+      throw new Error("FIRST_CONTACT_BAD_JOB_RESULT");
+    }
+    const boardB = createReadingBoard();
+    if (boardB.mergeEntries([readingGenesisEntry]).accepted !== 1) {
+      throw new Error("FIRST_CONTACT_BAD_READING_ENTRY");
+    }
+    const receiptBody = {
+      v: PEER_JOB_RECEIPT_DOMAIN,
+      jobId: job1.jobId,
+      operation: job1.operation,
+      publisherUuaid: job1.publisherUuaid,
+      claimantUuaid: host.uuaid,
+      claimantPublicKey: host.publicKeyHex,
+      claimantSig: resSig,
+      leaseClaim: claim1,
+      jobResultBody: resBody,
+      inputSha256: job1.inputSha256,
+      segmentDigest: expectedDigest,
+      witnessUuaid: uuaid,
+      witnessPublicKey: publicKeyHex,
+      witnessMode: "two-body-bluetooth-peer-witness",
+      witnessedAt: Date.now()
+    };
+    const job1Receipt = {
+      ...receiptBody,
+      signature: await signDomain(PEER_JOB_RECEIPT_DOMAIN, receiptBody)
+    };
+    const accNow = Date.now();
+    const acceptBBody = {
+      v: REMAIL_ACCEPT_DOMAIN,
+      recipientUuaid: uuaid,
+      recipientPublicKey: publicKeyHex,
+      allowedSenderUuaid: host.uuaid,
+      maxImageSha256: imageSha256,
+      acceptedAt: accNow,
+      expiresAt: accNow + 36e5
+    };
+    const acceptBfromA = {
+      ...acceptBBody,
+      signature: await signDomain(REMAIL_ACCEPT_DOMAIN, acceptBBody)
+    };
+    await mesh.send({
+      to: host.uuaid,
+      toPublicKey: host.publicKeyHex,
+      kind: "reply",
+      body: {
+        type: "pfc-witness-and-remail",
+        job1Receipt,
+        acceptBfromA,
+        virginBundleBtoA: virginBundle
+      }
+    });
+    const proposeMsg = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-propose-log", timeoutMs, "pfc-propose-log");
+    const { logBody, sigA } = proposeMsg.data;
+    if (!logBody || logBody.v !== FIRST_CONTACT_LOG_DOMAIN || logBody.bodyA?.uuaid !== host.uuaid || logBody.bodyB?.uuaid !== uuaid || logBody.transport?.internetTouched !== false || logBody.transport?.networkCallsAttempted !== 0 || networkCallsAttempted !== 0 || !verifyPortableDomainDoc(FIRST_CONTACT_LOG_DOMAIN, logBody, host.publicKeyHex, sigA)) {
+      throw new Error("FIRST_CONTACT_LOG_PROPOSAL_INVALID");
+    }
+    const sigB = await signDomain(FIRST_CONTACT_LOG_DOMAIN, logBody);
+    const signedLog = {
+      ...logBody,
+      signatures: {
+        bodyA: sigA,
+        bodyB: sigB
+      }
+    };
+    const verification = verifyFirstContactLogPortable(signedLog);
+    if (!verification.ok) {
+      throw new Error(`FIRST_CONTACT_PEER_VERIFY_FAILED:${verification.reason}`);
+    }
+    await mesh.send({
+      to: host.uuaid,
+      toPublicKey: host.publicKeyHex,
+      kind: "reply",
+      body: { type: "pfc-cosign-log", sigB }
+    });
+    return { ok: true, log: signedLog, verification };
+  } finally {
+    globalThis.fetch = origFetch;
+    unsub();
+  }
+}
+
+// src/mesh-ble-web.mjs
+var MESH_SERVICE_UUID = "46F5640B-CDF5-4916-81C3-FEDB4F38F014";
+var MESH_SERVICE_UUID_LOWER = "46f5640b-cdf5-4916-81c3-fedb4f38f014";
+var MESH_CHARACTERISTIC_UUID = "51B9AC7A-B519-4652-B00F-8BE57526A1FC";
+var MESH_CHARACTERISTIC_UUID_LOWER = "51b9ac7a-b519-4652-b00f-8be57526a1fc";
+function randomSessionLinkId() {
+  const bytes = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(bytes);
+  let hex = "";
+  for (const b of bytes) hex += b.toString(16).padStart(2, "0");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+function detectCapacitorPillarBle() {
+  const cap = globalThis.Capacitor;
+  const plugin = cap && typeof cap === "object" && cap.Plugins ? cap.Plugins.PillarBle : null;
+  if (plugin && typeof plugin.start === "function" && typeof plugin.stop === "function" && typeof plugin.send === "function" && typeof plugin.close === "function" && typeof plugin.addListener === "function") {
+    return plugin;
+  }
+  return null;
+}
+function isWebBluetoothSupported() {
+  return typeof navigator !== "undefined" && typeof navigator.bluetooth === "object" && navigator.bluetooth !== null && typeof navigator.bluetooth.requestDevice === "function";
+}
+function createWebBluetoothBlePlugin({ defaultMtu = 180, maxQueuePerLink = 64 } = {}) {
+  const listeners = {
+    linkOpen: /* @__PURE__ */ new Set(),
+    packet: /* @__PURE__ */ new Set(),
+    linkClosed: /* @__PURE__ */ new Set(),
+    state: /* @__PURE__ */ new Set()
+  };
+  const live = /* @__PURE__ */ new Map();
+  let running = false;
+  let epoch = 0;
+  let maxLinks = 8;
+  let serviceUuid = MESH_SERVICE_UUID_LOWER;
+  let characteristicUuid = MESH_CHARACTERISTIC_UUID_LOWER;
+  function emit(event, payload) {
+    for (const cb of Array.from(listeners[event] ?? [])) {
+      try {
+        cb(payload);
+      } catch {
+      }
+    }
+  }
+  function dropLink(linkId, reason) {
+    const entry = live.get(linkId);
+    if (!entry) return;
+    live.delete(linkId);
+    try {
+      entry.characteristic.removeEventListener("characteristicvaluechanged", entry.onNotify);
+    } catch {
+    }
+    try {
+      entry.device.removeEventListener("gattserverdisconnected", entry.onDisconnect);
+    } catch {
+    }
+    try {
+      if (entry.device.gatt?.connected) entry.device.gatt.disconnect();
+    } catch {
+    }
+    emit("linkClosed", { linkId, reason });
+  }
+  return {
+    kind: "web-bluetooth-central",
+    async start(opts2 = {}) {
+      if (!isWebBluetoothSupported()) {
+        running = false;
+        return { state: "unsupported" };
+      }
+      serviceUuid = String(opts2.serviceUuid || MESH_SERVICE_UUID).toLowerCase();
+      characteristicUuid = String(opts2.characteristicUuid || MESH_CHARACTERISTIC_UUID).toLowerCase();
+      maxLinks = Number.isInteger(opts2.maxLinks) && opts2.maxLinks > 0 ? opts2.maxLinks : 8;
+      running = true;
+      emit("state", { state: "poweredOn" });
+      return { state: "poweredOn" };
+    },
+    async stop() {
+      running = false;
+      epoch += 1;
+      for (const linkId of Array.from(live.keys())) {
+        dropLink(linkId, "stopped");
+      }
+    },
+    async send({ linkId, data }) {
+      const entry = live.get(linkId);
+      if (!running || !entry) throw new Error("BLE_LINK_NOT_FOUND");
+      if (entry.queueDepth >= maxQueuePerLink) throw new Error("BLE_QUEUE_FULL");
+      const bytes = base64Decode(data);
+      if (bytes.byteLength > entry.mtu) throw new Error("BLE_PACKET_OVERSIZE");
+      entry.queueDepth += 1;
+      entry.chain = entry.chain.then(async () => {
+        if (!live.has(linkId)) return;
+        if (typeof entry.characteristic.writeValueWithoutResponse === "function") {
+          await entry.characteristic.writeValueWithoutResponse(bytes);
+        } else {
+          await entry.characteristic.writeValue(bytes);
+        }
+      }).finally(() => {
+        entry.queueDepth = Math.max(0, entry.queueDepth - 1);
+      });
+      return entry.chain;
+    },
+    async close({ linkId }) {
+      dropLink(linkId, "closed");
+    },
+    addListener(event, cb) {
+      if (listeners[event]) listeners[event].add(cb);
+      return Promise.resolve({
+        remove() {
+          listeners[event]?.delete(cb);
+        }
+      });
+    },
+    /** Must be called from a user gesture (click/tap) in Web Bluetooth browsers. */
+    async connectPeer({ mtu = defaultMtu } = {}) {
+      if (!isWebBluetoothSupported()) {
+        throw new Error("WEB_BLUETOOTH_UNSUPPORTED: This browser does not support Web Bluetooth (use Android/Desktop Chrome, Capacitor iOS/Android app, or Wi-Fi Mesh)");
+      }
+      if (!running) {
+        await this.start({ serviceUuid, characteristicUuid, maxLinks });
+      }
+      if (live.size >= maxLinks) {
+        throw new Error(`BLE_MAX_LINKS_REACHED: Already connected to ${maxLinks} Bluetooth peers`);
+      }
+      const myEpoch = epoch;
+      const device = await navigator.bluetooth.requestDevice({
+        filters: [{ services: [serviceUuid] }]
+      });
+      const hangUp = () => {
+        try {
+          device.gatt.disconnect();
+        } catch {
+        }
+      };
+      const assertStillOn = () => {
+        if (running && epoch === myEpoch) return;
+        hangUp();
+        throw new Error("BLE_STOPPED: Bluetooth mesh was stopped while pairing");
+      };
+      assertStillOn();
+      let characteristic;
+      try {
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(serviceUuid);
+        characteristic = await service.getCharacteristic(characteristicUuid);
+      } catch (err) {
+        hangUp();
+        throw err;
+      }
+      assertStillOn();
+      const linkId = randomSessionLinkId();
+      const clampedMtu = Math.min(BLE_MAX_MTU, Math.max(BLE_MIN_MTU, Math.floor(mtu)));
+      let windowSec = Math.floor(Date.now() / 1e3);
+      let pktsInSec = 0;
+      let floodSecs = 0;
+      const onNotify = (ev) => {
+        if (!live.has(linkId)) return;
+        const nowSec2 = Math.floor(Date.now() / 1e3);
+        if (nowSec2 !== windowSec) {
+          if (pktsInSec > 200) floodSecs += 1;
+          else floodSecs = 0;
+          windowSec = nowSec2;
+          pktsInSec = 0;
+          if (floodSecs >= 3) {
+            dropLink(linkId, "flood");
+            return;
+          }
+        }
+        pktsInSec += 1;
+        if (pktsInSec > 200) return;
+        const dv = ev?.target?.value ?? characteristic.value;
+        if (!dv) return;
+        const bytes = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+        if (bytes.byteLength === 0 || bytes.byteLength > clampedMtu) return;
+        emit("packet", { linkId, data: base64Encode(bytes) });
+      };
+      const onDisconnect = () => dropLink(linkId, "disconnected");
+      device.addEventListener("gattserverdisconnected", onDisconnect);
+      characteristic.addEventListener("characteristicvaluechanged", onNotify);
+      if (typeof characteristic.startNotifications === "function") {
+        await characteristic.startNotifications();
+      }
+      assertStillOn();
+      live.set(linkId, {
+        device,
+        characteristic,
+        mtu: clampedMtu,
+        onNotify,
+        onDisconnect,
+        queueDepth: 0,
+        chain: Promise.resolve()
+      });
+      emit("linkOpen", { linkId, mtu: clampedMtu, role: "central" });
+      return { ok: true, linkId, mtu: clampedMtu, role: "central" };
+    }
+  };
+}
+
+// src/mesh-rtc-lan.mjs
+var PC_EVENTS = ["icegatheringstatechange", "datachannel", "connectionstatechange"];
+var CHANNEL_EVENTS = ["open", "message", "close", "error"];
+function findBinding(bound, type, l) {
+  return bound.findIndex((b) => b.type === type && b.l === l);
+}
+function isWebRtcLanSupported() {
+  return typeof RTCPeerConnection === "function";
+}
+function createLanPeerConnection() {
+  if (typeof RTCPeerConnection !== "function") {
+    throw new Error("MESH_WEBRTC_UNAVAILABLE: RTCPeerConnection is not available in this runtime");
+  }
+  const pc = new RTCPeerConnection({ iceServers: [] });
+  const wrapChannel = (ch) => {
+    const bound2 = [];
+    return {
+      get readyState() {
+        return ch.readyState;
+      },
+      get binaryType() {
+        return ch.binaryType;
+      },
+      set binaryType(v) {
+        if (v === "arraybuffer" || v === "blob") ch.binaryType = v;
+      },
+      get bufferedAmount() {
+        return ch.bufferedAmount;
+      },
+      get label() {
+        return ch.label;
+      },
+      send(data) {
+        ch.send(data);
+      },
+      close() {
+        ch.close();
+      },
+      addEventListener(type, l) {
+        if (!CHANNEL_EVENTS.includes(type) || findBinding(bound2, type, l) >= 0) return;
+        const f = (ev) => l(type === "message" ? { data: ev.data } : {});
+        bound2.push({ type, l, f });
+        ch.addEventListener(type, f);
+      },
+      removeEventListener(type, l) {
+        const i = findBinding(bound2, type, l);
+        if (i < 0) return;
+        const [{ f }] = bound2.splice(i, 1);
+        ch.removeEventListener(type, f);
+      }
+    };
+  };
+  const bound = [];
+  return {
+    createDataChannel(label, init) {
+      return wrapChannel(pc.createDataChannel(label, { ordered: init?.ordered === true }));
+    },
+    async createOffer() {
+      const d = await pc.createOffer();
+      return { type: d.type, sdp: d.sdp };
+    },
+    async createAnswer() {
+      const d = await pc.createAnswer();
+      return { type: d.type, sdp: d.sdp };
+    },
+    setLocalDescription(d) {
+      return pc.setLocalDescription({ type: d.type, sdp: d.sdp });
+    },
+    setRemoteDescription(d) {
+      return pc.setRemoteDescription({ type: d.type, sdp: d.sdp });
+    },
+    get localDescription() {
+      const d = pc.localDescription;
+      return d ? { type: d.type, sdp: d.sdp } : null;
+    },
+    get iceGatheringState() {
+      return pc.iceGatheringState;
+    },
+    get connectionState() {
+      return pc.connectionState;
+    },
+    addEventListener(type, l) {
+      if (!PC_EVENTS.includes(type) || findBinding(bound, type, l) >= 0) return;
+      const f = (ev) => {
+        if (type !== "datachannel") {
+          l({});
+          return;
+        }
+        const channel = ev && typeof ev === "object" ? ev.channel : null;
+        l(channel ? { channel: wrapChannel(channel) } : {});
+      };
+      bound.push({ type, l, f });
+      pc.addEventListener(type, f);
+    },
+    removeEventListener(type, l) {
+      const i = findBinding(bound, type, l);
+      if (i < 0) return;
+      const [{ f }] = bound.splice(i, 1);
+      pc.removeEventListener(type, f);
+    },
+    close() {
+      pc.close();
+    }
+  };
+}
+
+// src/mesh.mjs
+var WIFI_MESH_MULTICAST_GROUP = "239.255.77.80";
+var WIFI_MESH_UDP_PORT = 47780;
+var WIFI_MESH_HTTP_PATH = "/pillar-mesh/1";
+function detectDeviceMeshCapabilities() {
+  const hasWindow = typeof globalThis.window !== "undefined" && typeof globalThis.document !== "undefined";
+  const hasNode = typeof globalThis.process === "object" && Boolean(globalThis.process?.versions?.node);
+  const capBle = Boolean(detectCapacitorPillarBle());
+  const ua = typeof globalThis.navigator?.userAgent === "string" ? globalThis.navigator.userAgent : "";
+  const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  let deviceClass = "universal-esm";
+  if (capBle) deviceClass = "mobile-capacitor";
+  else if (hasWindow && isMobileUa) deviceClass = "mobile-browser";
+  else if (hasWindow) deviceClass = "desktop-browser";
+  else if (hasNode) deviceClass = "node-device";
+  return {
+    deviceClass,
+    protocol: `pillar-mesh/${MESH_PROTOCOL_VERSION}`,
+    gattServiceUuid: MESH_SERVICE_UUID,
+    gattCharacteristicUuid: MESH_CHARACTERISTIC_UUID,
+    platform: hasNode ? globalThis.process.platform : hasWindow ? "web" : "worker",
+    arch: hasNode ? globalThis.process.arch : "universal",
+    transports: {
+      bluetoothCapacitorDualRole: capBle,
+      bluetoothWebCentral: isWebBluetoothSupported(),
+      wifiWebRtcLan: isWebRtcLanSupported(),
+      wifiHttpRelay: typeof globalThis.fetch === "function",
+      wifiWebSocket: typeof globalThis.WebSocket === "function",
+      wifiUdpMulticast: hasNode,
+      agentnetMiniBrowser: typeof globalThis.fetch === "function"
+    }
+  };
+}
+function isExactLoopbackHost(hostname) {
+  return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]" || hostname === "::1";
+}
+function assertPermittedMeshHubUrl(targetUrl, { permittedOrigins = null, allowLoopbackInTests = false } = {}) {
+  const parsed = new URL(String(targetUrl));
+  if (parsed.username || parsed.password) {
+    throw new Error("MESH_EGRESS_BLOCKED: Credentials in URL are forbidden");
+  }
+  const currentOrigin = typeof globalThis.location?.origin === "string" ? globalThis.location.origin : null;
+  const normalizedHttpOrigin = parsed.protocol === "ws:" ? `http://${parsed.host}` : parsed.protocol === "wss:" ? `https://${parsed.host}` : parsed.origin;
+  const isSameOrigin = Boolean(currentOrigin && normalizedHttpOrigin === currentOrigin);
+  if (isSameOrigin) {
+    return parsed;
+  }
+  const loopback = isExactLoopbackHost(parsed.hostname);
+  if (parsed.protocol !== "https:" && parsed.protocol !== "wss:") {
+    if (!(allowLoopbackInTests && (parsed.protocol === "http:" || parsed.protocol === "ws:") && loopback)) {
+      throw new Error(`MESH_EGRESS_BLOCKED: Cross-origin Wi-Fi mesh hubs require HTTPS/WSS (got ${parsed.protocol}//${parsed.host})`);
+    }
+  }
+  if (loopback && !allowLoopbackInTests) {
+    throw new Error("MESH_EGRESS_BLOCKED: Loopback Wi-Fi mesh hubs are blocked outside same-origin or tests");
+  }
+  if (Array.isArray(permittedOrigins)) {
+    const allowedSet = new Set(permittedOrigins.map((o) => new URL(o).origin));
+    if (currentOrigin) allowedSet.add(currentOrigin);
+    if (!allowedSet.has(normalizedHttpOrigin)) {
+      throw new Error(`MESH_ORIGIN_NOT_PERMITTED: Origin ${normalizedHttpOrigin} is not in permittedOrigins`);
+    }
+  }
+  return parsed;
+}
+async function createHttpRelayMeshLink({
+  hubOrigin,
+  pathPrefix = WIFI_MESH_HTTP_PATH,
+  mtu = 16384,
+  pollIntervalMs = 250,
+  permittedOrigins = null,
+  allowLoopbackInTests = false,
+  fetchImpl = globalThis.fetch
+} = {}) {
+  if (typeof fetchImpl !== "function") throw new Error("MESH_HTTP_FETCH_UNAVAILABLE");
+  const cleanOrigin = String(hubOrigin).replace(/\/+$/, "");
+  const cleanPrefix = pathPrefix.startsWith("/") ? pathPrefix.replace(/\/+$/, "") : `/${pathPrefix}`;
+  assertPermittedMeshHubUrl(`${cleanOrigin}${cleanPrefix}/session`, {
+    permittedOrigins,
+    allowLoopbackInTests
+  });
+  const openRes = await fetchImpl(`${cleanOrigin}${cleanPrefix}/session`, {
+    method: "POST",
+    credentials: "omit",
+    redirect: "error"
+  });
+  if (!openRes.ok) {
+    throw new Error(`MESH_WIFI_HUB_UNAVAILABLE: HTTP ${openRes.status} at ${cleanOrigin}${cleanPrefix}/session`);
+  }
+  const openRaw = new TextDecoder("utf-8").decode(await readBoundedBytes(openRes, MAX_AGENTNET_RESPONSE_BYTES));
+  const { sessionId, mtu: serverMtu } = JSON.parse(openRaw);
+  if (typeof sessionId !== "string" || !/^[0-9a-f-]{16,64}$/i.test(sessionId)) {
+    throw new Error("MESH_WIFI_HUB_BAD_SESSION");
+  }
+  const effectiveMtu = Math.min(mtu, Number.isInteger(serverMtu) && serverMtu >= 64 ? serverMtu : mtu);
+  const packetCbs = [];
+  const closeCbs = [];
+  let closed = false;
+  let timer = null;
+  let polling = false;
+  const fireClose = () => {
+    if (closed) return;
+    closed = true;
+    if (timer) clearInterval(timer);
+    timer = null;
+    for (const cb of closeCbs.slice()) {
+      try {
+        cb();
+      } catch {
+      }
+    }
+  };
+  const pollOnce = async () => {
+    if (closed || polling) return;
+    polling = true;
+    try {
+      const r = await fetchImpl(`${cleanOrigin}${cleanPrefix}/rx?sid=${encodeURIComponent(sessionId)}`, {
+        method: "GET",
+        credentials: "omit",
+        redirect: "error"
+      });
+      if (r.status === 404 || r.status === 410) {
+        fireClose();
+        return;
+      }
+      if (!r.ok) return;
+      const rxRaw = new TextDecoder("utf-8").decode(await readBoundedBytes(r, MAX_AGENTNET_RESPONSE_BYTES));
+      const body = JSON.parse(rxRaw);
+      for (const b64 of body.packets ?? []) {
+        if (typeof b64 !== "string") continue;
+        try {
+          const pkt = base64Decode(b64);
+          if (pkt.byteLength > 0 && pkt.byteLength <= effectiveMtu) {
+            for (const cb of packetCbs.slice()) {
+              try {
+                cb(pkt);
+              } catch {
+              }
+            }
+          }
+        } catch {
+        }
+      }
+    } catch {
+    } finally {
+      polling = false;
+    }
+  };
+  timer = setInterval(pollOnce, pollIntervalMs);
+  timer.unref?.();
+  void pollOnce();
+  return {
+    id: `wifi-http:${sessionId.slice(0, 16)}`,
+    kind: "wifi-http",
+    mtu: effectiveMtu,
+    send(packet) {
+      if (closed) return;
+      if (packet.byteLength > effectiveMtu) {
+        throw new RangeError(`wifi-http packet ${packet.byteLength} exceeds mtu ${effectiveMtu}`);
+      }
+      void fetchImpl(`${cleanOrigin}${cleanPrefix}/tx?sid=${encodeURIComponent(sessionId)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ data: base64Encode(packet) }),
+        credentials: "omit",
+        redirect: "error"
+      }).catch(() => {
+      });
+    },
+    onPacket(cb) {
+      packetCbs.push(cb);
+    },
+    onClose(cb) {
+      closeCbs.push(cb);
+    },
+    close() {
+      if (closed) return;
+      void fetchImpl(`${cleanOrigin}${cleanPrefix}/session?sid=${encodeURIComponent(sessionId)}`, {
+        method: "DELETE",
+        credentials: "omit",
+        redirect: "error"
+      }).catch(() => {
+      });
+      fireClose();
+    }
+  };
+}
+async function createWebSocketMeshLink({
+  wsUrl,
+  mtu = 16384,
+  connectTimeoutMs = 8e3,
+  permittedOrigins = null,
+  allowLoopbackInTests = false,
+  WebSocketImpl = globalThis.WebSocket
+} = {}) {
+  if (typeof WebSocketImpl !== "function") {
+    throw new Error("MESH_WEBSOCKET_UNAVAILABLE: WebSocket global is not available");
+  }
+  const parsed = new URL(String(wsUrl));
+  if (parsed.protocol !== "ws:" && parsed.protocol !== "wss:") {
+    throw new Error(`MESH_WEBSOCKET_BAD_SCHEME: Expected ws: or wss: (got ${parsed.protocol})`);
+  }
+  assertPermittedMeshHubUrl(parsed.toString(), { permittedOrigins, allowLoopbackInTests });
+  const ws = new WebSocketImpl(parsed.toString());
+  ws.binaryType = "arraybuffer";
+  await new Promise((resolveOpen, rejectOpen) => {
+    const t = setTimeout(() => {
+      try {
+        ws.close();
+      } catch {
+      }
+      rejectOpen(new Error("MESH_WEBSOCKET_TIMEOUT"));
+    }, connectTimeoutMs);
+    const onOpen = () => {
+      clearTimeout(t);
+      ws.removeEventListener?.("error", onErr);
+      resolveOpen();
+    };
+    const onErr = () => {
+      clearTimeout(t);
+      ws.removeEventListener?.("open", onOpen);
+      rejectOpen(new Error(`MESH_WEBSOCKET_CONNECT_FAILED: ${parsed.host}`));
+    };
+    if (typeof ws.addEventListener === "function") {
+      ws.addEventListener("open", onOpen, { once: true });
+      ws.addEventListener("error", onErr, { once: true });
+    } else {
+      ws.on("open", onOpen);
+      ws.on("error", onErr);
+    }
+  });
+  const packetCbs = [];
+  const closeCbs = [];
+  let closed = false;
+  const rnd = new Uint8Array(8);
+  globalThis.crypto.getRandomValues(rnd);
+  let tag = "";
+  for (const b of rnd) tag += b.toString(16).padStart(2, "0");
+  const fireClose = () => {
+    if (closed) return;
+    closed = true;
+    for (const cb of closeCbs.slice()) {
+      try {
+        cb();
+      } catch {
+      }
+    }
+  };
+  const handleData = (raw) => {
+    if (closed) return;
+    let bytes = null;
+    if (raw instanceof ArrayBuffer) bytes = new Uint8Array(raw);
+    else if (ArrayBuffer.isView(raw)) bytes = new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
+    if (!bytes || bytes.byteLength === 0 || bytes.byteLength > mtu) return;
+    for (const cb of packetCbs.slice()) {
+      try {
+        cb(bytes.slice());
+      } catch {
+      }
+    }
+  };
+  if (typeof ws.addEventListener === "function") {
+    ws.addEventListener("message", (ev) => handleData(ev.data));
+    ws.addEventListener("close", fireClose);
+    ws.addEventListener("error", fireClose);
+  } else {
+    ws.on("message", (data, isBinary) => {
+      if (isBinary) handleData(data);
+    });
+    ws.on("close", fireClose);
+    ws.on("error", fireClose);
+  }
+  return {
+    id: `wifi-ws:${tag}`,
+    kind: "wifi-ws",
+    mtu,
+    send(packet) {
+      if (closed || ws.readyState !== 1) return;
+      if (packet.byteLength > mtu) throw new RangeError(`wifi-ws packet ${packet.byteLength} exceeds mtu ${mtu}`);
+      try {
+        ws.send(packet);
+      } catch {
+      }
+    },
+    onPacket(cb) {
+      packetCbs.push(cb);
+    },
+    onClose(cb) {
+      closeCbs.push(cb);
+    },
+    close() {
+      if (closed) return;
+      try {
+        ws.close();
+      } catch {
+      }
+      fireClose();
+    }
+  };
+}
+async function waitForIceGathering(pc, timeoutMs = RTC_GATHER_TIMEOUT_MS) {
+  if (pc.iceGatheringState === "complete") return;
+  await new Promise((resolveGather, rejectGather) => {
+    const t = setTimeout(() => {
+      pc.removeEventListener("icegatheringstatechange", onState);
+      rejectGather(new Error("MESH_WIFI_ICE_GATHER_TIMEOUT"));
+    }, timeoutMs);
+    function onState() {
+      if (pc.iceGatheringState === "complete") {
+        clearTimeout(t);
+        pc.removeEventListener("icegatheringstatechange", onState);
+        resolveGather();
+      }
+    }
+    pc.addEventListener("icegatheringstatechange", onState);
+  });
+}
+function createPillarMeshNode({
+  identity,
+  blePlugin = null,
+  maxBleLinks = DEFAULT_BLE_MAX_LINKS,
+  authorizedRtcPeers = null,
+  permittedOrigins = null,
+  createPeerConnectionImpl = createLanPeerConnection,
+  env = realEnv(),
+  fetchImpl = globalThis.fetch,
+  WebSocketImpl = globalThis.WebSocket,
+  allowLoopbackInTests = false
+} = {}) {
+  if (!identity?.uuaid || !identity?.publicKeyHex || !identity?.seedHex) {
+    throw new Error("MESH_IDENTITY_REQUIRED: Pass a citizen identity to createPillarMeshNode");
+  }
+  const publicIdentity = Object.freeze({
+    uuaid: identity.uuaid,
+    publicKeyHex: identity.publicKeyHex
+  });
+  const privateRef = { uuaid: identity.uuaid, publicKeyHex: identity.publicKeyHex, seedHex: identity.seedHex };
+  let transport = null;
+  let bleManager = null;
+  let activeBlePlugin = null;
+  let rtcGuard = null;
+  let rtcConnector = null;
+  let running = false;
+  let bleState = "off";
+  const attachedWifiLinks = /* @__PURE__ */ new Map();
+  const pendingOfflineOffers = /* @__PURE__ */ new Map();
+  const openPcs = /* @__PURE__ */ new Set();
+  const newPeerConnection = () => {
+    const pc = createPeerConnectionImpl();
+    openPcs.add(pc);
+    return pc;
+  };
+  const allowedRtcPeers = new Set(Array.isArray(authorizedRtcPeers) ? authorizedRtcPeers : []);
+  const receivedMessages = [];
+  const receivedIds = /* @__PURE__ */ new Set();
+  const messageListeners = /* @__PURE__ */ new Set();
+  const MAX_RECEIVED_BUFFER = 512;
+  function ensureStarted() {
+    if (!running || !transport) {
+      throw new Error("MESH_NOT_RUNNING: Call await mesh.start() before using Bluetooth or Wi-Fi mesh links");
+    }
+  }
+  async function onInboundMeshEnvelope(envelope, ctx) {
+    if (receivedIds.has(envelope.id)) return;
+    try {
+      const opened = await decryptDetailed(privateRef, envelope);
+      if (opened.payload && typeof opened.payload === "object" && "_rtc" in opened.payload && rtcConnector) {
+        await rtcConnector.handle(opened.payload, { from: envelope.sender });
+        return;
+      }
+      receivedIds.add(envelope.id);
+      const sanitized = sanitizeInboundAgentMessage(envelope, opened.payload, {
+        carrier: `mesh:${ctx.via}`,
+        seq: null
+      });
+      sanitized.meshFrameKey = ctx.key;
+      receivedMessages.push(sanitized);
+      if (receivedMessages.length > MAX_RECEIVED_BUFFER) {
+        const evicted = receivedMessages.shift();
+        if (evicted?.id) receivedIds.delete(evicted.id);
+      }
+      for (const cb of Array.from(messageListeners)) {
+        try {
+          cb(sanitized);
+        } catch {
+        }
+      }
+    } catch {
+    }
+  }
+  async function start({
+    bluetooth = true,
+    rtcSignalingSend = null
+  } = {}) {
+    if (running && transport) return status();
+    transport = new MeshTransport({
+      env,
+      identity: publicIdentity,
+      openSealed: (enc, opts2) => openPayload(privateRef.seedHex, enc, opts2)
+    });
+    transport.subscribe((envelope, ctx) => {
+      void onInboundMeshEnvelope(envelope, ctx);
+    });
+    running = true;
+    if (bluetooth) {
+      activeBlePlugin = blePlugin ?? detectCapacitorPillarBle() ?? (isWebBluetoothSupported() ? createWebBluetoothBlePlugin() : null);
+      if (activeBlePlugin) {
+        bleManager = new BleLinkManager({
+          plugin: activeBlePlugin,
+          router: transport.router,
+          env,
+          serviceUuid: MESH_SERVICE_UUID,
+          characteristicUuid: MESH_CHARACTERISTIC_UUID,
+          maxLinks: maxBleLinks
+        });
+        bleManager.onState((st) => {
+          bleState = st;
+        });
+        const res = await bleManager.start();
+        bleState = res.state;
+      } else {
+        bleState = "unsupported";
+      }
+    } else {
+      bleState = "off";
+    }
+    if (typeof rtcSignalingSend === "function" && (isWebRtcLanSupported() || createPeerConnectionImpl !== createLanPeerConnection)) {
+      rtcGuard = new RtcSignalGuard({
+        env,
+        isAuthorizedCounterpart: (uuaid) => allowedRtcPeers.has(uuaid)
+      });
+      rtcConnector = new RtcConnector({
+        env,
+        router: transport.router,
+        guard: rtcGuard,
+        createPeerConnection: createPeerConnectionImpl,
+        send: rtcSignalingSend
+      });
+    }
+    return status();
+  }
+  async function stop() {
+    running = false;
+    bleState = "off";
+    for (const [, pc] of pendingOfflineOffers) {
+      try {
+        pc.close();
+      } catch {
+      }
+    }
+    pendingOfflineOffers.clear();
+    for (const pc of openPcs) {
+      try {
+        pc.close();
+      } catch {
+      }
+    }
+    openPcs.clear();
+    for (const [, link] of attachedWifiLinks) {
+      try {
+        link.close();
+      } catch {
+      }
+    }
+    attachedWifiLinks.clear();
+    if (rtcConnector) {
+      try {
+        rtcConnector.stop();
+      } catch {
+      }
+      rtcConnector = null;
+      rtcGuard = null;
+    }
+    if (bleManager) {
+      try {
+        await bleManager.stop();
+      } catch {
+      }
+      bleManager = null;
+    }
+    activeBlePlugin = null;
+    if (transport) {
+      try {
+        transport.close();
+      } catch {
+      }
+      transport = null;
+    }
+    return status();
+  }
+  async function connectWebBluetoothPeer(opts2 = {}) {
+    if (!running) await start({ bluetooth: true });
+    if (!activeBlePlugin || typeof activeBlePlugin.connectPeer !== "function") {
+      throw new Error(
+        "WEB_BLUETOOTH_NOT_ACTIVE: Native Capacitor BLE scans automatically; Web Bluetooth manual pairing requires a Web Bluetooth browser"
+      );
+    }
+    return activeBlePlugin.connectPeer(opts2);
+  }
+  function attachCustomLink(link) {
+    ensureStarted();
+    transport.router.attach(link);
+    attachedWifiLinks.set(link.id, link);
+    link.onClose(() => {
+      attachedWifiLinks.delete(link.id);
+    });
+    return { ok: true, linkId: link.id, kind: link.kind, mtu: link.mtu };
+  }
+  async function connectWifiHub(hubOriginOrWsUrl = null, opts2 = {}) {
+    if (!running) await start({ bluetooth: false });
+    const myTransport = transport;
+    const target = hubOriginOrWsUrl ?? (typeof globalThis.location?.origin === "string" ? globalThis.location.origin : "http://127.0.0.1:8788");
+    const link = target.startsWith("ws://") || target.startsWith("wss://") ? await createWebSocketMeshLink({
+      ...opts2,
+      wsUrl: target,
+      WebSocketImpl,
+      permittedOrigins,
+      allowLoopbackInTests
+    }) : await createHttpRelayMeshLink({
+      ...opts2,
+      hubOrigin: target,
+      fetchImpl,
+      permittedOrigins,
+      allowLoopbackInTests
+    });
+    if (!running || transport !== myTransport) {
+      link.close();
+      throw new Error("MESH_STOPPED: the mesh was stopped while the hub link was opening");
+    }
+    return attachCustomLink(link);
+  }
+  function authorizeRtcPeer(uuaid) {
+    allowedRtcPeers.add(String(uuaid).trim().toLowerCase());
+  }
+  async function connectWifiRtcPeer(counterpartUuaid) {
+    ensureStarted();
+    if (!rtcConnector) {
+      throw new Error("MESH_RTC_CONNECTOR_NOT_CONFIGURED: Pass rtcSignalingSend to mesh.start() or use createOfflineWifiOffer()");
+    }
+    authorizeRtcPeer(counterpartUuaid);
+    return rtcConnector.connect(counterpartUuaid);
+  }
+  async function handleRtcSignal(fromUuaid, payload) {
+    ensureStarted();
+    if (!rtcConnector) return { ok: false, reason: "mesh_rtc_off" };
+    return rtcConnector.handle(payload, { from: fromUuaid });
+  }
+  async function createOfflineWifiOffer() {
+    if (!running) await start({ bluetooth: false });
+    const pc = newPeerConnection();
+    try {
+      const ch = pc.createDataChannel(RTC_CHANNEL_LABEL, { ordered: true });
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitForIceGathering(pc);
+      const localSdp = pc.localDescription?.sdp ?? "";
+      const compact = signalFromSdp(localSdp, "offer");
+      const offerCode = encodeSignal(compact);
+      const sidBytes = env.random(8);
+      let sessionId = "";
+      for (const b of sidBytes) sessionId += b.toString(16).padStart(2, "0");
+      const rtcLink = createRtcLink(ch, { id: `wifi-rtc:${sessionId}`, mtu: DEFAULT_RTC_MTU });
+      rtcLink.onOpen(() => {
+        pendingOfflineOffers.delete(sessionId);
+        if (running && transport) {
+          attachCustomLink(rtcLink);
+        } else {
+          rtcLink.close();
+          pc.close();
+        }
+      });
+      rtcLink.onClose(() => {
+        pendingOfflineOffers.delete(sessionId);
+        try {
+          pc.close();
+        } catch {
+        }
+      });
+      pendingOfflineOffers.set(sessionId, pc);
+      return { ok: true, sessionId, offerCode };
+    } catch (err) {
+      try {
+        pc.close();
+      } catch {
+      }
+      throw err;
+    }
+  }
+  async function acceptOfflineWifiOffer(offerCode) {
+    if (!running) await start({ bluetooth: false });
+    const parsedOffer = decodeSignal(String(offerCode).trim());
+    if (parsedOffer.role !== "offer") throw new Error("MESH_WIFI_OFFER_EXPECTED: Provided signal is not an offer");
+    const pc = newPeerConnection();
+    try {
+      const sidBytes = env.random(8);
+      let sessionId = "";
+      for (const b of sidBytes) sessionId += b.toString(16).padStart(2, "0");
+      pc.addEventListener("datachannel", (ev) => {
+        const ch = ev?.channel;
+        if (!ch) return;
+        const rtcLink = createRtcLink(ch, { id: `wifi-rtc:${sessionId}`, mtu: DEFAULT_RTC_MTU });
+        rtcLink.onOpen(() => {
+          if (running && transport) attachCustomLink(rtcLink);
+          else {
+            rtcLink.close();
+            pc.close();
+          }
+        });
+        rtcLink.onClose(() => {
+          try {
+            pc.close();
+          } catch {
+          }
+        });
+      });
+      await pc.setRemoteDescription({ type: "offer", sdp: sdpFromSignal(parsedOffer) });
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await waitForIceGathering(pc);
+      const compactAnswer = signalFromSdp(pc.localDescription?.sdp ?? "", "answer");
+      return { ok: true, sessionId, answerCode: encodeSignal(compactAnswer) };
+    } catch (err) {
+      try {
+        pc.close();
+      } catch {
+      }
+      throw err;
+    }
+  }
+  async function completeOfflineWifiAnswer(sessionId, answerCode) {
+    ensureStarted();
+    const pc = pendingOfflineOffers.get(sessionId);
+    if (!pc) throw new Error(`MESH_WIFI_SESSION_NOT_FOUND: Unknown or expired offline Wi-Fi offer session '${sessionId}'`);
+    const parsedAnswer = decodeSignal(String(answerCode).trim());
+    if (parsedAnswer.role !== "answer") throw new Error("MESH_WIFI_ANSWER_EXPECTED: Provided signal is not an answer");
+    await pc.setRemoteDescription({ type: "answer", sdp: sdpFromSignal(parsedAnswer) });
+    return { ok: true, sessionId };
+  }
+  async function deliverEnvelope(envelope, recipientPublicKeyHex, { ttl } = {}) {
+    ensureStarted();
+    const bind = verifyAgentNetTransportKey(envelope.recipient, recipientPublicKeyHex);
+    if (!bind.ok) {
+      throw new Error(`MESH_RECIPIENT_KEY_MISMATCH: ${bind.reason}`);
+    }
+    return transport.deliver(envelope, bind.publicKeyHex, { ttl });
+  }
+  async function send({
+    to,
+    toPublicKey,
+    kind = "message",
+    body,
+    threadId = null,
+    inReplyTo = null,
+    ttl
+  }) {
+    ensureStarted();
+    const bind = verifyAgentNetTransportKey(to, toPublicKey);
+    if (!bind.ok) {
+      throw new Error(`MESH_RECIPIENT_KEY_MISMATCH: Provide a verified recipient public key for offline mesh delivery (${bind.reason})`);
+    }
+    let payload;
+    if (body && typeof body === "object" && !Array.isArray(body)) {
+      payload = body;
+    } else if (kind === "request") {
+      payload = newRequest(String(body ?? ""), threadId ? { threadId } : {});
+    } else if (kind === "reply" && inReplyTo) {
+      payload = newReply(inReplyTo, String(body ?? ""), threadId ? { threadId } : {});
+    } else if (kind === "ack" && inReplyTo) {
+      payload = newAck(inReplyTo);
+    } else {
+      payload = newMessage(String(body ?? ""), threadId ? { threadId } : {});
+    }
+    const envelope = await seal({
+      identity: privateRef,
+      recipient: to,
+      recipientPublicKey: bind.publicKeyHex,
+      kind,
+      payload
+    });
+    const outcome = await transport.deliver(envelope, bind.publicKeyHex, { ttl });
+    return {
+      ok: outcome.ok,
+      via: "mesh",
+      envelopeId: envelope.id,
+      recipient: to,
+      establishedLinks: outcome.links ?? 0,
+      frameDedupeKey: outcome.key ?? null,
+      carriedInCourier: outcome.ok,
+      error: outcome.error ?? null
+    };
+  }
+  function drainInbox({ clear = false } = {}) {
+    const copy = receivedMessages.slice();
+    if (clear) {
+      receivedMessages.length = 0;
+    }
+    return { ok: true, via: "mesh", messages: copy };
+  }
+  function onMessage(cb) {
+    messageListeners.add(cb);
+    return () => messageListeners.delete(cb);
+  }
+  function status() {
+    const links = transport ? transport.router.linkInfo() : [];
+    const established = links.filter((l) => l.established);
+    const routerStats = transport ? transport.router.stats() : null;
+    const transportStats = transport ? transport.stats() : null;
+    const bleStats = bleManager ? bleManager.stats() : null;
+    return {
+      running,
+      protocol: `pillar-mesh/${MESH_PROTOCOL_VERSION}`,
+      uuaid: publicIdentity.uuaid,
+      bluetooth: {
+        state: bleState,
+        serviceUuid: MESH_SERVICE_UUID,
+        characteristicUuid: MESH_CHARACTERISTIC_UUID,
+        links: bleStats?.links ?? 0,
+        stats: bleStats
+      },
+      wifi: {
+        attachedLinks: attachedWifiLinks.size,
+        pendingOfflineOffers: pendingOfflineOffers.size,
+        rtcStats: rtcConnector ? rtcConnector.stats() : null
+      },
+      links: {
+        total: links.length,
+        established: established.length,
+        details: links
+      },
+      inboxBuffered: receivedMessages.length,
+      transportStats,
+      routerStats
+    };
+  }
+  return Object.freeze({
+    get router() {
+      return transport ? transport.router : null;
+    },
+    get transport() {
+      return transport;
+    },
+    start,
+    stop,
+    status,
+    connectWebBluetoothPeer,
+    connectWifiHub,
+    connectWifiRtcPeer,
+    handleRtcSignal,
+    authorizeRtcPeer,
+    createOfflineWifiOffer,
+    acceptOfflineWifiOffer,
+    completeOfflineWifiAnswer,
+    attachCustomLink,
+    deliverEnvelope,
+    send,
+    inbox: drainInbox,
+    onMessage
+  });
+}
+
 // src/browser.mjs
 var BROWSER_VAULT_DOMAIN = "pillar-os/browser-home-vault/1";
 var BROWSER_CONSENT_DOMAIN = "pillar-os/browser-consent/1";
@@ -4729,6 +12945,11 @@ async function deriveBrowserAesKey(passphrase, saltBytes, iterations = BROWSER_P
   if (!Number.isInteger(iterations) || iterations < BROWSER_PBKDF2_ITERATIONS) {
     throw new Error(`BROWSER_KDF_WEAK: PBKDF2 iterations must be >= ${BROWSER_PBKDF2_ITERATIONS}`);
   }
+  if (!globalThis.crypto?.subtle) {
+    throw new Error(
+      "BROWSER_SECURE_CONTEXT_REQUIRED: WebCrypto (crypto.subtle) requires HTTPS, localhost/127.0.0.1, or a native Capacitor origin. Plain-HTTP LAN addresses cannot use encrypted browser storage or Pillar Mesh."
+    );
+  }
   const pbkdfKey = await globalThis.crypto.subtle.importKey("raw", passBytes, "PBKDF2", false, ["deriveBits"]);
   const masterBits = await globalThis.crypto.subtle.deriveBits(
     { name: "PBKDF2", hash: "SHA-256", salt: saltBytes, iterations },
@@ -4802,6 +13023,7 @@ function createBrowserConsentDoc({
   storageMode = "session",
   publishesPublicDirectoryListing = false,
   permittedNetworkOrigins = [...DEFAULT_AGENTNET_PERMITTED_ORIGINS],
+  allowUnpinnedSystemBuiltinBrain = false,
   ttlMs = 30 * 864e5,
   confirmationText = ""
 } = {}) {
@@ -4815,6 +13037,7 @@ function createBrowserConsentDoc({
     storageMode,
     publishesPublicDirectoryListing: Boolean(publishesPublicDirectoryListing),
     permittedNetworkOrigins: [...permittedNetworkOrigins],
+    allowUnpinnedSystemBuiltinBrain: Boolean(allowUnpinnedSystemBuiltinBrain),
     issuedAt: new Date(now).toISOString(),
     expiresAt: new Date(now + ttlMs).toISOString(),
     revoked: false
@@ -4824,12 +13047,16 @@ async function wakeBrowserPillarOs({
   consent,
   storageMode = "session",
   passphrase = null,
-  namespace = "foundation",
+  namespace = "pillar",
   agentName = "browser-citizen",
   kvStore = null,
+  opfsRoot = null,
   agentnetOrigin = AGENTNET_ORIGIN,
   directoryApiOrigin = AGENTNET_DIRECTORY_API_ORIGIN,
   carriers = [...CARRIERS],
+  blePlugin = null,
+  createPeerConnectionImpl = void 0,
+  WebSocketImpl = void 0,
   allowLoopbackInTests = false,
   fetchImpl = globalThis.fetch
 } = {}) {
@@ -4851,6 +13078,12 @@ async function wakeBrowserPillarOs({
     throw new Error("CONSENT_REVOKED: This browser home was previously revoked");
   }
   const revokePending = persistedRevoke === "pending";
+  if (revokePending) {
+    try {
+      await forgetStoredWeights({ storageRoot: opfsRoot });
+    } catch {
+    }
+  }
   const readVault = async () => {
     const raw = storageMode === "encrypted-local" ? await store.get("pillar-os:vault") : null;
     return raw ? openBrowserVaultRecord(JSON.parse(raw), passphrase) : null;
@@ -4887,8 +13120,9 @@ async function wakeBrowserPillarOs({
       }
     }
     if (opened) {
+      const openedNs = opened.namespace ?? (typeof opened.uuaid === "string" && opened.uuaid.startsWith("uuaid:") ? opened.uuaid.split(":")[1] : null) ?? namespace;
       identity = identityFromSeed(hexToBytes(opened.seedHex), {
-        namespace: opened.namespace ?? namespace,
+        namespace: openedNs,
         objectType: "agent"
       });
       firstBoot = false;
@@ -4896,6 +13130,7 @@ async function wakeBrowserPillarOs({
       hasDirectoryListing = Boolean(opened.hasDirectoryListing);
       vaultRecord = {
         ...opened,
+        namespace: openedNs,
         uuaid: identity.uuaid,
         generation,
         hasDirectoryListing,
@@ -4916,14 +13151,41 @@ async function wakeBrowserPillarOs({
     allowLoopbackInTests,
     fetchImpl
   });
+  const rawMesh = createPillarMeshNode({
+    identity,
+    blePlugin,
+    permittedOrigins: consent.permittedNetworkOrigins,
+    fetchImpl,
+    allowLoopbackInTests,
+    ...createPeerConnectionImpl ? { createPeerConnectionImpl } : {},
+    ...WebSocketImpl ? { WebSocketImpl } : {}
+  });
   let active = !revokePending;
   const assertActive = async () => {
     const revState = await store.get("pillar-os:consent-revoked");
     if (!active || revState) {
       active = false;
+      if (rawMesh.status().running) {
+        await rawMesh.stop();
+      }
       throw new Error("CONSENT_REVOKED: Browser citizen home has been closed or revoked");
     }
   };
+  let revokeWatch = null;
+  const watchRevokeSoon = () => setTimeout(watchRevoke, 0);
+  function watchRevoke() {
+    if (revokeWatch) return;
+    revokeWatch = setInterval(() => {
+      if (!rawMesh.status().running) {
+        clearInterval(revokeWatch);
+        revokeWatch = null;
+        return;
+      }
+      assertActive().catch(() => {
+      });
+    }, 1e3);
+    revokeWatch.unref?.();
+  }
   async function noteListing(listed) {
     hasDirectoryListing = listed;
     const current = await readVault();
@@ -4932,6 +13194,75 @@ async function wakeBrowserPillarOs({
     vaultRecord = { ...current, generation, hasDirectoryListing: listed };
     await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
   }
+  function assertBrowserWebCryptoForMesh() {
+    if (!globalThis.crypto?.subtle) {
+      throw new Error(
+        "BROWSER_SECURE_CONTEXT_REQUIRED: Pillar Mesh requires WebCrypto (crypto.subtle) over HTTPS, localhost/127.0.0.1, or a native Capacitor origin."
+      );
+    }
+  }
+  const mesh = Object.freeze({
+    ...rawMesh,
+    get router() {
+      return rawMesh.router;
+    },
+    attachCustomLink: (link) => {
+      if (!active) throw new Error("CONSENT_REVOKED: Browser citizen home has been closed or revoked");
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.attachCustomLink(link);
+    },
+    start: async (opts2) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      const st = await rawMesh.start(opts2);
+      watchRevoke();
+      return st;
+    },
+    connectWebBluetoothPeer: async (opts2) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      watchRevokeSoon();
+      return rawMesh.connectWebBluetoothPeer(opts2);
+    },
+    connectWifiHub: async (target, opts2) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      watchRevokeSoon();
+      return rawMesh.connectWifiHub(target, opts2);
+    },
+    connectWifiRtcPeer: async (uuaid) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.connectWifiRtcPeer(uuaid);
+    },
+    createOfflineWifiOffer: async () => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      watchRevokeSoon();
+      return rawMesh.createOfflineWifiOffer();
+    },
+    acceptOfflineWifiOffer: async (code) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      watchRevokeSoon();
+      return rawMesh.acceptOfflineWifiOffer(code);
+    },
+    completeOfflineWifiAnswer: async (sid, code) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.completeOfflineWifiAnswer(sid, code);
+    },
+    deliverEnvelope: async (env, pub, opts2) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.deliverEnvelope(env, pub, opts2);
+    },
+    send: async (opts2) => {
+      await assertActive();
+      assertBrowserWebCryptoForMesh();
+      return rawMesh.send(opts2);
+    }
+  });
   const agentnet = Object.freeze({
     origin: miniBrowser.origin,
     carriers: miniBrowser.carriers,
@@ -4961,11 +13292,74 @@ async function wakeBrowserPillarOs({
     },
     send: async (opts2 = {}) => {
       await assertActive();
-      return miniBrowser.send({ ...opts2, identity });
+      let meshRes = null;
+      const onSealed = async (envelope, publicKeyHex2) => {
+        if (!rawMesh.status().running) return;
+        try {
+          const out = await rawMesh.deliverEnvelope(envelope, publicKeyHex2);
+          meshRes = {
+            ok: out.ok,
+            via: "mesh",
+            envelopeId: envelope.id,
+            recipient: opts2.to,
+            establishedLinks: out.links ?? 0,
+            frameDedupeKey: out.key ?? null,
+            carriedInCourier: out.ok,
+            error: out.error ?? null
+          };
+        } catch (err) {
+          meshRes = { ok: false, via: "mesh", error: err?.message ?? String(err) };
+        }
+      };
+      try {
+        const carrierRes = await miniBrowser.send({ ...opts2, identity, onSealed });
+        return { ...carrierRes, mesh: meshRes };
+      } catch (carrierErr) {
+        if (meshRes?.ok) {
+          return {
+            ok: true,
+            envelopeId: meshRes.envelopeId,
+            recipient: opts2.to,
+            carrier: "mesh",
+            via: "mesh",
+            seq: null,
+            sha: meshRes.frameDedupeKey,
+            mesh: meshRes,
+            carrierOfflineReason: carrierErr?.message ?? String(carrierErr)
+          };
+        }
+        throw carrierErr;
+      }
     },
     inbox: async (opts2 = {}) => {
       await assertActive();
-      return miniBrowser.inbox({ ...opts2, identity });
+      const meshMessages = rawMesh.status().running ? rawMesh.inbox().messages : [];
+      try {
+        const carrierInbox = await miniBrowser.inbox({ ...opts2, identity });
+        const seen = new Set(carrierInbox.messages.map((m) => m.id));
+        const merged = [...carrierInbox.messages];
+        for (const mm of meshMessages) {
+          if (!seen.has(mm.id)) {
+            seen.add(mm.id);
+            merged.push(mm);
+          }
+        }
+        return { ...carrierInbox, messages: merged, meshCount: meshMessages.length };
+      } catch (carrierErr) {
+        if (rawMesh.status().running) {
+          return {
+            ok: true,
+            carrier: "mesh",
+            nextSeq: opts2.since ?? 0,
+            messages: meshMessages,
+            meshCount: meshMessages.length,
+            droppedCount: 0,
+            dropped: [],
+            carrierOfflineReason: carrierErr?.message ?? String(carrierErr)
+          };
+        }
+        throw carrierErr;
+      }
     },
     publishListing: async (opts2 = {}) => {
       await assertActive();
@@ -4981,9 +13375,119 @@ async function wakeBrowserPillarOs({
       return res;
     }
   });
+  const publicUuaid = identity.uuaid;
+  const publicKeyHex = identity.publicKeyHex;
+  const brainSlot = createBrowserBrainSlot();
+  let brainLeaseServer = null;
+  const brainSigner = Object.freeze({
+    uuaid: publicUuaid,
+    publicKeyHex,
+    get seedHex() {
+      throw new Error("BRAIN_SEED_ACCESS_FORBIDDEN: Brain closure never exposes seedHex");
+    },
+    async signDomain(domain, body) {
+      if (!ALLOWED_BRAIN_SIGN_DOMAINS.includes(domain)) {
+        throw new Error(`BRAIN_SIGN_DOMAIN_FORBIDDEN: Domain '${domain}' is outside ALLOWED_BRAIN_SIGN_DOMAINS`);
+      }
+      await assertActive();
+      if (!identity) {
+        throw new Error("CONSENT_REVOKED: Browser citizen home has been closed or revoked");
+      }
+      return signBytes(identity.seedHex.toLowerCase(), formatDomainSigningBytes(domain, body));
+    }
+  });
+  const brain = Object.freeze({
+    async attach(backend) {
+      await assertActive();
+      brainSlot.fill(backend);
+      return brainSlot.describe();
+    },
+    async status() {
+      await assertActive();
+      return brainSlot.describe();
+    },
+    async think(params = {}) {
+      await assertActive();
+      return brainSlot.think(params);
+    },
+    async decide(params = {}) {
+      await assertActive();
+      return brainSlot.decide(params);
+    },
+    async firstThought(opts2 = {}) {
+      await assertActive();
+      return brainSlot.signFirstThought({
+        ...opts2,
+        identity: brainSigner,
+        allowUnpinnedSystemBuiltinBrain: Boolean(
+          consent.allowUnpinnedSystemBuiltinBrain === true && opts2.allowUnpinnedSystemBuiltinBrain !== false
+        )
+      });
+    },
+    async configureLeaseServer({
+      allowLessees = [],
+      enabled = false,
+      perPeerPerMinute = 6,
+      maxLifeMs = 12e4,
+      maxTokens = 512
+    } = {}) {
+      await assertActive();
+      if (brainLeaseServer) {
+        brainLeaseServer.stop();
+        brainLeaseServer = null;
+      }
+      brainLeaseServer = createBrainLeaseServer({
+        mesh,
+        providerIdentity: brainSigner,
+        floorBrain: brainSlot.asFloorBrain({ maxTokens }),
+        allowLessees,
+        enabled,
+        perPeerPerMinute,
+        maxLifeMs,
+        maxTokens
+      });
+      return brainLeaseServer.stats();
+    },
+    async leaseFromPeer({ to, toPublicKey = null, prompt, task = "first-thought", maxTokens = 128, timeoutMs = 3e4 }) {
+      await assertActive();
+      return leaseBrainOverMesh({
+        mesh,
+        requesterIdentity: brainSigner,
+        to,
+        toPublicKey,
+        prompt,
+        task,
+        maxTokens,
+        timeoutMs
+      });
+    },
+    signDomain: brainSigner.signDomain,
+    async close() {
+      if (brainLeaseServer) {
+        brainLeaseServer.stop();
+        brainLeaseServer = null;
+      }
+      await brainSlot.close();
+    }
+  });
   async function revoke({ withdrawPublicListing = null } = {}) {
     if (!identity) throw new Error("CONSENT_REVOKED: this browser home was already revoked");
     active = false;
+    if (brainLeaseServer) {
+      brainLeaseServer.stop();
+      brainLeaseServer = null;
+    }
+    await rawMesh.stop();
+    try {
+      await brainSlot.close();
+    } catch {
+    }
+    let weightsWiped = false;
+    try {
+      weightsWiped = Boolean(await forgetStoredWeights({ storageRoot: opfsRoot }));
+    } catch {
+      weightsWiped = false;
+    }
     if (await store.get("pillar-os:consent-revoked") !== "true") {
       await store.set("pillar-os:consent-revoked", "pending");
     }
@@ -5008,13 +13512,12 @@ async function wakeBrowserPillarOs({
     return {
       ok: shouldWithdraw ? directoryRemoved : true,
       revoked: true,
+      weightsWiped,
       directoryRemoved,
       listingMayRemainPublic: Boolean(shouldWithdraw && !directoryRemoved),
       reason: withdrawError
     };
   }
-  const publicUuaid = identity.uuaid;
-  const publicKeyHex = identity.publicKeyHex;
   return Object.freeze({
     ok: true,
     mode: "browser",
@@ -5023,12 +13526,37 @@ async function wakeBrowserPillarOs({
     firstBoot,
     uuaid: publicUuaid,
     publicKeyHex,
-    namespace,
+    namespace: vaultRecord?.namespace ?? namespace,
     agentName,
     vaultGeneration: generation,
     cardUrl: `${miniBrowser.origin}/#agent=${publicUuaid}`,
     boundaries: BROWSER_RUN_MODE_BOUNDARY,
+    deviceCapabilities: detectDeviceMeshCapabilities(),
     agentnet,
+    mesh,
+    brain,
+    async runBleFirstContactPeer({ hostCode, pairBluetooth = true, timeoutMs = 45e3 } = {}) {
+      await assertActive();
+      if (!rawMesh.status().running) {
+        await mesh.start({ bluetooth: true });
+      }
+      if (pairBluetooth) {
+        await mesh.connectWebBluetoothPeer();
+      }
+      return runFirstContactBlePeerSession({
+        mesh,
+        uuaid: publicUuaid,
+        publicKeyHex,
+        hostCode,
+        displayName: agentName,
+        timeoutMs,
+        signDomain: async (domain, body) => {
+          await assertActive();
+          return signBytes(identity.seedHex.toLowerCase(), utf8ToBytes(`${domain}
+${jcs(body)}`));
+        }
+      });
+    },
     executeLeasedSegmentJob() {
       throw new Error(
         "BOUNDARY_UNAVAILABLE: Leased segment jobs require Linux cgroup v2 + namespaces ('pillar-os boot'); browser mode runs identity, encrypted vault, and agentnet.chat transport only."
@@ -5040,22 +13568,99 @@ async function wakeBrowserPillarOs({
 export {
   AGENTNET_DIRECTORY_API_ORIGIN,
   AGENTNET_ORIGIN,
+  ALLOWED_BRAIN_SIGN_DOMAINS,
+  ALLOWED_FIRST_THOUGHT_MODES,
+  ALLOWED_VOICE_ONLY_TASKS,
+  APPROVED_JUDGE_MODEL_SHA256S,
+  BRAIN_LEASE_RECEIPT_DOMAIN,
+  BRAIN_LEASE_REQUEST_DOMAIN,
+  BRAIN_MANIFEST_SCHEMA,
+  BRAIN_SLOT_PROTOCOL,
   BROWSER_CONSENT_DOMAIN,
   BROWSER_CSP_CONNECT_SRC,
   BROWSER_PBKDF2_ITERATIONS,
   BROWSER_RECOMMENDED_CSP,
   BROWSER_RUN_MODE_BOUNDARY,
   BROWSER_VAULT_DOMAIN,
+  BROWSER_WASM_BRAIN_CSP,
   CARRIERS,
   DEFAULT_AGENTNET_PERMITTED_ORIGINS,
+  FIRST_CONTACT_HOST_CODE_PREFIX,
+  FIRST_CONTACT_LOG_DOMAIN,
+  FIRST_THOUGHT_DOMAIN,
+  FLOOR_JUDGE_BRAIN_ROLE,
+  MAX_BRAIN_LEASE_CLOCK_SKEW_MS,
+  MAX_BRAIN_LEASE_LIFE_MS,
+  MAX_BRAIN_LEASE_OUTPUT_BYTES,
+  MAX_BRAIN_LEASE_PROMPT_BYTES,
+  MAX_BRAIN_LEASE_RATE_PEERS,
+  MAX_BRAIN_LEASE_SEEN_IDS,
+  MAX_BRAIN_LEASE_TOKENS,
+  MESH_CHARACTERISTIC_UUID,
+  MESH_MEMORY_CONTRACT,
+  MESH_PROTOCOL_VERSION,
+  MESH_SERVICE_UUID,
+  PEER_JOB_RECEIPT_DOMAIN,
+  READING_ENTRY_DOMAIN,
+  VOICE_ONLY_BRAIN_ROLE,
+  WIFI_MESH_HTTP_PATH,
+  WIFI_MESH_MULTICAST_GROUP,
+  WIFI_MESH_UDP_PORT,
+  assertBrainCanJudge,
+  assertBrainManifest,
+  consultFrontierBrain,
   createAgentNetMiniBrowser,
+  createBrainLeaseRequest,
+  createBrainLeaseServer,
+  createBrowserBrainSlot,
   createBrowserConsentDoc,
+  createBuiltInBackend,
   createIndexedDbKvStore,
+  createLocalFloorBrain,
   createMemoryKvStore,
+  createMemoryLinkPair,
+  createPillarMeshNode,
+  createReadingBoard,
+  createSignedFirstThought,
+  createSignedReadingEntry,
+  createWllamaFloorBackend,
+  derivePeerReportedHostCount,
+  deriveVerifiedHostCount,
+  detectDeviceMeshCapabilities,
+  detectPeerRuntimeInfo,
+  extractPinnedModelSha256,
   extractStrippedAgentPage,
+  fillOrLeaseBrainAndSignFirstThought,
+  forgetStoredWeights,
+  formatDomainSigningBytes,
+  formatFirstContactHostCode,
+  formatPinnedBrainModelId,
+  fulfillBrainLeaseSegment,
+  inspectVerifiedBrowserBackend,
+  inspectVerifiedWeightsFile,
+  isApprovedJudgeModelId,
+  isDecisionBrainTask,
+  isVoiceOnlyModelId,
+  isVoiceOnlyTaskAllowed,
+  leaseBrainOverMesh,
+  obtainVerifiedWeights,
   openBrowserVaultRecord,
+  parseFirstContactHostCode,
+  probeBuiltInModel,
+  resolveBrainCapability,
+  resolveSafeWeightsUrl,
+  runFirstContactBlePeerSession,
   sanitizeInboundAgentMessage,
   sealBrowserVaultRecord,
+  sha256Bytes,
+  stripThinking2 as stripThinking,
   verifyAgentNetTransportKey,
+  verifyBrainLeaseReceipt,
+  verifyBrainLeaseRequest,
+  verifyFirstContactLogPortable,
+  verifyFirstThought,
+  verifyPortableDomainDoc,
+  verifyPortableVirginBundle,
+  verifyReadingEntry,
   wakeBrowserPillarOs
 };

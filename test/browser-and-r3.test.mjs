@@ -327,7 +327,8 @@ test("Browser runtime & static bundle enforce zero-node imports, strict CSP, PBK
       allowLoopbackInTests: true,
     });
     assert.equal(home1.firstBoot, true);
-    assert.match(home1.uuaid, /^uuaid:foundation:agent:/);
+    assert.equal(home1.namespace, "pillar");
+    assert.match(home1.uuaid, /^uuaid:pillar:agent:/);
     assert.throws(() => home1.executeLeasedSegmentJob(), /BOUNDARY_UNAVAILABLE/);
 
     // Raw stored vault never contains plaintext seed or wrong-passphrase access
@@ -403,7 +404,36 @@ test("Browser runtime & static bundle enforce zero-node imports, strict CSP, PBK
       allowLoopbackInTests: true,
     });
     assert.equal(home2.firstBoot, false);
+    assert.equal(home2.namespace, "pillar");
     assert.equal(home2.uuaid, home1.uuaid);
+
+    // Legacy 0.1.0 encrypted-local vault born as uuaid:foundation:agent:... preserves its exact identity on reload
+    const legacyKv = createMemoryKvStore();
+    const legacyHome1 = await wakeBrowserPillarOs({
+      consent: consent1,
+      storageMode: "encrypted-local",
+      passphrase: pass,
+      namespace: "foundation",
+      kvStore: legacyKv,
+      agentnetOrigin: stack.origin,
+      directoryApiOrigin: stack.origin,
+      carriers: [stack.origin],
+      allowLoopbackInTests: true,
+    });
+    assert.match(legacyHome1.uuaid, /^uuaid:foundation:agent:/);
+    const legacyHome2 = await wakeBrowserPillarOs({
+      consent: consent1,
+      storageMode: "encrypted-local",
+      passphrase: pass,
+      kvStore: legacyKv,
+      agentnetOrigin: stack.origin,
+      directoryApiOrigin: stack.origin,
+      carriers: [stack.origin],
+      allowLoopbackInTests: true,
+    });
+    assert.equal(legacyHome2.firstBoot, false);
+    assert.equal(legacyHome2.namespace, "foundation");
+    assert.equal(legacyHome2.uuaid, legacyHome1.uuaid);
 
     // Peer sends E2E encrypted Pillar envelope to browser citizen; browser citizen decrypts & sanitizes it!
     const peerMini = createAgentNetMiniBrowser({
@@ -865,6 +895,42 @@ test("V1 R2-1..R2-4 & RedTeam-2 N1..N7 regressions hold cleanly", async () => {
     const committed = lockVault.commit("0123456789abcdef0123456789abcdef", { uuaid: "uuaid:pillar:agent:test" });
     assert.equal(committed.generation, 1);
     lockVault.closeAndWipeMount();
+
+    // 6. V1 F2: plain-HTTP LAN browser (crypto.subtle === undefined) refuses mesh start/send cleanly
+    //    with BROWSER_SECURE_CONTEXT_REQUIRED instead of crashing on undefined.importKey, and devices omits Wi-Fi HTTP
+    const devOut = await runCliAsync(["devices"]);
+    assert.equal(devOut.status, 0, devOut.stderr);
+    assert.equal(/Wi-Fi HTTP\b/.test(devOut.stdout), false, "Browser device lines must not claim plain Wi-Fi HTTP mesh");
+
+    const origCryptoDesc = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+    try {
+      const noSubtleCrypto = {
+        getRandomValues: (arr) => globalThis.crypto.getRandomValues.call(origCryptoDesc.value, arr),
+        subtle: undefined,
+      };
+      Object.defineProperty(globalThis, "crypto", { value: noSubtleCrypto, configurable: true });
+      const insecureHome = await wakeBrowserPillarOs({
+        consent: createBrowserConsentDoc({ storageMode: "session", confirmationText: "WAKE" }),
+      });
+      assert.match(insecureHome.uuaid, /^uuaid:pillar:agent:/);
+      await assert.rejects(() => insecureHome.mesh.start(), /BROWSER_SECURE_CONTEXT_REQUIRED/);
+      await assert.rejects(
+        () => insecureHome.mesh.send({ to: insecureHome.uuaid, body: "hi" }),
+        /BROWSER_SECURE_CONTEXT_REQUIRED/,
+      );
+      await insecureHome.revoke({ withdrawPublicListing: false });
+    } finally {
+      if (origCryptoDesc) Object.defineProperty(globalThis, "crypto", origCryptoDesc);
+    }
+
+    // 7. V1 F3 / RedTeam-2 G2: revokePillarOs unconditionally deletes <state>/mesh-inbox.jsonl (& .tmp)
+    const inboxState = join(tmp, "inbox-revoke-state");
+    mkdirSync(inboxState, { recursive: true, mode: 0o700 });
+    writeFileSync(join(inboxState, "mesh-inbox.jsonl"), '{"secret":"plaintext-msg"}\n', { mode: 0o600 });
+    writeFileSync(join(inboxState, "mesh-inbox.jsonl.tmp"), '{"secret":"tmp-msg"}\n', { mode: 0o600 });
+    await revokePillarOs({ stateDir: inboxState });
+    assert.equal(existsSync(join(inboxState, "mesh-inbox.jsonl")), false);
+    assert.equal(existsSync(join(inboxState, "mesh-inbox.jsonl.tmp")), false);
   } finally {
     await sqA.close();
     await sqB.close();

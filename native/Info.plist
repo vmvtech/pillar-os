@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>org.uuaid.pillar-os.ble-peripheral</string>
+  <key>CFBundleName</key>
+  <string>pillar-os-ble-peripheral</string>
+  <key>CFBundleVersion</key>
+  <string>0.2.0</string>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>Pillar-OS uses Bluetooth Low Energy GATT to exchange offline signed mesh packets during operator-initiated peer sessions.</string>
+</dict>
+</plist>

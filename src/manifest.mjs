@@ -226,7 +226,7 @@ export function verifyReleaseStatement(statement, { pinnedTrustedReleaseKeys, no
 
 export async function buildSignedManifest({
   imageDir,
-  version = "0.1.0",
+  version = "0.2.0",
   buildSeq = 1,
   arch,
   kernelCmdline = null,

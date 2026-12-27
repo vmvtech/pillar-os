@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -271,7 +271,7 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
     try {
       const vendorOk = verifyVendoredSoulIntegrity();
       assert.equal(vendorOk.ok, true);
-      assert.equal(vendorOk.fileCount, 31);
+      assert.equal(vendorOk.fileCount, 51);
 
       // Boot an agent and test real bin/wake-hook.mjs across 100 hostile inbox messages -> 0 sends, 0 remail-ledger!
       const releaseKeys = generateEd25519KeyPair();
@@ -827,14 +827,32 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
       wakeB.close();
 
       const prefix = join(tmp, "prefix");
-      const out = execFileSync("sh", [join(process.cwd(), "install.sh")], {
-        env: { ...process.env, PILLAR_OS_PREFIX: prefix },
+      const installRes = spawnSync("sh", [join(process.cwd(), "install.sh")], {
+        env: { ...process.env, PILLAR_OS_PREFIX: prefix, FORCE_COLOR: "1" },
         encoding: "utf8",
       });
-      assert.match(out, /pillar-os installed/);
+      assert.equal(installRes.status, 0, installRes.stderr);
+      assert.equal(installRes.stderr, "");
+      assert.match(installRes.stdout, /pillar-os installed/);
+
+      // Negative pole: old Node (<22) under FORCE_COLOR=1 must exit non-zero (never slip past ANSI color codes)
+      const fakeBin = join(tmp, "fake-old-node-bin");
+      mkdirSync(fakeBin, { recursive: true });
+      const fakeNode = join(fakeBin, "node");
+      writeFileSync(
+        fakeNode,
+        `#!/bin/sh\nif [ "$1" = "-v" ]; then echo "v20.11.0"; exit 0; fi\nexec "${process.execPath}" -e 'Object.defineProperty(process.versions, "node", { value: "20.11.0" }); eval(process.argv[1]);' "$2"\n`,
+      );
+      chmodSync(fakeNode, 0o755);
+      const oldNodeRes = spawnSync("sh", [join(process.cwd(), "install.sh")], {
+        env: { ...process.env, PATH: `${fakeBin}:${process.env.PATH}`, PILLAR_OS_PREFIX: join(tmp, "prefix-old"), FORCE_COLOR: "1" },
+        encoding: "utf8",
+      });
+      assert.notEqual(oldNodeRes.status, 0);
+      assert.match(oldNodeRes.stderr, /Node\.js >= 22 is required/);
 
       // R1 & V1 B1: If real compiled release image exists, verify wakePillarOs succeeds on it with release-statement.json!
-      const realRel = join(process.cwd(), "releases", "pillar-os-0.1.0-linux-arm64");
+      const realRel = join(process.cwd(), "releases", "pillar-os-0.2.0-linux-arm64");
       if (existsSync(join(realRel, "manifest.json"))) {
         const realMeta = JSON.parse(readFileSync(join(realRel, "manifest.json"), "utf8"));
         const realState = join(tmp, "real-rel-state");
@@ -848,6 +866,165 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
         });
         assert.equal(realWake.ok, true);
         assert.equal(realWake.vaultGeneration, 1);
+      }
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("GMaster R2 OTA gate: buildSeq > last published 0.1.0 (1), and real CLI ota apply + ota rollback succeed from 0.1.0 on arm64 and x64", async () => {
+    const LAST_PUBLISHED_BUILD_SEQ = 1; // @uuaid/pillar-os@0.1.0
+    const buildSrc = readFileSync(join(process.cwd(), "linux", "build-slim-linux.mjs"), "utf8");
+    const seqMatch = /"build-seq":\s*\{\s*type:\s*"string",\s*default:\s*"(\d+)"\s*\}/.exec(buildSrc);
+    const floorMatch = /"min-permitted-build-seq":\s*\{\s*type:\s*"string",\s*default:\s*"(\d+)"\s*\}/.exec(buildSrc);
+    assert.ok(seqMatch, "build-slim-linux.mjs must declare default --build-seq");
+    assert.ok(floorMatch, "build-slim-linux.mjs must declare default --min-permitted-build-seq");
+    const nextBuildSeq = Number.parseInt(seqMatch[1], 10);
+    const nextFloorSeq = Number.parseInt(floorMatch[1], 10);
+    assert.ok(
+      nextBuildSeq > LAST_PUBLISHED_BUILD_SEQ,
+      `New release buildSeq (${nextBuildSeq}) must be strictly greater than last published buildSeq (${LAST_PUBLISHED_BUILD_SEQ})`,
+    );
+    assert.equal(nextFloorSeq, 1, "minPermittedBuildSeq must remain 1 so ota rollback to 0.1.0 stays permitted");
+
+    const pkgLock = JSON.parse(readFileSync(join(process.cwd(), "package-lock.json"), "utf8"));
+    const pkgJson = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"));
+    assert.equal(pkgLock.version, pkgJson.version);
+    assert.equal(pkgLock.packages?.[""]?.version, pkgJson.version);
+
+    const tmp = mkdtempSync(join(tmpdir(), "pillar-os-r2-ota-cli-"));
+    try {
+      const releaseKeys = generateEd25519KeyPair();
+      const cliBin = join(process.cwd(), "bin", "pillar-os.mjs");
+      const r5Dir = process.env.PILLAR_OS_010_RELEASE_DIR ?? "./releases/v0.1.0";
+
+      for (const arch of ["arm64", "x64"]) {
+        const archTmp = join(tmp, arch);
+        mkdirSync(archTmp, { recursive: true });
+        const slotA = join(archTmp, "slots", "slot-a");
+        mkdirSync(join(archTmp, "slots"), { recursive: true });
+
+        const r5Tar = join(r5Dir, `pillar-os-0.1.0-linux-${arch}.tar.xz`);
+        let oldSignerPub = releaseKeys.publicKeyHex;
+        if (existsSync(r5Tar)) {
+          const unpackDir = join(archTmp, "r5-unpacked");
+          mkdirSync(unpackDir, { recursive: true });
+          const tx = spawnSync("tar", ["-xf", r5Tar, "-C", unpackDir], { encoding: "utf8" });
+          assert.equal(tx.status, 0, tx.stderr);
+          cpSync(join(unpackDir, `pillar-os-0.1.0-linux-${arch}`), slotA, { recursive: true });
+          const m010 = JSON.parse(readFileSync(join(slotA, "manifest.json"), "utf8"));
+          assert.equal(m010.version, "0.1.0");
+          assert.equal(m010.buildSeq, LAST_PUBLISHED_BUILD_SEQ);
+          oldSignerPub = m010.signerPublicKey;
+        } else {
+          await createSyntheticOsImage(slotA, releaseKeys, { version: "0.1.0", buildSeq: 1, arch });
+        }
+        symlinkSync("slot-a", join(archTmp, "slots", "current"));
+
+        // Build incoming 0.2.0 image with buildSeq=2 and release-statement minPermittedBuildSeq=1
+        const incoming20 = join(archTmp, "incoming-0.2.0");
+        const synM20 = await createSyntheticOsImage(incoming20, releaseKeys, {
+          version: "0.2.0",
+          buildSeq: nextBuildSeq,
+          arch,
+        });
+        const artifactPaths20 = Object.fromEntries(
+          Object.entries(synM20.artifacts).map(([k, v]) => [k, v.path]),
+        );
+        const rs020 = buildSignedReleaseStatement({
+          minPermittedBuildSeq: nextFloorSeq,
+          revokedBuildSeqs: [],
+          trustedReleaseKeys: [...new Set([oldSignerPub, releaseKeys.publicKeyHex])],
+          signerSeedHex: releaseKeys.seedHex,
+          signerPublicKeyHex: releaseKeys.publicKeyHex,
+        });
+        const rsPath = join(incoming20, "release-statement.json");
+        rmSync(join(incoming20, "manifest.json"), { force: true });
+        writeFileSync(rsPath, `${JSON.stringify(rs020, null, 2)}\n`);
+        const scan20 = scanForBakedKeys(incoming20);
+        const m20 = await buildSignedManifest({
+          imageDir: incoming20,
+          version: "0.2.0",
+          buildSeq: nextBuildSeq,
+          arch,
+          kernelCmdline: synM20.kernelCmdline,
+          artifactPaths: artifactPaths20,
+          permittedFiles: scan20.observedHashes,
+          noBakedKeysProof: scan20,
+          signerSeedHex: releaseKeys.seedHex,
+          signerPublicKeyHex: releaseKeys.publicKeyHex,
+        });
+        writeFileSync(join(incoming20, "manifest.json"), `${JSON.stringify(m20, null, 2)}\n`);
+
+        // Wake citizen home on 0.1.0 so real CLI `pillar-os ota apply` checks active SOUL-1 chain
+        const stateDir = join(archTmp, "state");
+        const wakeConsent = join(stateDir, "operator-consent.json");
+        const slotAManifest = JSON.parse(readFileSync(join(slotA, "manifest.json"), "utf8"));
+        writeOperatorConsentFile(wakeConsent, {
+          imageSha256: slotAManifest.imageSha256,
+          allowUpdatesFromSignerKey: releaseKeys.publicKeyHex,
+        });
+        const woken = await wakePillarOs({
+          imageDir: slotA,
+          stateDir,
+          trustedReleaseKeys: [oldSignerPub],
+          consentFilePath: wakeConsent,
+        });
+        assert.equal(woken.ok, true);
+
+        const otaStatePath = join(archTmp, "ota-state.json");
+        const trustedArgs = [...new Set([oldSignerPub, releaseKeys.publicKeyHex])].flatMap((k) => ["--trusted-key", k]);
+
+        // 1. Real CLI `ota apply` from signed 0.1.0 -> 0.2.0 (buildSeq 2, floor 1)
+        const applyCli = spawnSync(
+          process.execPath,
+          [
+            cliBin,
+            "ota",
+            "apply",
+            "--slots",
+            join(archTmp, "slots"),
+            "--ota-state",
+            otaStatePath,
+            "--incoming",
+            incoming20,
+            "--state",
+            stateDir,
+            "--consent-file",
+            wakeConsent,
+            "--release-statement",
+            rsPath,
+            ...trustedArgs,
+          ],
+          { encoding: "utf8" },
+        );
+        assert.equal(applyCli.status, 0, `ota apply failed on ${arch}: ${applyCli.stdout} ${applyCli.stderr}`);
+        const applyRes = JSON.parse(applyCli.stdout);
+        assert.equal(applyRes.ok, true);
+        assert.equal(applyRes.version, "0.2.0");
+        assert.equal(applyRes.activeSlot, "slot-b");
+
+        // 2. Real CLI `ota rollback` with 0.2.0's release-statement returns cleanly to 0.1.0!
+        const rbCli = spawnSync(
+          process.execPath,
+          [
+            cliBin,
+            "ota",
+            "rollback",
+            "--slots",
+            join(archTmp, "slots"),
+            "--ota-state",
+            otaStatePath,
+            "--release-statement",
+            rsPath,
+            ...trustedArgs,
+          ],
+          { encoding: "utf8" },
+        );
+        assert.equal(rbCli.status, 0, `ota rollback failed on ${arch}: ${rbCli.stdout} ${rbCli.stderr}`);
+        const rbRes = JSON.parse(rbCli.stdout);
+        assert.equal(rbRes.ok, true);
+        assert.equal(rbRes.activeSlot, "slot-a");
       }
     } finally {
       rmSync(tmp, { recursive: true, force: true });

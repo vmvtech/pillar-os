@@ -21,8 +21,7 @@ command -v node >/dev/null 2>&1 || {
   exit 1
 }
 
-NODE_MAJOR="$(node -p 'Number(process.versions.node.split(".")[0])')"
-if [ "$NODE_MAJOR" -lt 22 ]; then
+if ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)'; then
   echo "pillar-os install: Node.js >= 22 is required (found $(node -v))." >&2
   exit 1
 fi
@@ -30,7 +29,7 @@ fi
 mkdir -p "$SHARE_DIR" "$BIN_DIR"
 chmod 0700 "$SHARE_DIR"
 
-for item in package.json LICENSE README.md bin src linux browser host-body; do
+for item in package.json LICENSE README.md bin src linux native browser host-body; do
   if [ -e "$SRC_DIR/$item" ]; then
     rm -rf "$SHARE_DIR/$item"
     cp -R "$SRC_DIR/$item" "$SHARE_DIR/$item"
