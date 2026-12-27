@@ -183,21 +183,37 @@ export function assertBrainCanJudge({
   return cap;
 }
 
-const SECRET_LEAK_PATTERNS = [
+export const SECRET_LEAK_PATTERNS = Object.freeze([
   /-----BEGIN (?:PRIVATE|OPENSSH PRIVATE|RSA PRIVATE|EC PRIVATE) KEY-----/i,
   /\b[0-9a-f]{64}\b/i, // 32-byte raw hex seed / private key guard on frontier egress
   /"ciphertext"\s*:\s*"[A-Za-z0-9+/=]{24,}"/,
-];
+]);
 
 function sha256Utf8Hex(text) {
   return bytesToHex(sha256Bytes(utf8ToBytes(String(text))));
 }
 
+function stripThinkingOnce(src) {
+  let out = "";
+  let pos = 0;
+  let open = false;
+  for (const m of src.matchAll(/<(\/?)think(?:ing)?(?:\s[^<>]{0,256})?>/gi)) {
+    if (m[1]) out = open ? out : "";
+    else if (!open) out += src.slice(pos, m.index);
+    open = !m[1];
+    pos = m.index + m[0].length;
+  }
+  return (open ? out : out + src.slice(pos)).trim();
+}
+
+/**
+ * Removes model reasoning: `<think>` / `<thinking>` blocks, everything before a lone closing tag
+ * (some chat templates put the opening tag in the prompt), and an unclosed block up to the end.
+ * Text that builds a new tag out of the removed parts is not a normal reply: it gives "".
+ */
 export function stripThinking(text) {
-  return String(text ?? "")
-    .replace(/<think>[\s\S]*?<\/think>/gi, "")
-    .replace(/<think>[\s\S]*$/i, "")
-    .trim();
+  const once = stripThinkingOnce(String(text ?? ""));
+  return stripThinkingOnce(once) === once ? once : "";
 }
 
 function truncateUtf8Safe(text, maxBytes) {

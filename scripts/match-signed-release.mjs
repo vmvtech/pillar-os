@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * match-signed-release.mjs — Verify that an in-place release-signed Pillar-OS 0.2.0
+ * match-signed-release.mjs — Verify that an in-place release-signed Pillar-OS 0.2.1
  * bundle matches the exact reviewed inner binaries and package tree, differing ONLY
  * in outer Ed25519 release signatures (`manifest.json` + `release-statement.json`).
  *
@@ -19,6 +19,9 @@ import { verifySelfManifest } from "../src/manifest.mjs";
 
 export const TEST_SIGNER_PUBKEY = "bd5b55084499aaeee99c3cb34cb344a3960614655f46ddd494da9cbd7e1672c2";
 export const KNOWN_TEST_SIGNER_PUBKEYS = Object.freeze([
+  "eb725e9b75e16ba021a6517028f31cfb47222fda8707f5e81f91ee56d658fa25",
+  "84696c29d347882510472d5d1857f77bf5ce603143a134fb5ae8d71f7196170e",
+  "a8cb51bd3d3d95e7f64ac6aaa87a98e72fcc726594c6b726be3d9b9696c50da9",
   TEST_SIGNER_PUBKEY,
   "d24c3169754378e3f194f62705ccc309a219b3fc5c7fc22842e2d3e68b0ae45d",
   "637e7bd05212db5222ec497d9f07619a5d3df1cf9078bf06c08a94a017b3773c",
@@ -27,13 +30,15 @@ export const KNOWN_TEST_SIGNER_PUBKEYS = Object.freeze([
   "cc517bb933910796fe7c5f573bddb843a22068d040f882d1085d3b62b2d01f35",
   "fb705a796db5c5d905f7bcd8c429c788fb612b07773066504706175360a1e09e",
   "f0f44c90234c4c5d46a6c74248c753e1b4dbd24198c7a8673cd368cc24633b1d",
+  "c59ff3f1ab6cf7c7132905c452a4f5f6505463bb5bca9902c4c5a6a56e468306",
+  "7c726a33bdb724737cceaff5d028b10a194690aea2bf3436dbbf9d6c841a880d",
 ]);
 
 export const PINNED_REVIEWED_ARCHIVES = {
-  "pillar-os-0.2.0-linux-arm64.tar.xz": {
-    "archiveSha256": "48277db30c33dc676c5f94449ef5eab78e51483d38269fa2f29db940f6452992",
-    "imageSha256": "9abd515756094984350c219f2b5e3870a5295ecd3410c34c9ed58507b368ae52",
-    "rootfsContentsSha256": "e30bdce1a934f0c6f92961246ef9fca0705fe51185f027680d2b9e7751b270f4",
+  "pillar-os-0.2.1-linux-arm64.tar.xz": {
+    "archiveSha256": "91b2343a091baeec4dd7a1105e6e3e43666a5af1386410252a154f14ea93812a",
+    "imageSha256": "e38c0117feb9e108014202d78cd62546adf0defa28a8c6a9586944d759ae682b",
+    "rootfsContentsSha256": "993b635db8c7ebbd29d98e1e6d002a9972ea2ae96f6141c27ee9df43b3c8a3a9",
     "kernelCmdline": "console=ttyAMA0 rdinit=/init panic=-1 quiet",
     "regularFileCount": 5,
     "binaries": {
@@ -42,19 +47,19 @@ export const PINNED_REVIEWED_ARCHIVES = {
         "size": 11092480
       },
       "boot/initramfs.cpio.xz": {
-        "sha256": "efc498f04ababd77cdba39660ae6df12e91ec3b00edd62364d2d2bc8f84cdffe",
-        "size": 1137624
+        "sha256": "85ed67c9ffe1f116f404a1c0ffe93991a769d704fca040806e064fab252a19ec",
+        "size": 1934012
       },
       "rootfs.squashfs": {
-        "sha256": "2f388fea9285ffab053e6e30390bf941c079eb100078b66357a1493f7951a0e7",
-        "size": 24313856
+        "sha256": "0e2aefab57f4f845629e919d51112c6da8db55126cbf33b577f81c8d0e89c1b0",
+        "size": 24309760
       }
     }
   },
-  "pillar-os-0.2.0-linux-x64.tar.xz": {
-    "archiveSha256": "f3b5ceef930a45493675513704f3dc36697778fcf33462955450abd974938338",
-    "imageSha256": "d81e501e7380d8aa59d3d6942f7eed7af9208f5a750e9f13354911cc742db401",
-    "rootfsContentsSha256": "eb96e3503b1fbed1903988fb251cddc9aba87a1be9b815640056dd67fb7e41f6",
+  "pillar-os-0.2.1-linux-x64.tar.xz": {
+    "archiveSha256": "a49fb42a5e05be405db98809098ad0496ebf5f1512014c2361c047da2346b6ac",
+    "imageSha256": "b40425f0f0b94373c4b1a65714ede537bc227f294178475f507438972e40176f",
+    "rootfsContentsSha256": "935fc7ae87083d3d75954057366ad694ff105a52452f9065074669284b23f2e2",
     "kernelCmdline": "console=ttyS0 rdinit=/init panic=-1 quiet",
     "regularFileCount": 5,
     "binaries": {
@@ -63,23 +68,23 @@ export const PINNED_REVIEWED_ARCHIVES = {
         "size": 13533696
       },
       "boot/initramfs.cpio.xz": {
-        "sha256": "a40c8a02970a55e2ef58c1f9ac59bad29eeca2630959331416db0181c90f96dc",
-        "size": 1321996
+        "sha256": "ef65a1bb2980280ab8b97418fb6db4d803222bc51962f4f2a360e5ffd8dc5296",
+        "size": 2155348
       },
       "rootfs.squashfs": {
-        "sha256": "aaef0e40da1dfe6e75f590116e2004c51030dd571f9931638b3c12029aa709f8",
-        "size": 25460736
+        "sha256": "7fed34e6266cd526bbde2037b2806eb38c681564f8f30b8ea3eb3ad752f8d466",
+        "size": 25497600
       }
     }
   },
-  "uuaid-pillar-os-0.2.0.tgz": {
-    "archiveSha256": "5d6e8d0219a3dd54a19cb000f81a7d2597bb9e92c8d07b44856ab0412c5317d8",
-    "imageSha256": "f4749bb1c80960d25ea73cecacc5e39aa045ba138dc76ea996834901afd08f1e",
-    "regularFileCount": 94,
-    "nonSignatureTreeSha256": "b9e7fa7cc648adb5b23b3a14e4dddc8786b90e8d858d3b3172af209cf416dffc",
+  "uuaid-pillar-os-0.2.1.tgz": {
+    "archiveSha256": "c7db4d06ee730927fb4a7e26f169c81d83616677e19486e83060329826998fea",
+    "imageSha256": "58da83f22a04e61eea9642d7da1c028e6b7abe48c8f31e19128530cd3c134581",
+    "regularFileCount": 98,
+    "nonSignatureTreeSha256": "27feda789fc6c277f702a7d48dfc6418af8bfa9246f8d0db78e707f5c533c418",
     "binaries": {
       "rootfs-marker": {
-        "sha256": "114f1f932bcb53bf43ff2456f3da4991a06325d7726c996dea7cd65a953ea277",
+        "sha256": "ea1624e8caa25692cd08838820a5a6e00b9bf3e1c75f2ab0408614e03f58a848",
         "size": 32
       }
     }
@@ -122,29 +127,68 @@ function runTar(...args) {
   return r.stdout;
 }
 
-function tarTailIsAllZero(archivePath) {
-  const tar = archivePath.endsWith(".tgz")
-    ? gunzipSync(readFileSync(archivePath))
-    : execFileSync("xz", ["-dc", archivePath], { maxBuffer: 1 << 28 });
-  if (tar.length < 1024 || tar.length % 512 !== 0) return false;
+/**
+ * Reads the raw ustar headers without `tar`. macOS `tar` and the npm unpacker disagree on hidden
+ * records, long-name and PAX headers, and `._` (AppleDouble) names, so the gate accepts only what
+ * both read in the same way: plain files and empty directories, each name once, then zeros to the end.
+ */
+export function readStrictTarEntries(tar) {
+  const bad = (reason) => ({ ok: false, reason, entries: [] });
+  if (tar.length < 1024 || tar.length % 512 !== 0) return bad("size is not a whole number of tar blocks");
+  const field = (h, from, to) => h.subarray(from, to).toString("latin1").replace(/\0[\s\S]*$/, "");
+  const octal = (h, from, to) => {
+    const t = field(h, from, to).trim();
+    return /^[0-7]+$/.test(t) ? Number.parseInt(t, 8) : null;
+  };
+  const entries = [];
+  const seen = new Set();
   let p = 0;
   while (p + 512 <= tar.length) {
     const h = tar.subarray(p, p + 512);
     if (h.every((b) => b === 0)) {
-      return tar.subarray(p).every((b) => b === 0);
+      if (!tar.subarray(p).every((b) => b === 0)) {
+        return bad("non-zero trailing data or hidden tar records after first zero EOF block (RedTeam-2 G1)");
+      }
+      return { ok: true, reason: null, entries };
     }
-    const sizeOctal = h.subarray(124, 136).toString("latin1").replace(/\0.*$/, "").trim() || "0";
-    if (!/^[0-7]+$/.test(sizeOctal)) return false;
-    const size = Number.parseInt(sizeOctal, 8);
-    if (!Number.isFinite(size) || size < 0) return false;
+    const type = String.fromCharCode(h[156]);
+    const prefix = field(h, 345, 500);
+    const name = `${prefix ? `${prefix}/` : ""}${field(h, 0, 100)}`;
+    const mode = octal(h, 100, 108);
+    const size = octal(h, 124, 136);
+    if (h.subarray(257, 263).toString("latin1") !== "ustar\0") return bad(`not a ustar header at '${name}'`);
+    if (type !== "0" && type !== "5") return bad(`forbidden raw tar entry type '${type}' at '${name}'`);
+    if (mode === null || size === null || p + 512 + size > tar.length) return bad(`bad mode or size at '${name}'`);
+    let sum = 8 * 32;
+    for (let i = 0; i < 512; i += 1) if (i < 148 || i >= 156) sum += h[i];
+    if (octal(h, 148, 156) !== sum) return bad(`bad header checksum at '${name}'`);
+    if (type === "5" && size !== 0) return bad(`directory with a body at '${name}'`);
+    if (type === "0" && name.endsWith("/")) return bad(`file name ends with '/' at '${name}'`);
+    const clean = name.replace(/\/$/, "");
+    if (!clean || clean.split("/").some((s) => s === "" || s === "." || s === ".." || s.startsWith("._"))) {
+      return bad(`unsafe tar entry name '${name}'`);
+    }
+    const key = clean.toLowerCase();
+    if (seen.has(key)) return bad(`name used twice: '${name}'`);
+    seen.add(key);
+    entries.push(`${type} ${(mode & 0o7777).toString(8)} ${clean}`);
     p += 512 + Math.ceil(size / 512) * 512;
   }
-  return false;
+  return bad("no zero EOF block");
+}
+
+function readRawTar(archivePath) {
+  return archivePath.endsWith(".tgz")
+    ? gunzipSync(readFileSync(archivePath))
+    : execFileSync("xz", ["-dc", archivePath], { maxBuffer: 1 << 28 });
 }
 
 function listArchiveEntries(archivePath, errors, label) {
-  if (!tarTailIsAllZero(archivePath)) {
-    errors.push(`${label}: non-zero trailing data or hidden tar records after first zero EOF block (RedTeam-2 G1)`);
+  const raw = readStrictTarEntries(readRawTar(archivePath));
+  if (!raw.ok) {
+    // Never hand an archive with a refused raw structure to `tar`.
+    errors.push(`${label}: ${raw.reason}`);
+    return null;
   }
   const lines = runTar("-tvf", archivePath).trim().split("\n").filter(Boolean);
   const parsed = [];
@@ -161,7 +205,7 @@ function listArchiveEntries(archivePath, errors, label) {
     }
     parsed.push(`${modeStr} ${entryPath}`);
   }
-  return parsed.sort();
+  return { listed: parsed.sort(), raw: raw.entries.sort() };
 }
 
 function collectExtractedTree(rootDir, errors, label) {
@@ -249,8 +293,8 @@ async function checkSignedBundleDir(label, reviewedSubDir, signedSubDir, ownerKe
   if (sm.ephemeralTestSigner !== false) {
     errors.push(`${label}: still marked ephemeralTestSigner`);
   }
-  if (sm.buildSeq !== 2 || ss.minPermittedBuildSeq !== 1 || JSON.stringify(ss.revokedBuildSeqs) !== "[]") {
-    errors.push(`${label}: unexpected buildSeq (expected 2) or release floor fields (expected minPermittedBuildSeq 1)`);
+  if (sm.buildSeq !== 3 || ss.minPermittedBuildSeq !== 1 || JSON.stringify(ss.revokedBuildSeqs) !== "[]") {
+    errors.push(`${label}: unexpected buildSeq (expected 3) or release floor fields (expected minPermittedBuildSeq 1)`);
   }
   if (sm.imageSha256 !== pin.imageSha256) {
     errors.push(`${label}: imageSha256 mismatch (${sm.imageSha256} !== ${pin.imageSha256})`);
@@ -327,6 +371,7 @@ export async function matchSignedRelease({
 
       const re = listArchiveEntries(rf, errors, `${name} (reviewed)`);
       const se = listArchiveEntries(sf, errors, `${name} (signed)`);
+      if (!re || !se) continue;
       if (JSON.stringify(re) !== JSON.stringify(se)) {
         errors.push(`${name}: archive file list, entry type, or mode differs`);
         continue;

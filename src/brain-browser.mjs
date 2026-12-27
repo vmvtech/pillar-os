@@ -22,8 +22,11 @@ import {
   createSignedFirstThought,
   FLOOR_JUDGE_BRAIN_ROLE,
   resolveBrainCapability,
+  stripThinking,
   VOICE_ONLY_BRAIN_ROLE,
 } from "./brain-commons.mjs";
+
+export { stripThinking };
 
 /**
  * Unforgeable WeakMap registries of verified GGUF File instances returned by
@@ -65,13 +68,6 @@ export async function sha256Hex(data) {
     return bytesToHex(new Uint8Array(digest));
   }
   return bytesToHex(sha256(bytes));
-}
-
-export function stripThinking(text) {
-  return String(text ?? "")
-    .replace(/<think>[\s\S]*?<\/think>/gi, "")
-    .replace(/<think>[\s\S]*$/i, "")
-    .trim();
 }
 
 export function formatPinnedBrainModelId(manifest) {

@@ -7,10 +7,41 @@ export HOME=/run/state
 export LC_ALL=C
 export PILLAR_OS_DEFAULT_IMAGE=/opt/pillar-os-meta
 
+# RedTeam-2 J1: pillar.oneshot=1 skips only the interactive shell after normal wake (never runs destructive self-test!)
+if grep -q "pillar.oneshot=1" /proc/cmdline 2>/dev/null; then
+  export PILLAR_OS_ONE_SHOT=1
+fi
+
+# RedTeam-2 J2: When booted via linux-ns, verify all capabilities were dropped and NoNewPrivs=1 BEFORE running any guest code!
+if [ "${PILLAR_OS_LINUX_NS:-0}" = "1" ]; then
+  if ! grep -q '^CapEff:[[:space:]]*0000000000000000$' /proc/self/status 2>/dev/null || \
+     ! grep -q '^CapBnd:[[:space:]]*0000000000000000$' /proc/self/status 2>/dev/null || \
+     ! grep -q '^NoNewPrivs:[[:space:]]*1$' /proc/self/status 2>/dev/null; then
+    echo "LINUX_NS_CAP_DROP_FAILED: Refusing linux-ns guest entry with non-zero capabilities or missing NoNewPrivs" >&2
+    exit 3
+  fi
+fi
+
 echo "PILLAR_OS_USERLAND ready uid_drop=1000"
 
+guest_halt() {
+  local rc="${1:-0}"
+  if [ "${PILLAR_OS_LINUX_NS:-0}" = "1" ]; then
+    exit "$rc"
+  fi
+  poweroff -f
+}
+
+run_as_agent() {
+  if [ "${PILLAR_OS_SINGLE_UID_USERNS:-0}" = "1" ] || [ "${PILLAR_OS_PRIVS_DROPPED:-0}" = "1" ]; then
+    /bin/sh -c "$1"
+  else
+    su -s /bin/sh agent -c "$1"
+  fi
+}
+
 # Start root A/B checksummed vault sync daemon if /dev/vdb is attached (keeps /dev/vdb 0600 root:root!)
-if [ -b /dev/vdb ]; then
+if [ -b /dev/vdb ] && [ ! -S /run/pillar-vault-sync.sock ]; then
   chmod 0600 /dev/vdb 2>/dev/null || true
   chown 0:0 /dev/vdb 2>/dev/null || true
   /usr/bin/node /opt/pillar-os/linux/vault-ab.mjs daemon >/dev/null 2>&1 &
@@ -22,10 +53,16 @@ if [ -b /dev/vdb ]; then
 fi
 
 # Start Unix-socket-only Brain Slot (/run/pillar/brain.sock, 0600) as uid 1000 in background
-su -s /bin/sh agent -c '/usr/local/bin/pillar-os brain serve --socket /run/pillar/brain.sock >/dev/null 2>&1 &' || true
+run_as_agent '/usr/local/bin/pillar-os brain serve --socket /run/pillar/brain.sock >/dev/null 2>&1 &' || true
 
 if grep -q "pillar.selftest=1" /proc/cmdline 2>/dev/null; then
-  su -s /bin/sh agent -c '
+  # RedTeam-2 J1: Built-in VM self-test MUST refuse any disk that already holds a home or operator consent!
+  if [ -e /run/state/home.vault.enc ] || [ -e /run/state/operator-consent.json ] || [ -e /run/state/consent-state.json ]; then
+    echo "PILLAR_OS_SELFTEST_REFUSED_EXISTING_HOME: Refusing pillar.selftest=1 on disk with existing citizen home" >&2
+    echo "PILLAR_OS_HALT clean=0 selftest_rc=2"
+    guest_halt 2
+  fi
+  run_as_agent '
     set -eu
     /usr/bin/node --input-type=module -e '\''
       import { readFileSync } from "node:fs";
@@ -70,13 +107,13 @@ if grep -q "pillar.selftest=1" /proc/cmdline 2>/dev/null; then
   /usr/local/bin/pillar-vault-sync || true
   sync
   echo "PILLAR_OS_HALT clean=0"
-  poweroff -f
+  guest_halt 0
 fi
 
 # When booted via "pillar-os boot" (or with /run/boot-seed/trusted-key.txt), auto-wake persistent citizen home!
 if [ -f /run/boot-seed/trusted-key.txt ]; then
   rm -f /run/state/.LAST_WAKE_FAILED
-  if su -s /bin/sh agent -c '
+  if run_as_agent '
     set -eu
     if [ -f /run/state/.VAULT_DISK_CORRUPT ]; then
       echo "PILLAR_OS_WAKE_FAILED reason=VAULT_DISK_CORRUPT" >&2
@@ -161,13 +198,19 @@ if [ -f /run/boot-seed/trusted-key.txt ]; then
     fi
     sync
     echo "PILLAR_OS_HALT clean=0 wake_rc=$WAKE_RC"
-    poweroff -f
+    guest_halt "$WAKE_RC"
   fi
 fi
 
-# Run citizen shell as uid 1000 and cleanly power off on exit (NEVER let PID 1 exit & kernel-panic!)
-su -s /bin/sh agent || true
+# Run citizen shell as uid 1000 (skipped when PILLAR_OS_ONE_SHOT=1) and cleanly power off on exit
+if [ "${PILLAR_OS_ONE_SHOT:-0}" != "1" ]; then
+  if [ "${PILLAR_OS_SINGLE_UID_USERNS:-0}" = "1" ] || [ "${PILLAR_OS_PRIVS_DROPPED:-0}" = "1" ]; then
+    /bin/sh || true
+  else
+    su -s /bin/sh agent || true
+  fi
+fi
 /usr/local/bin/pillar-vault-sync || true
 sync
 echo "PILLAR_OS_HALT clean=0"
-poweroff -f
+guest_halt 0

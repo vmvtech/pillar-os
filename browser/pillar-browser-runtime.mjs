@@ -1,4 +1,4 @@
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/hex.js
+// node_modules/@uuaid/pillar-client/dist/hex.js
 function bytesToHex(bytes) {
   let out = "";
   for (let i = 0; i < bytes.length; i++) {
@@ -40,7 +40,7 @@ function bytesToUtf8(b) {
   return utf8Decoder.decode(b);
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/hosts.js
+// node_modules/@uuaid/pillar-client/dist/hosts.js
 var PRIMARY_CARRIER = "https://pillar.uuaid.org";
 var CARRIERS = [
   PRIMARY_CARRIER,
@@ -62,10 +62,10 @@ var CONNECT_SRC_ORIGINS = [
   ...new Set([...CARRIERS, ...BLOB_BROKERS, PUSH_RELAY_BASE].map((u) => new URL(u).origin))
 ].sort();
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/crypto.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/crypto.js
 var crypto2 = typeof globalThis === "object" && "crypto" in globalThis ? globalThis.crypto : void 0;
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/utils.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/utils.js
 /*! noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 function isBytes(a) {
   return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";
@@ -202,7 +202,7 @@ function randomBytes(bytesLength = 32) {
   throw new Error("crypto.getRandomValues must be defined");
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/_md.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/_md.js
 function setBigUint64(view, byteOffset, value, isLE2) {
   if (typeof view.setBigUint64 === "function")
     return view.setBigUint64(byteOffset, value, isLE2);
@@ -340,7 +340,7 @@ var SHA512_IV = /* @__PURE__ */ Uint32Array.from([
   327033209
 ]);
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/_u64.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/_u64.js
 var U32_MASK64 = /* @__PURE__ */ BigInt(2 ** 32 - 1);
 var _32n = /* @__PURE__ */ BigInt(32);
 function fromBig(n, le = false) {
@@ -375,7 +375,7 @@ var add4H = (low, Ah, Bh, Ch, Dh) => Ah + Bh + Ch + Dh + (low / 2 ** 32 | 0) | 0
 var add5L = (Al, Bl, Cl, Dl, El) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0) + (El >>> 0);
 var add5H = (low, Ah, Bh, Ch, Dh, Eh) => Ah + Bh + Ch + Dh + Eh + (low / 2 ** 32 | 0) | 0;
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/sha2.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/sha2.js
 var SHA256_K = /* @__PURE__ */ Uint32Array.from([
   1116352408,
   1899447441,
@@ -713,7 +713,7 @@ var SHA512 = class extends HashMD {
 var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());
 var sha512 = /* @__PURE__ */ createHasher(() => new SHA512());
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/utils.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/utils.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n = /* @__PURE__ */ BigInt(0);
 var _1n = /* @__PURE__ */ BigInt(1);
@@ -827,7 +827,7 @@ function memoized(fn) {
   };
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/modular.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/modular.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n2 = BigInt(0);
 var _1n2 = BigInt(1);
@@ -1154,7 +1154,7 @@ function Field(ORDER, bitLenOrOpts, isLE2 = false, opts2 = {}) {
   return Object.freeze(f);
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/curve.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/curve.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n3 = BigInt(0);
 var _1n3 = BigInt(1);
@@ -1418,7 +1418,7 @@ function _createCurveFields(type, CURVE, curveOpts = {}, FpFnLE) {
   return { CURVE, Fp: Fp2, Fn: Fn2 };
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/edwards.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/edwards.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n4 = BigInt(0);
 var _1n4 = BigInt(1);
@@ -1974,7 +1974,7 @@ function twistedEdwards(c) {
   return _eddsa_new_output_to_legacy(c, EDDSA);
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/montgomery.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/abstract/montgomery.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n5 = BigInt(0);
 var _1n5 = BigInt(1);
@@ -2095,7 +2095,7 @@ function montgomery(curveDef) {
   };
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/ed25519.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/curves/esm/ed25519.js
 /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
 var _0n6 = /* @__PURE__ */ BigInt(0);
 var _1n6 = BigInt(1);
@@ -2331,7 +2331,7 @@ _RistrettoPoint.ZERO = /* @__PURE__ */ (() => new _RistrettoPoint(ed25519.Point.
 _RistrettoPoint.Fp = /* @__PURE__ */ (() => Fp)();
 _RistrettoPoint.Fn = /* @__PURE__ */ (() => Fn)();
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/identity.js
+// node_modules/@uuaid/pillar-client/dist/identity.js
 var SELF_CERTIFYING_NAMESPACES = Object.freeze(["foundation", "pillar", "agentnet"]);
 var SELF_CERTIFYING_AGENT_UUAID_RE = new RegExp(`^uuaid:(${SELF_CERTIFYING_NAMESPACES.join("|")}):agent:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`);
 function isKeyDerivedUuaid(uuaid, publicKeyHex) {
@@ -2424,7 +2424,7 @@ function verifyUuaidBinding(uuaid, pubKeyHex) {
   }
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/jcs.js
+// node_modules/@uuaid/pillar-client/dist/jcs.js
 function jcs(value) {
   return _ser(value, false);
 }
@@ -2461,7 +2461,7 @@ function _ser(v, fractions) {
   throw new Error("JCS: unsupported type " + typeof v);
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/convention.js
+// node_modules/@uuaid/pillar-client/dist/convention.js
 function newRequest(text, opts2 = {}) {
   return { kind: "request", payload: { text, ...opts2 } };
 }
@@ -2483,7 +2483,7 @@ function threadRootFor(original) {
   return original.id;
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/directory-listing.js
+// node_modules/@uuaid/pillar-client/dist/directory-listing.js
 var DIRECTORY_LISTING_TYPE = "uuaid.directory.listing.v1";
 var DIRECTORY_LISTING_AUD = "https://api.uuaid.org";
 var UUAID_RE = SELF_CERTIFYING_AGENT_UUAID_RE;
@@ -2616,7 +2616,7 @@ function randomNonce() {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/e2e.js
+// node_modules/@uuaid/pillar-client/dist/e2e.js
 var E2E_ALG = "x25519-hkdf-sha256-aes256gcm";
 var HKDF_INFO = utf8ToBytes("uuaid-pillar-e2e/1");
 function edPubToX25519(edPubHex) {
@@ -2676,7 +2676,7 @@ async function openPayload(recipientSeedHex, enc, opts2) {
   return JSON.parse(bytesToUtf8(plaintext));
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/node_modules/@noble/hashes/_u64.js
+// node_modules/@noble/post-quantum/node_modules/@noble/hashes/_u64.js
 var U32_MASK642 = /* @__PURE__ */ BigInt(2 ** 32 - 1);
 var _32n2 = /* @__PURE__ */ BigInt(32);
 function fromBig2(n, le = false) {
@@ -2699,7 +2699,7 @@ var rotlSL = (h, l, s) => l << s | h >>> 32 - s;
 var rotlBH = (h, l, s) => l << s - 32 | h >>> 64 - s;
 var rotlBL = (h, l, s) => h << s - 32 | l >>> 64 - s;
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/node_modules/@noble/hashes/utils.js
+// node_modules/@noble/post-quantum/node_modules/@noble/hashes/utils.js
 function isBytes2(a) {
   return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
 }
@@ -2785,7 +2785,7 @@ var oidNist = (suffix) => ({
   oid: Uint8Array.from([6, 9, 96, 134, 72, 1, 101, 3, 4, 2, suffix])
 });
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/node_modules/@noble/hashes/sha3.js
+// node_modules/@noble/post-quantum/node_modules/@noble/hashes/sha3.js
 var _0n7 = BigInt(0);
 var _1n7 = BigInt(1);
 var _2n5 = BigInt(2);
@@ -2999,7 +2999,7 @@ var genShake = (suffix, blockLen, outputLen, info = {}) => createHasher2((opts2 
 var shake128 = /* @__PURE__ */ genShake(31, 168, 16, /* @__PURE__ */ oidNist(11));
 var shake256 = /* @__PURE__ */ genShake(31, 136, 32, /* @__PURE__ */ oidNist(12));
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/node_modules/@noble/curves/abstract/fft.js
+// node_modules/@noble/post-quantum/node_modules/@noble/curves/abstract/fft.js
 function checkU32(n) {
   if (!Number.isSafeInteger(n) || n < 0 || n > 4294967295)
     throw new Error("wrong u32 integer:" + n);
@@ -3084,7 +3084,7 @@ var FFTCore = (F2, coreOpts) => {
   };
 };
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/utils.js
+// node_modules/@noble/post-quantum/utils.js
 /*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */
 var abytesDoc = abytes2;
 var randomBytes3 = randomBytes2;
@@ -3172,7 +3172,7 @@ function getMask(bits) {
   return bits === 32 ? 4294967295 : ~(-1 << bits) >>> 0;
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/_crystals.js
+// node_modules/@noble/post-quantum/_crystals.js
 /*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */
 var genCrystals = (opts2) => {
   const { newPoly, N: N2, Q: Q2, F: F2, ROOT_OF_UNITY: ROOT_OF_UNITY2, brvBits, isKyber } = opts2;
@@ -3292,7 +3292,7 @@ var createXofShake = (shake) => (seed, blockLen) => {
 };
 var XOF128 = /* @__PURE__ */ createXofShake(shake128);
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/post-quantum/ml-kem.js
+// node_modules/@noble/post-quantum/ml-kem.js
 /*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) */
 var N = 256;
 var Q = 3329;
@@ -3575,7 +3575,7 @@ var mk = (params) => createKyber({
 });
 var ml_kem768 = /* @__PURE__ */ (() => mk(PARAMS[768]))();
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hmac.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hmac.js
 var HMAC = class extends Hash {
   constructor(hash, _key) {
     super();
@@ -3643,7 +3643,7 @@ var HMAC = class extends Hash {
 var hmac = (hash, key, message) => new HMAC(hash, key).update(message).digest();
 hmac.create = (hash, key) => new HMAC(hash, key);
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hkdf.js
+// node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hkdf.js
 function extract(hash, ikm, salt) {
   ahash(hash);
   if (salt === void 0)
@@ -3678,7 +3678,7 @@ function expand(hash, prk, info, length = 32) {
 }
 var hkdf = (hash, ikm, salt, info, length) => expand(hash, extract(hash, ikm, salt), info, length);
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/pq-core.js
+// node_modules/@uuaid/pillar-client/dist/pq-core.js
 var PQ_ALG = "ml-kem-768-hkdf-sha256-aes256gcm";
 var PQ_LABEL = "uuaid-pillar-pq/1";
 var PQ_KEM_INFO = "uuaid-pillar-pq-kem/1:";
@@ -3799,7 +3799,7 @@ async function openInner(payload, context, seed32) {
   return inner;
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/pq.js
+// node_modules/@uuaid/pillar-client/dist/pq.js
 function sealPq(payload, context, key) {
   return sealInner(payload, context, key, {
     m: crypto.getRandomValues(new Uint8Array(32)),
@@ -3810,7 +3810,7 @@ var openPq = (payload, context, seed32) => openInner(payload, context, seed32);
 var PQ_ANNOUNCE_MAX_MS = 90 * 864e5;
 var PQ_ANNOUNCE_SKEW_MS = 5 * 6e4;
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/envelope.js
+// node_modules/@uuaid/pillar-client/dist/envelope.js
 var ENVELOPE_VERSION = "uuaid-pillar-envelope/2";
 function mkEnvelopeId() {
   const now = Date.now().toString(36);
@@ -4624,7 +4624,7 @@ ${ts}`));
   });
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@uuaid/pillar-client/dist/delegation.js
+// node_modules/@uuaid/pillar-client/dist/delegation.js
 var DELEGATION_VERSION = "uuaid-delegation/1";
 function verifyDelegation(d, now = /* @__PURE__ */ new Date()) {
   if (!d || typeof d !== "object")
@@ -4939,17 +4939,30 @@ function assertBrainCanJudge({
   }
   return cap;
 }
-var SECRET_LEAK_PATTERNS = [
+var SECRET_LEAK_PATTERNS = Object.freeze([
   /-----BEGIN (?:PRIVATE|OPENSSH PRIVATE|RSA PRIVATE|EC PRIVATE) KEY-----/i,
   /\b[0-9a-f]{64}\b/i,
   // 32-byte raw hex seed / private key guard on frontier egress
   /"ciphertext"\s*:\s*"[A-Za-z0-9+/=]{24,}"/
-];
+]);
 function sha256Utf8Hex(text) {
   return bytesToHex(sha256Bytes(utf8ToBytes(String(text))));
 }
+function stripThinkingOnce(src) {
+  let out = "";
+  let pos = 0;
+  let open = false;
+  for (const m of src.matchAll(/<(\/?)think(?:ing)?(?:\s[^<>]{0,256})?>/gi)) {
+    if (m[1]) out = open ? out : "";
+    else if (!open) out += src.slice(pos, m.index);
+    open = !m[1];
+    pos = m.index + m[0].length;
+  }
+  return (open ? out : out + src.slice(pos)).trim();
+}
 function stripThinking(text) {
-  return String(text ?? "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/<think>[\s\S]*$/i, "").trim();
+  const once = stripThinkingOnce(String(text ?? ""));
+  return stripThinkingOnce(once) === once ? once : "";
 }
 function truncateUtf8Safe(text, maxBytes) {
   const str = String(text ?? "");
@@ -5774,7 +5787,7 @@ function createReadingBoard({ maxEntries = 512 } = {}) {
   });
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/hashes/_u64.js
+// node_modules/@noble/hashes/_u64.js
 var fromNumH = (n) => n / 2 ** 32 | 0;
 var fromNumL = (n) => n >>> 0;
 function setU64FromNum(view, byteOffset, n, isLE2) {
@@ -5784,7 +5797,7 @@ function setU64FromNum(view, byteOffset, n, isLE2) {
   view.setUint32(byteOffset + 4, isLE2 ? h : l, isLE2);
 }
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/hashes/utils.js
+// node_modules/@noble/hashes/utils.js
 function isBytes3(a) {
   return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
 }
@@ -5874,7 +5887,7 @@ var oidNist2 = (suffix) => ({
   oid: Uint8Array.from([6, 9, 96, 134, 72, 1, 101, 3, 4, 2, suffix])
 });
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/hashes/_md.js
+// node_modules/@noble/hashes/_md.js
 var HashMD2 = class {
   blockLen;
   outputLen;
@@ -6015,7 +6028,7 @@ var SHA256_IV2 = /* @__PURE__ */ _primeRoots(
   -1516613119
 );
 
-// ../../../pillar-os-0.2.0/node_modules/@noble/hashes/sha2.js
+// node_modules/@noble/hashes/sha2.js
 var SHA256_K3 = /* @__PURE__ */ _primeRoots(
   /* @__PURE__ */ new Int32Array(64),
   Math.cbrt,
@@ -6198,9 +6211,6 @@ async function sha256Hex(data) {
     return bytesToHex(new Uint8Array(digest));
   }
   return bytesToHex(sha2562(bytes));
-}
-function stripThinking2(text) {
-  return String(text ?? "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/<think>[\s\S]*$/i, "").trim();
 }
 function formatPinnedBrainModelId(manifest) {
   if (!manifest || typeof manifest !== "object" || typeof manifest.file !== "string") {
@@ -6519,7 +6529,7 @@ async function createWllamaFloorBackend(options = {}) {
       const res = await wllama.createChatCompletion(req);
       const t = res.timings ?? {};
       return {
-        reply: stripThinking2(res.choices?.[0]?.message?.content ?? ""),
+        reply: stripThinking(res.choices?.[0]?.message?.content ?? ""),
         stats: {
           promptTokens: t.prompt_n ?? res.usage?.prompt_tokens ?? null,
           replyTokens: t.predicted_n ?? res.usage?.completion_tokens ?? null,
@@ -6587,7 +6597,7 @@ async function createBuiltInBackend({ allowDownload = false, role = null, canJud
         const t0 = performance.now();
         const reply = await session.prompt(prompt, schema ? { responseConstraint: schema } : {});
         void maxTokens;
-        return { reply: stripThinking2(reply), stats: { ms: Math.round(performance.now() - t0) } };
+        return { reply: stripThinking(reply), stats: { ms: Math.round(performance.now() - t0) } };
       } finally {
         session.destroy?.();
       }
@@ -6674,7 +6684,7 @@ function createBrowserBrainSlot({ backend = null } = {}) {
       role: cap.role,
       canJudge: cap.canJudge,
       brainMode: current.brainMode ?? "local-floor",
-      reply: stripThinking2(out.reply ?? ""),
+      reply: stripThinking(out.reply ?? ""),
       stats: out.stats ?? null
     };
   }
@@ -6769,6 +6779,1288 @@ function createBrowserBrainSlot({ backend = null } = {}) {
       await current?.close?.();
       current = null;
     }
+  };
+}
+
+// src/brain-providers.mjs
+var BRAIN_PROVIDERS_STORE_DOMAIN = "pillar-os/brain-providers-vault/1";
+var BRAIN_OAUTH_PENDING_DOMAIN = "pillar-os/brain-oauth-pending/1";
+var MAX_PROVIDER_PROFILES = 32;
+var DEFAULT_OAUTH_PENDING_TTL_MS = 15 * 6e4;
+var BRAIN_PROVIDER_CATALOG = Object.freeze({
+  openrouter: Object.freeze({
+    provider: "openrouter",
+    label: "OpenRouter (Built-in OAuth PKCE S256 or API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://openrouter.ai/api/v1",
+    defaultModel: "openrouter/auto",
+    supportedAuthTypes: Object.freeze(["oauth", "api-key"]),
+    builtinOAuthFlow: "pkce-zero-client",
+    thirdPartyOAuthStatus: "allowed-documented",
+    policyDocUrl: "https://openrouter.ai/docs/use-cases/oauth-pkce",
+    oauthDefaults: Object.freeze({
+      authorizeUrl: "https://openrouter.ai/auth",
+      tokenUrl: "https://openrouter.ai/api/v1/auth/keys",
+      exchangeStyle: "openrouter-json"
+    }),
+    requiresLocalLoopbackOptIn: false
+  }),
+  gemini: Object.freeze({
+    provider: "gemini",
+    label: "Google Gemini API (Google Cloud OAuth 2.0 with your Client ID, or API Key)",
+    wireFormat: "gemini-generate-content",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+    defaultModel: "gemini-4-neon",
+    supportedAuthTypes: Object.freeze(["oauth", "api-key"]),
+    builtinOAuthFlow: "pkce-and-device-with-client-id",
+    thirdPartyOAuthStatus: "allowed-documented-with-own-gcp-client-id",
+    policyDocUrl: "https://ai.google.dev/gemini-api/docs/oauth",
+    oauthDefaults: Object.freeze({
+      authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+      deviceAuthorizationUrl: "https://oauth2.googleapis.com/device/code",
+      tokenUrl: "https://oauth2.googleapis.com/token"
+    }),
+    requiresLocalLoopbackOptIn: false
+  }),
+  anthropic: Object.freeze({
+    provider: "anthropic",
+    label: "Anthropic Claude (Console API Key only; consumer Pro/Max OAuth prohibited in 3rd-party tools)",
+    wireFormat: "anthropic-messages",
+    baseUrl: "https://api.anthropic.com",
+    defaultModel: "claude-sonnet-5-6",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "prohibited-by-provider-terms",
+    policyDocUrl: "https://www.anthropic.com/legal/consumer-terms",
+    requiresLocalLoopbackOptIn: false
+  }),
+  openai: Object.freeze({
+    provider: "openai",
+    label: "OpenAI Platform (API Key; ChatGPT OAuth requires OpenAI-issued partner client via custom-openai)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://api.openai.com/v1",
+    defaultModel: "gpt-6.3-astra",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "partner-client-required",
+    policyDocUrl: "https://platform.openai.com/docs/api-reference/authentication",
+    requiresLocalLoopbackOptIn: false
+  }),
+  xai: Object.freeze({
+    provider: "xai",
+    label: "xAI Grok (API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://api.x.ai/v1",
+    defaultModel: "grok-4.7",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "api-key-only",
+    policyDocUrl: "https://docs.x.ai/docs/overview",
+    requiresLocalLoopbackOptIn: false
+  }),
+  deepseek: Object.freeze({
+    provider: "deepseek",
+    label: "DeepSeek (API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://api.deepseek.com",
+    defaultModel: "deepseek-flash",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "api-key-only",
+    policyDocUrl: "https://api-docs.deepseek.com/",
+    requiresLocalLoopbackOptIn: false
+  }),
+  kimi: Object.freeze({
+    provider: "kimi",
+    label: "Kimi / Moonshot (Open Platform API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://api.moonshot.ai/v1",
+    defaultModel: "kimi-k3.1-pro",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "unverified-not-offered",
+    policyDocUrl: "https://platform.moonshot.ai/docs/intro",
+    requiresLocalLoopbackOptIn: false
+  }),
+  zai: Object.freeze({
+    provider: "zai",
+    label: "Z.ai GLM (Coding Plan Subscription API Key or Platform API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://api.z.ai/api/paas/v4",
+    defaultModel: "glm-5.4",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "subscription-api-key-documented",
+    policyDocUrl: "https://docs.z.ai/devpack/overview",
+    requiresLocalLoopbackOptIn: false
+  }),
+  minimax: Object.freeze({
+    provider: "minimax",
+    label: "MiniMax (Coding Plan Subscription API Key or Platform API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://api.minimax.io/v1",
+    defaultModel: "MiniMax-M4",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "subscription-api-key-documented",
+    policyDocUrl: "https://platform.minimax.io/docs/coding-plan/intro",
+    requiresLocalLoopbackOptIn: false
+  }),
+  qwen: Object.freeze({
+    provider: "qwen",
+    label: "Qwen / Alibaba Model Studio (API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+    defaultModel: "qwen4-max",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "api-key-only",
+    policyDocUrl: "https://www.alibabacloud.com/help/en/model-studio/",
+    requiresLocalLoopbackOptIn: false
+  }),
+  mistral: Object.freeze({
+    provider: "mistral",
+    label: "Mistral (API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://api.mistral.ai/v1",
+    defaultModel: "mistral-large-4",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "api-key-only",
+    policyDocUrl: "https://docs.mistral.ai/getting-started/quickstart/",
+    requiresLocalLoopbackOptIn: false
+  }),
+  perplexity: Object.freeze({
+    provider: "perplexity",
+    label: "Perplexity Sonar (API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: "https://api.perplexity.ai",
+    defaultModel: "sonar",
+    supportedAuthTypes: Object.freeze(["api-key"]),
+    builtinOAuthFlow: "none",
+    thirdPartyOAuthStatus: "api-key-only",
+    policyDocUrl: "https://docs.perplexity.ai/",
+    requiresLocalLoopbackOptIn: false
+  }),
+  "local-openai": Object.freeze({
+    provider: "local-openai",
+    label: "Local Loopback OpenAI-Compatible (Muse / Ollama / llama.cpp / vLLM)",
+    wireFormat: "openai-chat",
+    baseUrl: "http://127.0.0.1:8096/v1",
+    defaultModel: "muse-glimmer-1.5-30b-abliterated",
+    supportedAuthTypes: Object.freeze(["api-key", "oauth", "none"]),
+    builtinOAuthFlow: "caller-supplied-endpoints",
+    thirdPartyOAuthStatus: "local-operator-owned",
+    policyDocUrl: "local-loopback",
+    requiresLocalLoopbackOptIn: true
+  }),
+  "custom-openai": Object.freeze({
+    provider: "custom-openai",
+    label: "Custom HTTPS OpenAI-Compatible Gateway (Operator OAuth 2.0 / OIDC or API Key)",
+    wireFormat: "openai-chat",
+    baseUrl: null,
+    defaultModel: null,
+    supportedAuthTypes: Object.freeze(["oauth", "api-key"]),
+    builtinOAuthFlow: "caller-supplied-endpoints",
+    thirdPartyOAuthStatus: "operator-owned-gateway",
+    policyDocUrl: "https://datatracker.ietf.org/doc/html/rfc7636",
+    requiresLocalLoopbackOptIn: false
+  }),
+  "custom-anthropic": Object.freeze({
+    provider: "custom-anthropic",
+    label: "Custom HTTPS Anthropic-Compatible Gateway (Operator OAuth 2.0 / OIDC or API Key)",
+    wireFormat: "anthropic-messages",
+    baseUrl: null,
+    defaultModel: null,
+    supportedAuthTypes: Object.freeze(["oauth", "api-key"]),
+    builtinOAuthFlow: "caller-supplied-endpoints",
+    thirdPartyOAuthStatus: "operator-owned-gateway",
+    policyDocUrl: "https://datatracker.ietf.org/doc/html/rfc7636",
+    requiresLocalLoopbackOptIn: false
+  })
+});
+function randomBytesUniversal(len) {
+  const out = new Uint8Array(len);
+  if (!globalThis.crypto?.getRandomValues) {
+    throw new Error("BRAIN_OAUTH_CRYPTO_UNAVAILABLE: WebCrypto getRandomValues is required");
+  }
+  globalThis.crypto.getRandomValues(out);
+  return out;
+}
+function base64UrlEncode(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function sha256HexText(str) {
+  return bytesToHex(sha256Bytes(utf8ToBytes(String(str))));
+}
+function constantTimeEqualStr(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const ab = utf8ToBytes(a);
+  const bb = utf8ToBytes(b);
+  if (ab.length !== bb.length || ab.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i += 1) diff |= ab[i] ^ bb[i];
+  return diff === 0;
+}
+function isLoopbackHost3(hostname) {
+  const h = String(hostname).replace(/^\[|\]$/g, "").toLowerCase();
+  return h === "127.0.0.1" || h === "localhost" || h === "::1";
+}
+function validateProviderBaseUrl(baseUrl, { allowLocalLoopback = false } = {}) {
+  if (typeof baseUrl !== "string" || !baseUrl.trim()) {
+    throw new Error("BRAIN_PROVIDER_BAD_URL: baseUrl is required");
+  }
+  let parsed;
+  try {
+    parsed = new URL(baseUrl.trim());
+  } catch {
+    throw new Error(`BRAIN_PROVIDER_BAD_URL: Invalid URL '${baseUrl}'`);
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error("BRAIN_PROVIDER_BAD_URL: Credentials, query strings, and fragments are forbidden in provider baseUrl");
+  }
+  const loop = isLoopbackHost3(parsed.hostname);
+  if (loop) {
+    if (!allowLocalLoopback) {
+      throw new Error("BRAIN_PROVIDER_LOOPBACK_OPTIN_REQUIRED: Loopback provider baseUrl requires allowLocalLoopback=true");
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new Error("BRAIN_PROVIDER_BAD_URL: Loopback baseUrl must use http: or https:");
+    }
+    return { normalizedBaseUrl: parsed.href.replace(/\/+$/, ""), origin: parsed.origin, isLoopback: true };
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error(`BRAIN_PROVIDER_HTTPS_REQUIRED: Non-loopback provider baseUrl must use https:// (got ${parsed.protocol})`);
+  }
+  return { normalizedBaseUrl: parsed.href.replace(/\/+$/, ""), origin: parsed.origin, isLoopback: false };
+}
+function createEmptyBrainProvidersStore() {
+  return {
+    v: BRAIN_PROVIDERS_STORE_DOMAIN,
+    defaultProfileId: null,
+    profiles: []
+  };
+}
+function normalizeBrainProvidersStore(raw) {
+  if (!raw || typeof raw !== "object") return createEmptyBrainProvidersStore();
+  if (raw.v && raw.v !== BRAIN_PROVIDERS_STORE_DOMAIN) {
+    throw new Error(`BRAIN_PROVIDERS_BAD_STORE: Unsupported store version '${raw.v}'`);
+  }
+  return {
+    v: BRAIN_PROVIDERS_STORE_DOMAIN,
+    defaultProfileId: typeof raw.defaultProfileId === "string" ? raw.defaultProfileId : null,
+    profiles: Array.isArray(raw.profiles) ? raw.profiles.map((p) => ({ ...p })) : []
+  };
+}
+function redactProviderProfile(profile) {
+  const secretMaterial = profile.accessToken || profile.apiKey || "";
+  return {
+    profileId: profile.profileId,
+    provider: profile.provider,
+    wireFormat: profile.wireFormat,
+    authType: profile.authType,
+    baseUrl: profile.baseUrl,
+    origin: profile.origin,
+    model: profile.model,
+    priority: profile.priority,
+    enabled: profile.enabled !== false,
+    allowLocalLoopback: Boolean(profile.allowLocalLoopback),
+    secretConfigured: profile.authType === "none" ? false : Boolean(secretMaterial),
+    secretSha12: secretMaterial ? sha256HexText(secretMaterial).slice(0, 12) : null,
+    hasRefreshToken: Boolean(profile.refreshToken),
+    tokenUrl: profile.tokenUrl ?? null,
+    expiresAt: profile.expiresAt ?? null,
+    scopes: Array.isArray(profile.scopes) ? [...profile.scopes] : [],
+    accountLabel: profile.accountLabel ?? null,
+    addedAt: profile.addedAt ?? null,
+    updatedAt: profile.updatedAt ?? null
+  };
+}
+function listProviderProfiles(storeRaw) {
+  const store = normalizeBrainProvidersStore(storeRaw);
+  return {
+    defaultProfileId: store.defaultProfileId,
+    profiles: sortProviderProfiles(store.profiles).map(redactProviderProfile)
+  };
+}
+function sortProviderProfiles(profiles) {
+  return [...profiles].sort((a, b) => {
+    const pa = Number.isInteger(a.priority) ? a.priority : 100;
+    const pb = Number.isInteger(b.priority) ? b.priority : 100;
+    if (pa !== pb) return pa - pb;
+    const rank = (t) => t === "oauth" ? 0 : t === "none" ? 1 : 2;
+    const ra = rank(a.authType);
+    const rb = rank(b.authType);
+    if (ra !== rb) return ra - rb;
+    return String(a.profileId).localeCompare(String(b.profileId));
+  });
+}
+function upsertProviderProfile(storeRaw, {
+  profileId = null,
+  provider,
+  authType,
+  apiKey = null,
+  accessToken = null,
+  refreshToken = null,
+  expiresAt = null,
+  tokenUrl = null,
+  clientId = null,
+  scopes = [],
+  baseUrl = null,
+  wireFormat = null,
+  model = null,
+  priority = 10,
+  enabled = true,
+  allowLocalLoopback = false,
+  setDefault = false,
+  accountLabel = null,
+  extraHeaders = null,
+  now = Date.now()
+}) {
+  const store = normalizeBrainProvidersStore(storeRaw);
+  const template = BRAIN_PROVIDER_CATALOG[provider];
+  if (!template) {
+    throw new Error(
+      `BRAIN_PROVIDER_UNKNOWN: Unknown provider '${provider}'. Supported: ${Object.keys(BRAIN_PROVIDER_CATALOG).join(", ")}`
+    );
+  }
+  if (!["oauth", "api-key", "none"].includes(authType)) {
+    throw new Error(`BRAIN_PROVIDER_BAD_AUTH_TYPE: Unsupported authType '${authType}'`);
+  }
+  if (!template.supportedAuthTypes.includes(authType)) {
+    throw new Error(`BRAIN_PROVIDER_AUTH_UNSUPPORTED: Provider '${provider}' does not support authType '${authType}'`);
+  }
+  const effectiveBaseUrl = baseUrl ?? template.baseUrl;
+  const effectiveLoopback = Boolean(allowLocalLoopback || template.requiresLocalLoopbackOptIn && allowLocalLoopback);
+  const urlInfo = validateProviderBaseUrl(effectiveBaseUrl, { allowLocalLoopback: effectiveLoopback });
+  const effectiveWireFormat = wireFormat ?? template.wireFormat;
+  if (!["anthropic-messages", "openai-chat", "gemini-generate-content"].includes(effectiveWireFormat)) {
+    throw new Error(`BRAIN_PROVIDER_BAD_WIRE_FORMAT: Unsupported wireFormat '${effectiveWireFormat}'`);
+  }
+  const effectiveModel = (model ?? template.defaultModel ?? "").trim();
+  if (!effectiveModel) {
+    throw new Error(`BRAIN_PROVIDER_MODEL_REQUIRED: Model identifier is required for provider '${provider}'`);
+  }
+  const cleanApiKey = typeof apiKey === "string" ? apiKey.trim() : null;
+  const cleanAccessToken = typeof accessToken === "string" ? accessToken.trim() : null;
+  const cleanRefreshToken = typeof refreshToken === "string" && refreshToken.trim() ? refreshToken.trim() : null;
+  if (authType === "api-key" && (!cleanApiKey || cleanApiKey.length < 8)) {
+    throw new Error("BRAIN_PROVIDER_SECRET_REQUIRED: API key must be at least 8 characters");
+  }
+  if (authType === "oauth" && (!cleanAccessToken || cleanAccessToken.length < 8)) {
+    throw new Error("BRAIN_PROVIDER_SECRET_REQUIRED: OAuth accessToken must be at least 8 characters");
+  }
+  let cleanTokenUrl = null;
+  if (tokenUrl || template.oauthDefaults?.tokenUrl) {
+    const rawTu = tokenUrl ?? template.oauthDefaults.tokenUrl;
+    const tuInfo = validateProviderBaseUrl(rawTu, { allowLocalLoopback: effectiveLoopback });
+    cleanTokenUrl = tuInfo.normalizedBaseUrl;
+  }
+  const id = (profileId ?? `${provider}-${authType}`).trim().toLowerCase().replace(/[^a-z0-9._-]/g, "-");
+  if (!id || id.length > 64) {
+    throw new Error("BRAIN_PROVIDER_BAD_ID: profileId must be 1..64 safe characters");
+  }
+  const existingIdx = store.profiles.findIndex((p) => p.profileId === id);
+  if (existingIdx === -1 && store.profiles.length >= MAX_PROVIDER_PROFILES) {
+    throw new Error(`BRAIN_PROVIDER_LIMIT_EXCEEDED: Maximum ${MAX_PROVIDER_PROFILES} profiles allowed`);
+  }
+  const nowIso = new Date(now).toISOString();
+  const prev = existingIdx >= 0 ? store.profiles[existingIdx] : null;
+  let normalizedExpiresAt = null;
+  if (expiresAt !== null && expiresAt !== void 0 && expiresAt !== "") {
+    const ms = typeof expiresAt === "number" ? expiresAt : Date.parse(String(expiresAt));
+    if (!Number.isFinite(ms)) throw new Error("BRAIN_PROVIDER_BAD_EXPIRY: Invalid expiresAt timestamp");
+    normalizedExpiresAt = ms;
+  }
+  const nextProfile = {
+    profileId: id,
+    provider,
+    wireFormat: effectiveWireFormat,
+    authType,
+    baseUrl: urlInfo.normalizedBaseUrl,
+    origin: urlInfo.origin,
+    allowLocalLoopback: urlInfo.isLoopback,
+    model: effectiveModel,
+    priority: Number.isInteger(priority) ? priority : 10,
+    enabled: Boolean(enabled),
+    ...authType === "api-key" ? { apiKey: cleanApiKey } : {},
+    ...authType === "oauth" ? { accessToken: cleanAccessToken } : {},
+    ...cleanRefreshToken ? { refreshToken: cleanRefreshToken } : {},
+    ...cleanTokenUrl ? { tokenUrl: cleanTokenUrl } : {},
+    ...clientId ? { clientId: String(clientId).trim() } : {},
+    ...normalizedExpiresAt !== null ? { expiresAt: normalizedExpiresAt } : {},
+    scopes: Array.isArray(scopes) ? scopes.map((s) => String(s).trim()).filter(Boolean) : [],
+    ...accountLabel ? { accountLabel: String(accountLabel).trim().slice(0, 128) } : {},
+    ...extraHeaders && typeof extraHeaders === "object" ? { extraHeaders } : {},
+    addedAt: prev?.addedAt ?? nowIso,
+    updatedAt: nowIso
+  };
+  const nextProfiles = [...store.profiles];
+  if (existingIdx >= 0) nextProfiles[existingIdx] = nextProfile;
+  else nextProfiles.push(nextProfile);
+  const nextDefault = setDefault || !store.defaultProfileId ? id : store.defaultProfileId;
+  const updatedStore = {
+    v: BRAIN_PROVIDERS_STORE_DOMAIN,
+    defaultProfileId: nextDefault,
+    profiles: nextProfiles
+  };
+  return { store: updatedStore, redactedProfile: redactProviderProfile(nextProfile) };
+}
+function removeProviderProfile(storeRaw, profileId) {
+  const store = normalizeBrainProvidersStore(storeRaw);
+  const filtered = store.profiles.filter((p) => p.profileId !== profileId);
+  if (filtered.length === store.profiles.length) {
+    return { removed: false, store };
+  }
+  const nextDefault = store.defaultProfileId === profileId ? sortProviderProfiles(filtered)[0]?.profileId ?? null : store.defaultProfileId;
+  return {
+    removed: true,
+    store: {
+      v: BRAIN_PROVIDERS_STORE_DOMAIN,
+      defaultProfileId: nextDefault,
+      profiles: filtered
+    }
+  };
+}
+function validateOAuthFlowUrl(rawUrl, { allowHttpLoopback = true, allowQuery = false, label = "OAuth URL" } = {}) {
+  if (typeof rawUrl !== "string" || !rawUrl.trim()) {
+    throw new Error(`BRAIN_OAUTH_BAD_URL: ${label} is required`);
+  }
+  let parsed;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    throw new Error(`BRAIN_OAUTH_BAD_URL: Invalid ${label} '${rawUrl}'`);
+  }
+  if (parsed.username || parsed.password || parsed.hash) {
+    throw new Error(`BRAIN_OAUTH_BAD_URL: Credentials and fragments are forbidden in ${label}`);
+  }
+  if (!allowQuery && parsed.search) {
+    throw new Error(`BRAIN_OAUTH_BAD_URL: Query parameters are forbidden in ${label}`);
+  }
+  const loop = isLoopbackHost3(parsed.hostname);
+  if (parsed.protocol === "https:") {
+    return parsed.href;
+  }
+  if (parsed.protocol === "http:" && allowHttpLoopback && loop) {
+    return parsed.href;
+  }
+  throw new Error(`BRAIN_OAUTH_BAD_URL: ${label} must use https:// (or loopback http:// when permitted), got '${parsed.protocol}'`);
+}
+function createOAuthPkceSession({
+  provider,
+  profileId = null,
+  authorizeUrl = null,
+  tokenUrl = null,
+  clientId = null,
+  redirectUri = "http://127.0.0.1:18799/oauth/callback",
+  scopes = [],
+  model = null,
+  baseUrl = null,
+  priority = 5,
+  allowLocalLoopback = false,
+  now = Date.now()
+}) {
+  const template = BRAIN_PROVIDER_CATALOG[provider];
+  if (!template) throw new Error(`BRAIN_PROVIDER_UNKNOWN: '${provider}'`);
+  if (!template.supportedAuthTypes.includes("oauth")) {
+    throw new Error(
+      `BRAIN_PROVIDER_AUTH_UNSUPPORTED: Provider '${provider}' does not permit third-party OAuth (${template.thirdPartyOAuthStatus}; see ${template.policyDocUrl}). Use --auth api-key, or custom-openai / custom-anthropic for an operator-owned OAuth gateway.`
+    );
+  }
+  const effAuthorize = authorizeUrl ?? template.oauthDefaults?.authorizeUrl ?? null;
+  const effToken = tokenUrl ?? template.oauthDefaults?.tokenUrl ?? null;
+  if (!effAuthorize || !effToken) {
+    throw new Error(`BRAIN_OAUTH_ENDPOINTS_REQUIRED: Provide --authorize-url and --token-url for provider '${provider}'`);
+  }
+  validateProviderBaseUrl(effAuthorize, { allowLocalLoopback });
+  validateProviderBaseUrl(effToken, { allowLocalLoopback });
+  const cleanRedirectUri = validateOAuthFlowUrl(redirectUri, {
+    allowHttpLoopback: true,
+    allowQuery: false,
+    label: "redirectUri"
+  });
+  const codeVerifier = base64UrlEncode(randomBytesUniversal(32));
+  const codeChallenge = base64UrlEncode(sha256Bytes(utf8ToBytes(codeVerifier)));
+  const state = bytesToHex(randomBytesUniversal(20));
+  const authUrlObj = new URL(effAuthorize);
+  if (template.oauthDefaults?.exchangeStyle === "openrouter-json") {
+    authUrlObj.searchParams.set("callback_url", cleanRedirectUri);
+    authUrlObj.searchParams.set("code_challenge", codeChallenge);
+    authUrlObj.searchParams.set("code_challenge_method", "S256");
+    authUrlObj.searchParams.set("state", state);
+  } else {
+    if (!clientId) throw new Error("BRAIN_OAUTH_CLIENT_ID_REQUIRED: clientId is required for standard OAuth 2.0 PKCE");
+    authUrlObj.searchParams.set("response_type", "code");
+    authUrlObj.searchParams.set("client_id", String(clientId));
+    authUrlObj.searchParams.set("redirect_uri", cleanRedirectUri);
+    authUrlObj.searchParams.set("code_challenge", codeChallenge);
+    authUrlObj.searchParams.set("code_challenge_method", "S256");
+    authUrlObj.searchParams.set("state", state);
+    if (Array.isArray(scopes) && scopes.length > 0) {
+      authUrlObj.searchParams.set("scope", scopes.join(" "));
+    }
+  }
+  return {
+    authorizationUrl: authUrlObj.href,
+    state,
+    codeChallenge,
+    pendingSession: {
+      v: BRAIN_OAUTH_PENDING_DOMAIN,
+      flow: "pkce",
+      provider,
+      profileId: profileId ?? `${provider}-oauth`,
+      authorizeUrl: effAuthorize,
+      tokenUrl: effToken,
+      exchangeStyle: template.oauthDefaults?.exchangeStyle ?? "oauth2-form",
+      clientId: clientId ? String(clientId) : null,
+      redirectUri: cleanRedirectUri,
+      scopes: Array.isArray(scopes) ? [...scopes] : [],
+      codeVerifier,
+      state,
+      model: model ?? template.defaultModel,
+      baseUrl: baseUrl ?? template.baseUrl,
+      priority,
+      allowLocalLoopback: Boolean(allowLocalLoopback),
+      createdAt: now,
+      expiresAt: now + DEFAULT_OAUTH_PENDING_TTL_MS
+    }
+  };
+}
+function parseOAuthCallbackInput(codeOrCallbackUrl) {
+  const raw = String(codeOrCallbackUrl ?? "").trim();
+  if (!raw) throw new Error("BRAIN_OAUTH_CODE_MISSING: Empty authorization code or callback URL");
+  if (/^https?:\/\//i.test(raw)) {
+    const u = new URL(raw);
+    const err = u.searchParams.get("error");
+    if (err) {
+      throw new Error(`BRAIN_OAUTH_PROVIDER_ERROR: ${err} (${u.searchParams.get("error_description") ?? ""})`.trim());
+    }
+    return {
+      code: u.searchParams.get("code") ?? "",
+      state: u.searchParams.get("state")
+    };
+  }
+  return { code: raw, state: null };
+}
+async function exchangeOAuthPkceCode({
+  pendingSession,
+  codeOrCallbackUrl,
+  explicitState = null,
+  fetchImpl = globalThis.fetch,
+  now = Date.now()
+}) {
+  if (!pendingSession || pendingSession.v !== BRAIN_OAUTH_PENDING_DOMAIN || pendingSession.flow !== "pkce") {
+    throw new Error("BRAIN_OAUTH_NO_PENDING_PKCE: No valid pending OAuth PKCE session found");
+  }
+  if (now >= pendingSession.expiresAt) {
+    throw new Error("BRAIN_OAUTH_SESSION_EXPIRED: Pending OAuth PKCE session expired; start a new session");
+  }
+  const parsed = parseOAuthCallbackInput(codeOrCallbackUrl);
+  if (!parsed.code) {
+    throw new Error("BRAIN_OAUTH_CODE_MISSING: Callback URL did not include a 'code' parameter");
+  }
+  const stateToCheck = explicitState ?? parsed.state;
+  if (!stateToCheck || !constantTimeEqualStr(String(stateToCheck), String(pendingSession.state))) {
+    throw new Error("BRAIN_OAUTH_STATE_MISMATCH: OAuth state parameter missing or did not match pending session");
+  }
+  let headers;
+  let body;
+  if (pendingSession.exchangeStyle === "openrouter-json") {
+    headers = { "content-type": "application/json", accept: "application/json" };
+    body = JSON.stringify({
+      code: parsed.code,
+      code_verifier: pendingSession.codeVerifier,
+      code_challenge_method: "S256"
+    });
+  } else {
+    headers = { "content-type": "application/x-www-form-urlencoded", accept: "application/json" };
+    const form = new URLSearchParams({
+      grant_type: "authorization_code",
+      code: parsed.code,
+      redirect_uri: pendingSession.redirectUri,
+      code_verifier: pendingSession.codeVerifier
+    });
+    if (pendingSession.clientId) form.set("client_id", pendingSession.clientId);
+    body = form.toString();
+  }
+  const res = await fetchImpl(pendingSession.tokenUrl, {
+    method: "POST",
+    headers,
+    body,
+    redirect: "error",
+    signal: AbortSignal.timeout(15e3)
+  });
+  if (!res.ok) {
+    throw new Error(`BRAIN_OAUTH_TOKEN_EXCHANGE_FAILED: HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  const accessToken = data.access_token ?? data.key ?? null;
+  if (typeof accessToken !== "string" || accessToken.length < 8) {
+    throw new Error("BRAIN_OAUTH_TOKEN_MISSING: Token endpoint did not return a valid access_token");
+  }
+  const expiresInSec = Number(data.expires_in);
+  const expiresAt = Number.isFinite(expiresInSec) && expiresInSec > 0 ? now + expiresInSec * 1e3 : null;
+  const scopes = typeof data.scope === "string" && data.scope.trim() ? data.scope.trim().split(/[\s,]+/) : pendingSession.scopes;
+  return {
+    accessToken,
+    refreshToken: typeof data.refresh_token === "string" ? data.refresh_token : null,
+    expiresAt,
+    scopes
+  };
+}
+async function startOAuthDeviceFlow({
+  provider,
+  profileId = null,
+  deviceAuthorizationUrl = null,
+  tokenUrl = null,
+  clientId,
+  scopes = [],
+  model = null,
+  baseUrl = null,
+  priority = 5,
+  allowLocalLoopback = false,
+  fetchImpl = globalThis.fetch,
+  now = Date.now()
+}) {
+  const template = BRAIN_PROVIDER_CATALOG[provider];
+  if (!template) throw new Error(`BRAIN_PROVIDER_UNKNOWN: '${provider}'`);
+  if (!template.supportedAuthTypes.includes("oauth")) {
+    throw new Error(
+      `BRAIN_PROVIDER_AUTH_UNSUPPORTED: Provider '${provider}' does not permit third-party OAuth (${template.thirdPartyOAuthStatus}; see ${template.policyDocUrl}). Use --auth api-key, or custom-openai / custom-anthropic for an operator-owned OAuth gateway.`
+    );
+  }
+  if (!clientId) throw new Error("BRAIN_OAUTH_CLIENT_ID_REQUIRED: clientId is required for RFC 8628 device flow");
+  const effDeviceUrl = deviceAuthorizationUrl ?? template.oauthDefaults?.deviceAuthorizationUrl ?? null;
+  const effTokenUrl = tokenUrl ?? template.oauthDefaults?.tokenUrl ?? null;
+  if (!effDeviceUrl || !effTokenUrl) {
+    throw new Error(`BRAIN_OAUTH_DEVICE_ENDPOINTS_REQUIRED: Provide --device-url and --token-url for '${provider}'`);
+  }
+  validateProviderBaseUrl(effDeviceUrl, { allowLocalLoopback });
+  validateProviderBaseUrl(effTokenUrl, { allowLocalLoopback });
+  const form = new URLSearchParams({ client_id: String(clientId) });
+  if (Array.isArray(scopes) && scopes.length > 0) form.set("scope", scopes.join(" "));
+  const res = await fetchImpl(effDeviceUrl, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+    body: form.toString(),
+    redirect: "error",
+    signal: AbortSignal.timeout(15e3)
+  });
+  if (!res.ok) {
+    throw new Error(`BRAIN_OAUTH_DEVICE_START_FAILED: HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  if (typeof data.device_code !== "string" || typeof data.user_code !== "string") {
+    throw new Error("BRAIN_OAUTH_DEVICE_INVALID_RESPONSE: Missing device_code or user_code");
+  }
+  const expiresInSec = Math.max(30, Number(data.expires_in) || 900);
+  const intervalSec = Math.max(1, Number(data.interval) || 5);
+  const verificationUri = validateOAuthFlowUrl(String(data.verification_uri ?? data.verification_url ?? ""), {
+    allowHttpLoopback: Boolean(allowLocalLoopback),
+    allowQuery: true,
+    label: "verificationUri"
+  });
+  const verificationUriComplete = data.verification_uri_complete ? validateOAuthFlowUrl(String(data.verification_uri_complete), {
+    allowHttpLoopback: Boolean(allowLocalLoopback),
+    allowQuery: true,
+    label: "verificationUriComplete"
+  }) : null;
+  return {
+    userCode: data.user_code,
+    verificationUri,
+    verificationUriComplete,
+    expiresInSec,
+    intervalSec,
+    pendingDeviceSession: {
+      v: BRAIN_OAUTH_PENDING_DOMAIN,
+      flow: "device-code",
+      provider,
+      profileId: profileId ?? `${provider}-oauth`,
+      tokenUrl: effTokenUrl,
+      clientId: String(clientId),
+      deviceCode: data.device_code,
+      scopes: Array.isArray(scopes) ? [...scopes] : [],
+      intervalSec,
+      model: model ?? template.defaultModel,
+      baseUrl: baseUrl ?? template.baseUrl,
+      priority,
+      allowLocalLoopback: Boolean(allowLocalLoopback),
+      createdAt: now,
+      expiresAt: now + expiresInSec * 1e3
+    }
+  };
+}
+async function pollOAuthDeviceToken({
+  pendingDeviceSession,
+  fetchImpl = globalThis.fetch,
+  maxPolls = 60,
+  sleepFn = (ms) => new Promise((r) => setTimeout(r, ms)),
+  nowFn = () => Date.now()
+}) {
+  if (!pendingDeviceSession || pendingDeviceSession.v !== BRAIN_OAUTH_PENDING_DOMAIN || pendingDeviceSession.flow !== "device-code") {
+    throw new Error("BRAIN_OAUTH_NO_PENDING_DEVICE: No valid pending RFC 8628 device session found");
+  }
+  let intervalMs = Math.max(1e3, (pendingDeviceSession.intervalSec || 5) * 1e3);
+  for (let attempt = 1; attempt <= maxPolls; attempt += 1) {
+    const now = nowFn();
+    if (now >= pendingDeviceSession.expiresAt) {
+      throw new Error("BRAIN_OAUTH_DEVICE_EXPIRED: Device authorization code expired");
+    }
+    const form = new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+      device_code: pendingDeviceSession.deviceCode,
+      client_id: pendingDeviceSession.clientId
+    });
+    const res = await fetchImpl(pendingDeviceSession.tokenUrl, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+      body: form.toString(),
+      redirect: "error",
+      signal: AbortSignal.timeout(15e3)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (typeof data.access_token === "string" && data.access_token.length >= 8) {
+      const expiresInSec = Number(data.expires_in);
+      return {
+        accessToken: data.access_token,
+        refreshToken: typeof data.refresh_token === "string" ? data.refresh_token : null,
+        expiresAt: Number.isFinite(expiresInSec) && expiresInSec > 0 ? now + expiresInSec * 1e3 : null,
+        scopes: typeof data.scope === "string" && data.scope.trim() ? data.scope.trim().split(/[\s,]+/) : pendingDeviceSession.scopes
+      };
+    }
+    const errCode = String(data.error ?? "");
+    if (errCode === "authorization_pending") {
+      if (attempt < maxPolls) await sleepFn(intervalMs);
+      continue;
+    }
+    if (errCode === "slow_down") {
+      intervalMs += 5e3;
+      if (attempt < maxPolls) await sleepFn(intervalMs);
+      continue;
+    }
+    throw new Error(`BRAIN_OAUTH_DEVICE_DENIED: ${errCode || `HTTP ${res.status}`}`);
+  }
+  throw new Error("BRAIN_OAUTH_DEVICE_TIMEOUT: Authorization still pending after maximum poll attempts");
+}
+function needsOAuthProfileRefresh(profile, now) {
+  return Boolean(
+    profile && profile.authType === "oauth" && profile.refreshToken && profile.tokenUrl && profile.expiresAt && now >= profile.expiresAt - 6e4
+  );
+}
+function buildOAuthRefreshFlightKey(profile) {
+  return `${profile.tokenUrl}\0${profile.clientId ?? ""}\0${profile.profileId}\0${profile.refreshToken}`;
+}
+function buildOAuthProfileLockKey(profile) {
+  return `${profile.tokenUrl ?? ""}\0${profile.clientId ?? ""}\0${profile.profileId}`;
+}
+function createOAuthRefreshCoordinator() {
+  const flightSlots = /* @__PURE__ */ new Map();
+  const profileLocks = /* @__PURE__ */ new Map();
+  function acquireFlightSlot(flightKey) {
+    let slot = flightSlots.get(flightKey);
+    if (!slot) {
+      slot = { refs: 0, promise: null };
+      flightSlots.set(flightKey, slot);
+    }
+    slot.refs += 1;
+    return slot;
+  }
+  function runFlightOnSlot(slot, factory) {
+    if (!slot.promise) {
+      slot.promise = Promise.resolve().then(factory);
+    }
+    return slot.promise;
+  }
+  function releaseFlightSlot(flightKey, slot) {
+    slot.refs -= 1;
+    if (slot.refs <= 0 && flightSlots.get(flightKey) === slot) {
+      flightSlots.delete(flightKey);
+    }
+  }
+  async function coalesceRefresh(flightKey, factory) {
+    const slot = acquireFlightSlot(flightKey);
+    try {
+      return await runFlightOnSlot(slot, factory);
+    } finally {
+      releaseFlightSlot(flightKey, slot);
+    }
+  }
+  function runProfileLock(profileKey, fn) {
+    const prev = profileLocks.get(profileKey) ?? Promise.resolve();
+    const run = prev.then(fn, fn);
+    const tail = run.catch(() => {
+    });
+    profileLocks.set(profileKey, tail);
+    tail.finally(() => {
+      if (profileLocks.get(profileKey) === tail) {
+        profileLocks.delete(profileKey);
+      }
+    });
+    return run;
+  }
+  return Object.freeze({
+    acquireFlightSlot,
+    runFlightOnSlot,
+    releaseFlightSlot,
+    coalesceRefresh,
+    runProfileLock
+  });
+}
+var DEFAULT_OAUTH_REFRESH_COORDINATOR = createOAuthRefreshCoordinator();
+async function refreshOAuthProfileIfNeeded({
+  storeRaw,
+  profileId,
+  fetchImpl = globalThis.fetch,
+  now = Date.now(),
+  refreshCoordinator = DEFAULT_OAUTH_REFRESH_COORDINATOR,
+  flightSlot = null
+}) {
+  const store = normalizeBrainProvidersStore(storeRaw);
+  const idx = store.profiles.findIndex((p) => p.profileId === profileId);
+  if (idx === -1) throw new Error(`BRAIN_PROVIDER_NOT_FOUND: '${profileId}'`);
+  const profile = store.profiles[idx];
+  if (!needsOAuthProfileRefresh(profile, now)) {
+    return { refreshed: false, store, profile };
+  }
+  const coordinator = refreshCoordinator ?? DEFAULT_OAUTH_REFRESH_COORDINATOR;
+  const doHttpRefresh = async () => {
+    const form = new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: profile.refreshToken
+    });
+    if (profile.clientId) form.set("client_id", profile.clientId);
+    const res = await fetchImpl(profile.tokenUrl, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+      body: form.toString(),
+      redirect: "error",
+      signal: AbortSignal.timeout(15e3)
+    });
+    if (!res.ok) {
+      throw new Error(`BRAIN_OAUTH_REFRESH_FAILED: HTTP ${res.status} on profile '${profileId}'`);
+    }
+    const data = await res.json();
+    if (typeof data.access_token !== "string" || data.access_token.length < 8) {
+      throw new Error(`BRAIN_OAUTH_REFRESH_INVALID: Missing access_token on profile '${profileId}'`);
+    }
+    const expiresInSec = Number(data.expires_in);
+    return {
+      accessToken: data.access_token.trim(),
+      refreshToken: typeof data.refresh_token === "string" && data.refresh_token.trim() ? data.refresh_token.trim() : profile.refreshToken,
+      expiresAt: Number.isFinite(expiresInSec) && expiresInSec > 0 ? now + expiresInSec * 1e3 : null,
+      updatedAt: new Date(now).toISOString()
+    };
+  };
+  const tokens = flightSlot ? await coordinator.runFlightOnSlot(flightSlot, doHttpRefresh) : await coordinator.coalesceRefresh(buildOAuthRefreshFlightKey(profile), doHttpRefresh);
+  const updatedProfile = {
+    ...profile,
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+    expiresAt: tokens.expiresAt,
+    updatedAt: tokens.updatedAt
+  };
+  const nextProfiles = [...store.profiles];
+  nextProfiles[idx] = updatedProfile;
+  return {
+    refreshed: true,
+    profile: updatedProfile,
+    store: {
+      ...store,
+      profiles: nextProfiles
+    }
+  };
+}
+function collectVaultCredentialStrings(storeRaw) {
+  const store = normalizeBrainProvidersStore(storeRaw);
+  const secrets = [];
+  for (const p of store.profiles) {
+    for (const field2 of ["apiKey", "accessToken", "refreshToken"]) {
+      const val = p[field2];
+      if (typeof val === "string" && val.length >= 8) secrets.push(val);
+    }
+  }
+  return secrets;
+}
+function hexToBytesUniversal(hexStr) {
+  const clean4 = hexStr.trim().toLowerCase();
+  const out = new Uint8Array(clean4.length / 2);
+  for (let i = 0; i < out.length; i += 1) {
+    out[i] = Number.parseInt(clean4.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+function base64StandardNoPad(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/=+$/g, "");
+}
+function assertPromptSafeForExternalProvider(prompt, { store = null, extraSecrets = [] } = {}) {
+  const text = String(prompt ?? "");
+  for (const pat of SECRET_LEAK_PATTERNS) {
+    if (pat.test(text)) {
+      throw new Error(
+        "FRONTIER_SECRET_EGRESS_BLOCKED: Refusing to send potential private key, seed, or vault material to external provider"
+      );
+    }
+  }
+  const lowerText = text.toLowerCase();
+  const compactAlnum = lowerText.replace(/[\s:_-]+/g, "");
+  const noWsText = text.replace(/\s+/g, "");
+  if (/(?:[0-9a-f]{2}[\s:-]+){31}[0-9a-f]{2}/i.test(text)) {
+    throw new Error(
+      "FRONTIER_SECRET_EGRESS_BLOCKED: Refusing to send separator-formatted 32-byte hex key or seed to external provider"
+    );
+  }
+  const allSecrets = [...store ? collectVaultCredentialStrings(store) : [], ...extraSecrets];
+  for (const sec of allSecrets) {
+    if (typeof sec !== "string" || sec.length < 8) continue;
+    const lowerSec = sec.toLowerCase();
+    const compactSec = lowerSec.replace(/[\s:_-]+/g, "");
+    if (text.includes(sec) || lowerText.includes(lowerSec) || compactSec.length >= 16 && compactAlnum.includes(compactSec)) {
+      throw new Error(
+        "FRONTIER_SECRET_EGRESS_BLOCKED: Refusing to send stored OAuth token, API key, or home secret in prompt"
+      );
+    }
+    const utf8B64 = base64StandardNoPad(utf8ToBytes(sec));
+    const utf8B64Url = base64UrlEncode(utf8ToBytes(sec));
+    if (utf8B64.length >= 12 && noWsText.includes(utf8B64) || utf8B64Url.length >= 12 && noWsText.includes(utf8B64Url)) {
+      throw new Error(
+        "FRONTIER_SECRET_EGRESS_BLOCKED: Refusing to send base64-encoded stored credential or home secret in prompt"
+      );
+    }
+    if (/^[0-9a-f]{64}$/i.test(sec)) {
+      const rawBytes = hexToBytesUniversal(sec);
+      const rawB64 = base64StandardNoPad(rawBytes);
+      const rawB64Url = base64UrlEncode(rawBytes);
+      if (noWsText.includes(rawB64) || noWsText.includes(rawB64Url)) {
+        throw new Error(
+          "FRONTIER_SECRET_EGRESS_BLOCKED: Refusing to send base64-encoded 32-byte seed or home key in prompt"
+        );
+      }
+    }
+  }
+}
+async function callSingleProviderWire({
+  profile,
+  prompt,
+  systemPrompt = null,
+  maxTokens = 512,
+  fetchImpl = globalThis.fetch
+}) {
+  const secret = profile.authType === "oauth" ? profile.accessToken : profile.apiKey;
+  const boundedMaxTokens = Math.min(8192, Math.max(16, Number(maxTokens) || 512));
+  if (profile.wireFormat === "anthropic-messages") {
+    const url2 = `${profile.baseUrl}/v1/messages`;
+    const headers2 = {
+      "content-type": "application/json",
+      accept: "application/json",
+      "anthropic-version": "2023-06-01",
+      ...profile.extraHeaders ?? {}
+    };
+    if (profile.authType === "oauth") {
+      headers2.authorization = `Bearer ${secret}`;
+    } else {
+      headers2["x-api-key"] = secret;
+    }
+    const payload2 = {
+      model: profile.model,
+      max_tokens: boundedMaxTokens,
+      ...systemPrompt ? { system: String(systemPrompt) } : {},
+      messages: [{ role: "user", content: String(prompt) }]
+    };
+    const res2 = await fetchImpl(url2, {
+      method: "POST",
+      headers: headers2,
+      body: JSON.stringify(payload2),
+      redirect: "error",
+      signal: AbortSignal.timeout(6e4)
+    });
+    if (!res2.ok) {
+      const err = new Error(`PROVIDER_HTTP_${res2.status}: ${profile.profileId} returned HTTP ${res2.status}`);
+      err.status = res2.status;
+      throw err;
+    }
+    const data2 = await res2.json();
+    const parts = Array.isArray(data2.content) ? data2.content.filter((c) => c?.type === "text" && typeof c.text === "string").map((c) => c.text) : [];
+    return {
+      rawText: parts.join("\n"),
+      modelId: String(data2.model ?? profile.model)
+    };
+  }
+  if (profile.wireFormat === "gemini-generate-content") {
+    const bareModel = profile.model.startsWith("models/") ? profile.model.slice("models/".length) : profile.model;
+    if (!bareModel || /[/?#\\]|\.\./.test(bareModel)) {
+      throw new Error(`BRAIN_PROVIDER_BAD_MODEL: Invalid Gemini model identifier '${profile.model}'`);
+    }
+    const modelPath = `models/${encodeURIComponent(bareModel)}`;
+    const url2 = `${profile.baseUrl}/${modelPath}:generateContent`;
+    const headers2 = {
+      "content-type": "application/json",
+      accept: "application/json",
+      ...profile.extraHeaders ?? {}
+    };
+    if (profile.authType === "oauth") {
+      headers2.authorization = `Bearer ${secret}`;
+    } else {
+      headers2["x-goog-api-key"] = secret;
+    }
+    const payload2 = {
+      ...systemPrompt ? { systemInstruction: { parts: [{ text: String(systemPrompt) }] } } : {},
+      contents: [{ role: "user", parts: [{ text: String(prompt) }] }],
+      generationConfig: { maxOutputTokens: boundedMaxTokens }
+    };
+    const res2 = await fetchImpl(url2, {
+      method: "POST",
+      headers: headers2,
+      body: JSON.stringify(payload2),
+      redirect: "error",
+      signal: AbortSignal.timeout(6e4)
+    });
+    if (!res2.ok) {
+      const err = new Error(`PROVIDER_HTTP_${res2.status}: ${profile.profileId} returned HTTP ${res2.status}`);
+      err.status = res2.status;
+      throw err;
+    }
+    const data2 = await res2.json();
+    const parts = data2?.candidates?.[0]?.content?.parts ?? [];
+    const joined = Array.isArray(parts) ? parts.filter((p) => typeof p?.text === "string").map((p) => p.text).join("\n") : "";
+    return {
+      rawText: joined,
+      modelId: String(data2.modelVersion ?? profile.model)
+    };
+  }
+  const suffix = profile.baseUrl.endsWith("/chat/completions") ? "" : "/chat/completions";
+  const url = `${profile.baseUrl}${suffix}`;
+  const headers = {
+    "content-type": "application/json",
+    accept: "application/json",
+    ...profile.extraHeaders ?? {}
+  };
+  if (profile.authType !== "none" && secret) {
+    headers.authorization = `Bearer ${secret}`;
+  }
+  const messages = [];
+  if (systemPrompt) messages.push({ role: "system", content: String(systemPrompt) });
+  messages.push({ role: "user", content: String(prompt) });
+  const payload = {
+    model: profile.model,
+    max_tokens: boundedMaxTokens,
+    messages
+  };
+  const res = await fetchImpl(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+    redirect: "error",
+    signal: AbortSignal.timeout(6e4)
+  });
+  if (!res.ok) {
+    const err = new Error(`PROVIDER_HTTP_${res.status}: ${profile.profileId} returned HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  const data = await res.json();
+  const choiceContent = data?.choices?.[0]?.message?.content;
+  const rawText = Array.isArray(choiceContent) ? choiceContent.map((c) => typeof c === "string" ? c : c?.text ?? "").join("\n") : String(choiceContent ?? "");
+  return {
+    rawText,
+    modelId: String(data?.model ?? profile.model)
+  };
+}
+async function consultProviderLadder({
+  storeRaw,
+  prompt,
+  systemPrompt = null,
+  profileId = null,
+  maxTokens = 512,
+  extraForbiddenSecrets = [],
+  fetchForProfile = null,
+  onStoreUpdated = null,
+  onProfileTokensRefreshed = null,
+  reloadStore = null,
+  refreshCoordinator = DEFAULT_OAUTH_REFRESH_COORDINATOR,
+  assertActive = null,
+  fallbackFloorBrain = null,
+  nowFn = () => Date.now()
+}) {
+  const coordinator = refreshCoordinator ?? DEFAULT_OAUTH_REFRESH_COORDINATOR;
+  if (typeof assertActive === "function") await assertActive();
+  let store = normalizeBrainProvidersStore(storeRaw);
+  assertPromptSafeForExternalProvider(prompt, { store, extraSecrets: extraForbiddenSecrets });
+  if (systemPrompt !== null && systemPrompt !== void 0 && String(systemPrompt) !== "") {
+    assertPromptSafeForExternalProvider(String(systemPrompt), { store, extraSecrets: extraForbiddenSecrets });
+  }
+  let candidates = sortProviderProfiles(store.profiles).filter((p) => p.enabled !== false);
+  if (profileId && profileId !== "auto") {
+    candidates = candidates.filter((p) => p.profileId === profileId);
+    if (candidates.length === 0) {
+      throw new Error(`BRAIN_PROVIDER_NOT_FOUND: No enabled provider profile '${profileId}'`);
+    }
+  }
+  const attempts = [];
+  for (const candidate of candidates) {
+    const fetchImpl = typeof fetchForProfile === "function" ? (url, init) => fetchForProfile(candidate, url, init) : globalThis.fetch;
+    try {
+      let activeProfile = null;
+      if (candidate.authType === "oauth" && typeof reloadStore === "function") {
+        const refreshStep = await coordinator.runProfileLock(buildOAuthProfileLockKey(candidate), async () => {
+          if (typeof assertActive === "function") await assertActive();
+          store = normalizeBrainProvidersStore(await reloadStore());
+          const latestCandidate = store.profiles.find(
+            (p) => p.profileId === candidate.profileId && p.enabled !== false
+          );
+          if (!latestCandidate) {
+            return { profileDropped: true, profile: null };
+          }
+          const ref = await refreshOAuthProfileIfNeeded({
+            storeRaw: store,
+            profileId: candidate.profileId,
+            fetchImpl,
+            now: nowFn(),
+            refreshCoordinator: coordinator
+          });
+          if (typeof assertActive === "function") await assertActive();
+          if (ref.refreshed) {
+            store = ref.store;
+            if (typeof onProfileTokensRefreshed === "function") {
+              const merged = await onProfileTokensRefreshed({
+                profileId: candidate.profileId,
+                accessToken: ref.profile.accessToken,
+                refreshToken: ref.profile.refreshToken,
+                expiresAt: ref.profile.expiresAt,
+                scopes: ref.profile.scopes,
+                updatedAt: ref.profile.updatedAt
+              });
+              if (merged?.profileDropped) {
+                return { profileDropped: true, profile: null };
+              }
+              if (merged?.store) store = normalizeBrainProvidersStore(merged.store);
+            } else if (typeof onStoreUpdated === "function") {
+              await onStoreUpdated(store);
+            }
+          }
+          return { profileDropped: false, profile: ref.profile };
+        });
+        if (refreshStep.profileDropped) {
+          attempts.push({
+            profileId: candidate.profileId,
+            authType: candidate.authType,
+            ok: false,
+            error: "profile-removed-during-refresh"
+          });
+          continue;
+        }
+        activeProfile = refreshStep.profile;
+      } else {
+        const snapshotProfile = store.profiles.find((p) => p.profileId === candidate.profileId) ?? candidate;
+        const flightKey = needsOAuthProfileRefresh(snapshotProfile, nowFn()) ? buildOAuthRefreshFlightKey(snapshotProfile) : null;
+        const flightSlot = flightKey ? coordinator.acquireFlightSlot(flightKey) : null;
+        let ref;
+        try {
+          if (typeof assertActive === "function") await assertActive();
+          ref = await refreshOAuthProfileIfNeeded({
+            storeRaw: store,
+            profileId: candidate.profileId,
+            fetchImpl,
+            now: nowFn(),
+            refreshCoordinator: coordinator,
+            flightSlot
+          });
+        } finally {
+          if (flightKey && flightSlot) {
+            coordinator.releaseFlightSlot(flightKey, flightSlot);
+          }
+        }
+        if (typeof assertActive === "function") await assertActive();
+        if (ref.refreshed) {
+          store = ref.store;
+          if (typeof onProfileTokensRefreshed === "function") {
+            const merged = await onProfileTokensRefreshed({
+              profileId: candidate.profileId,
+              accessToken: ref.profile.accessToken,
+              refreshToken: ref.profile.refreshToken,
+              expiresAt: ref.profile.expiresAt,
+              scopes: ref.profile.scopes,
+              updatedAt: ref.profile.updatedAt
+            });
+            if (merged?.profileDropped) {
+              attempts.push({
+                profileId: candidate.profileId,
+                authType: candidate.authType,
+                ok: false,
+                error: "profile-removed-during-refresh"
+              });
+              continue;
+            }
+            if (merged?.store) store = normalizeBrainProvidersStore(merged.store);
+          } else if (typeof onStoreUpdated === "function") {
+            await onStoreUpdated(store);
+          }
+        }
+        activeProfile = ref.profile;
+      }
+      const out = await callSingleProviderWire({
+        profile: activeProfile,
+        prompt,
+        systemPrompt,
+        maxTokens,
+        fetchImpl
+      });
+      const text = stripThinking(out.rawText);
+      if (!text) {
+        attempts.push({ profileId: candidate.profileId, authType: candidate.authType, ok: false, error: "empty-reply" });
+        continue;
+      }
+      attempts.push({ profileId: candidate.profileId, authType: candidate.authType, ok: true });
+      return {
+        ok: true,
+        tier: "provider-consultant",
+        degraded: attempts.length > 1,
+        profileId: candidate.profileId,
+        provider: candidate.provider,
+        authType: candidate.authType,
+        modelId: `${candidate.provider}:${out.modelId}`,
+        text,
+        attempts,
+        canJudgeForRequester: false,
+        allowedUse: "untrusted-prose-only"
+      };
+    } catch (err) {
+      const msg = String(err?.message ?? err);
+      if (msg.startsWith("FRONTIER_SECRET_EGRESS_BLOCKED") || msg.startsWith("CONSENT_REVOKED")) throw err;
+      attempts.push({
+        profileId: candidate.profileId,
+        authType: candidate.authType,
+        ok: false,
+        error: msg.slice(0, 160)
+      });
+    }
+  }
+  if (fallbackFloorBrain && typeof fallbackFloorBrain.think === "function") {
+    const local = await fallbackFloorBrain.think({ prompt: String(prompt), task: "frontier-fallback" });
+    return {
+      ok: true,
+      tier: "local-floor",
+      degraded: true,
+      profileId: "local-floor",
+      provider: "local-floor",
+      authType: "local",
+      modelId: local.modelId,
+      text: stripThinking(local.text),
+      attempts,
+      canJudgeForRequester: false,
+      allowedUse: "untrusted-prose-only"
+    };
+  }
+  return {
+    ok: false,
+    tier: "none",
+    degraded: true,
+    error: "ALL_PROVIDERS_UNAVAILABLE",
+    attempts
   };
 }
 
@@ -13379,6 +14671,157 @@ async function wakeBrowserPillarOs({
   const publicKeyHex = identity.publicKeyHex;
   const brainSlot = createBrowserBrainSlot();
   let brainLeaseServer = null;
+  let sessionProvidersStore = createEmptyBrainProvidersStore();
+  let sessionOAuthPending = null;
+  const oauthRefreshCoordinator = createOAuthRefreshCoordinator();
+  let browserVaultOpChain = Promise.resolve();
+  function withBrowserVaultLock(fn) {
+    const op = browserVaultOpChain.then(fn);
+    browserVaultOpChain = op.catch(() => {
+    });
+    return op;
+  }
+  async function loadBrowserProvidersStore() {
+    await assertActive();
+    if (storageMode === "session") return normalizeBrainProvidersStore(sessionProvidersStore);
+    const current = await readVault();
+    return normalizeBrainProvidersStore(current?.brainProviders ?? null);
+  }
+  async function saveBrowserProvidersStore(nextStore) {
+    await assertActive();
+    const normalized = normalizeBrainProvidersStore(nextStore);
+    if (storageMode === "session") {
+      sessionProvidersStore = normalized;
+      return normalized;
+    }
+    const current = await readVault() ?? vaultRecord;
+    generation = (current.generation ?? 1) + 1;
+    vaultRecord = { ...current, generation, brainProviders: normalized };
+    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+    return normalized;
+  }
+  async function loadBrowserOAuthPending() {
+    await assertActive();
+    if (storageMode === "session") return sessionOAuthPending;
+    const current = await readVault();
+    return current?.brainOAuthPending ?? null;
+  }
+  async function saveBrowserOAuthPending(pending) {
+    await assertActive();
+    if (storageMode === "session") {
+      sessionOAuthPending = pending;
+      return;
+    }
+    const current = await readVault() ?? vaultRecord;
+    generation = (current.generation ?? 1) + 1;
+    vaultRecord = { ...current, generation, brainOAuthPending: pending };
+    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+  }
+  function assertPermittedBrowserProviderUrl(targetUrl, allowLocalLoopback = false) {
+    assertBrowserSafeOrigin(targetUrl, {
+      permittedOrigins: consent.permittedNetworkOrigins,
+      allowLoopbackInTests: Boolean(allowLoopbackInTests && allowLocalLoopback)
+    });
+  }
+  const browserProvidersApi = Object.freeze({
+    catalog: () => BRAIN_PROVIDER_CATALOG,
+    async list() {
+      return listProviderProfiles(await withBrowserVaultLock(() => loadBrowserProvidersStore()));
+    },
+    async add(opts2) {
+      return withBrowserVaultLock(async () => {
+        const cur = await loadBrowserProvidersStore();
+        const { store: updated, redactedProfile } = upsertProviderProfile(cur, opts2);
+        await saveBrowserProvidersStore(updated);
+        return redactedProfile;
+      });
+    },
+    async remove(profileId) {
+      return withBrowserVaultLock(async () => {
+        const cur = await loadBrowserProvidersStore();
+        const { removed, store: updated } = removeProviderProfile(cur, profileId);
+        if (removed) await saveBrowserProvidersStore(updated);
+        return { removed };
+      });
+    },
+    async startOAuthPkce(opts2) {
+      return withBrowserVaultLock(async () => {
+        const started = createOAuthPkceSession(opts2);
+        await saveBrowserOAuthPending(started.pendingSession);
+        return { authorizationUrl: started.authorizationUrl, state: started.state, profileId: started.pendingSession.profileId };
+      });
+    },
+    async finishOAuthPkce({ codeOrCallbackUrl, state = null, fetchImpl: callFetch = fetchImpl }) {
+      const pending = await withBrowserVaultLock(() => loadBrowserOAuthPending());
+      const guardedFetch = (url, init) => {
+        assertPermittedBrowserProviderUrl(url, Boolean(pending?.allowLocalLoopback));
+        return callFetch(url, { ...init, redirect: "error" });
+      };
+      const tokens = await exchangeOAuthPkceCode({
+        pendingSession: pending,
+        codeOrCallbackUrl,
+        explicitState: state,
+        fetchImpl: guardedFetch
+      });
+      return withBrowserVaultLock(async () => {
+        await assertActive();
+        const cur = await loadBrowserProvidersStore();
+        const { store: updated, redactedProfile } = upsertProviderProfile(cur, {
+          profileId: pending.profileId,
+          provider: pending.provider,
+          authType: "oauth",
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken,
+          expiresAt: tokens.expiresAt,
+          tokenUrl: pending.tokenUrl,
+          clientId: pending.clientId,
+          scopes: tokens.scopes,
+          model: pending.model,
+          baseUrl: pending.baseUrl,
+          priority: pending.priority,
+          allowLocalLoopback: pending.allowLocalLoopback
+        });
+        await saveBrowserProvidersStore(updated);
+        await saveBrowserOAuthPending(null);
+        return redactedProfile;
+      });
+    },
+    async consult({ prompt, systemPrompt = null, profileId = null, maxTokens = 512, fetchImpl: callFetch = fetchImpl }) {
+      const cur = await withBrowserVaultLock(() => loadBrowserProvidersStore());
+      return consultProviderLadder({
+        storeRaw: cur,
+        prompt,
+        systemPrompt,
+        profileId,
+        maxTokens,
+        extraForbiddenSecrets: identity?.seedHex ? [identity.seedHex] : [],
+        assertActive,
+        reloadStore: () => withBrowserVaultLock(() => loadBrowserProvidersStore()),
+        refreshCoordinator: oauthRefreshCoordinator,
+        fetchForProfile: (profile, url, init) => {
+          assertPermittedBrowserProviderUrl(url, Boolean(profile?.allowLocalLoopback));
+          return callFetch(url, { ...init, redirect: "error" });
+        },
+        onProfileTokensRefreshed: ({ profileId: refreshedId, accessToken, refreshToken, expiresAt, scopes, updatedAt }) => withBrowserVaultLock(async () => {
+          await assertActive();
+          const latest = await loadBrowserProvidersStore();
+          const idx = latest.profiles.findIndex((p) => p.profileId === refreshedId && p.authType === "oauth");
+          if (idx === -1) return { profileDropped: true, store: latest };
+          const nextProfiles = [...latest.profiles];
+          nextProfiles[idx] = {
+            ...nextProfiles[idx],
+            accessToken,
+            ...refreshToken ? { refreshToken } : {},
+            expiresAt,
+            scopes,
+            updatedAt
+          };
+          const saved = await saveBrowserProvidersStore({ ...latest, profiles: nextProfiles });
+          return { profileDropped: false, store: saved };
+        })
+      });
+    }
+  });
   const brainSigner = Object.freeze({
     uuaid: publicUuaid,
     publicKeyHex,
@@ -13462,6 +14905,7 @@ async function wakeBrowserPillarOs({
       });
     },
     signDomain: brainSigner.signDomain,
+    providers: browserProvidersApi,
     async close() {
       if (brainLeaseServer) {
         brainLeaseServer.stop();
@@ -13506,6 +14950,8 @@ async function wakeBrowserPillarOs({
     if (!shouldWithdraw || directoryRemoved) {
       identity = null;
       vaultRecord = null;
+      sessionProvidersStore = createEmptyBrainProvidersStore();
+      sessionOAuthPending = null;
       await store.delete("pillar-os:vault");
       await store.set("pillar-os:consent-revoked", "true");
     }
@@ -13575,6 +15021,9 @@ export {
   BRAIN_LEASE_RECEIPT_DOMAIN,
   BRAIN_LEASE_REQUEST_DOMAIN,
   BRAIN_MANIFEST_SCHEMA,
+  BRAIN_OAUTH_PENDING_DOMAIN,
+  BRAIN_PROVIDERS_STORE_DOMAIN,
+  BRAIN_PROVIDER_CATALOG,
   BRAIN_SLOT_PROTOCOL,
   BROWSER_CONSENT_DOMAIN,
   BROWSER_CSP_CONNECT_SRC,
@@ -13585,6 +15034,7 @@ export {
   BROWSER_WASM_BRAIN_CSP,
   CARRIERS,
   DEFAULT_AGENTNET_PERMITTED_ORIGINS,
+  DEFAULT_OAUTH_PENDING_TTL_MS,
   FIRST_CONTACT_HOST_CODE_PREFIX,
   FIRST_CONTACT_LOG_DOMAIN,
   FIRST_THOUGHT_DOMAIN,
@@ -13596,29 +15046,37 @@ export {
   MAX_BRAIN_LEASE_RATE_PEERS,
   MAX_BRAIN_LEASE_SEEN_IDS,
   MAX_BRAIN_LEASE_TOKENS,
+  MAX_PROVIDER_PROFILES,
   MESH_CHARACTERISTIC_UUID,
   MESH_MEMORY_CONTRACT,
   MESH_PROTOCOL_VERSION,
   MESH_SERVICE_UUID,
   PEER_JOB_RECEIPT_DOMAIN,
   READING_ENTRY_DOMAIN,
+  SECRET_LEAK_PATTERNS,
   VOICE_ONLY_BRAIN_ROLE,
   WIFI_MESH_HTTP_PATH,
   WIFI_MESH_MULTICAST_GROUP,
   WIFI_MESH_UDP_PORT,
   assertBrainCanJudge,
   assertBrainManifest,
+  assertPromptSafeForExternalProvider,
+  collectVaultCredentialStrings,
   consultFrontierBrain,
+  consultProviderLadder,
   createAgentNetMiniBrowser,
   createBrainLeaseRequest,
   createBrainLeaseServer,
   createBrowserBrainSlot,
   createBrowserConsentDoc,
   createBuiltInBackend,
+  createEmptyBrainProvidersStore,
   createIndexedDbKvStore,
   createLocalFloorBrain,
   createMemoryKvStore,
   createMemoryLinkPair,
+  createOAuthPkceSession,
+  createOAuthRefreshCoordinator,
   createPillarMeshNode,
   createReadingBoard,
   createSignedFirstThought,
@@ -13628,6 +15086,7 @@ export {
   deriveVerifiedHostCount,
   detectDeviceMeshCapabilities,
   detectPeerRuntimeInfo,
+  exchangeOAuthPkceCode,
   extractPinnedModelSha256,
   extractStrippedAgentPage,
   fillOrLeaseBrainAndSignFirstThought,
@@ -13643,17 +15102,29 @@ export {
   isVoiceOnlyModelId,
   isVoiceOnlyTaskAllowed,
   leaseBrainOverMesh,
+  listProviderProfiles,
+  normalizeBrainProvidersStore,
   obtainVerifiedWeights,
   openBrowserVaultRecord,
   parseFirstContactHostCode,
+  parseOAuthCallbackInput,
+  pollOAuthDeviceToken,
   probeBuiltInModel,
+  redactProviderProfile,
+  refreshOAuthProfileIfNeeded,
+  removeProviderProfile,
   resolveBrainCapability,
   resolveSafeWeightsUrl,
   runFirstContactBlePeerSession,
   sanitizeInboundAgentMessage,
   sealBrowserVaultRecord,
   sha256Bytes,
-  stripThinking2 as stripThinking,
+  sortProviderProfiles,
+  startOAuthDeviceFlow,
+  stripThinking,
+  upsertProviderProfile,
+  validateOAuthFlowUrl,
+  validateProviderBaseUrl,
   verifyAgentNetTransportKey,
   verifyBrainLeaseReceipt,
   verifyBrainLeaseRequest,

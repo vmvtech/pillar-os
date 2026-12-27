@@ -739,6 +739,7 @@ export function writeOperatorConsentFile(
     allowUpdatesFromSignerKey = null,
     limits = { cpuPercent: 50, memoryMb: 512, diskMb: 256 },
     permittedNetworkOrigins = null, // null = unrestricted by file; [] = zero network origins permitted!
+    allowProxyDnsForPinnedOrigins = true,
     publishesPublicSquareListing = true,
     expiresAt = new Date(Date.now() + 30 * 86_400_000).toISOString(),
   },
@@ -757,6 +758,7 @@ export function writeOperatorConsentFile(
     ...(allowUpdatesFromSignerKey ? { allowUpdatesFromSignerKey: allowUpdatesFromSignerKey.toLowerCase() } : {}),
     limits,
     permittedNetworkOrigins: Array.isArray(permittedNetworkOrigins) ? permittedNetworkOrigins : null,
+    allowProxyDnsForPinnedOrigins: Boolean(allowProxyDnsForPinnedOrigins),
     publishesPublicSquareListing: Boolean(publishesPublicSquareListing),
     issuedAt: new Date().toISOString(),
     expiresAt,

@@ -6,8 +6,11 @@
  * and Redirect-Refusing Outbound Private/NAT64/6to4/Site-Local/Metadata SSRF Blocker (C6, R16).
  */
 import { lookup } from "node:dns/promises";
-import { createServer } from "node:http";
+import { Agent as HttpAgent, createServer, request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
+import { connect as tlsConnect } from "node:tls";
+import { CONNECT_SRC_ORIGINS } from "@uuaid/pillar-client/hosts";
 import {
   isStrictEd25519PublicKey,
   jcs,
@@ -16,6 +19,16 @@ import {
   verifyAgentKeyBinding,
   verifyDomainDoc,
 } from "./crypto.mjs";
+
+export const CANONICAL_PINNED_HTTPS_ORIGINS = Object.freeze(
+  new Set([
+    "https://agentnet.chat",
+    "https://api.uuaid.org",
+    "https://pillar.uuaid.org",
+    "https://relay.uuaid.org",
+    ...CONNECT_SRC_ORIGINS.map((o) => new URL(o).origin),
+  ]),
+);
 
 export const SQUARE_LISTING_V = "agent-commons/square-listing/1";
 export const SQUARE_WITHDRAW_V = "agent-commons/square-withdraw/1";
@@ -128,9 +141,98 @@ export function isForbiddenPrivateOrMetadataIp(ipRaw) {
   return true;
 }
 
+/**
+ * Proxy-synthesized Fake-IP ranges used by VM/sandbox transparent DNS proxies
+ * (RFC 2544 benchmarking `198.18.0.0/15` and CGNAT/FakeIP `100.64.0.0/10`).
+ * Never includes loopback (`127.0.0.0/8`), RFC1918 (`10/8`, `172.16/12`, `192.168/16`),
+ * QEMU host (`10.0.2.2`), or link-local/cloud metadata (`169.254.0.0/16`, `fd00:ec2::254`).
+ */
+export function isProxySynthesizedIp(ipRaw) {
+  const ip = String(ipRaw).replace(/^\[|\]$/g, "").trim().toLowerCase();
+  if (ip.includes("%")) return false;
+  const family = isIP(ip);
+  if (family === 4) {
+    const [a, b] = ip.split(".").map((n) => Number.parseInt(n, 10));
+    return (a === 198 && (b === 18 || b === 19)) || (a === 100 && b >= 64 && b <= 127);
+  }
+  if (family === 6) {
+    const w = expandIpv6Words(ip);
+    if (!w) return false;
+    if (w[0] === 0 && w[1] === 0 && w[2] === 0 && w[3] === 0 && ((w[4] === 0 && w[5] === 0xffff) || (w[4] === 0xffff && w[5] === 0))) {
+      const a = w[6] >> 8;
+      const b = w[6] & 0xff;
+      return (a === 198 && (b === 18 || b === 19)) || (a === 100 && b >= 64 && b <= 127);
+    }
+  }
+  return false;
+}
+
+function isMetadataOrQemuGatewayHost(hostRaw) {
+  const h = String(hostRaw).replace(/^\[|\]$/g, "").replace(/\.$/, "").toLowerCase();
+  if (
+    h === "metadata.google.internal" ||
+    h === "169.254.169.254" ||
+    h === "10.0.2.2" ||
+    h === "10.0.2.3" ||
+    h === "fd00:ec2::254" ||
+    h === "fec0::2"
+  ) {
+    return true;
+  }
+  const checkV4 = (a, b, c, d) => (a === 169 && b === 254) || (a === 10 && b === 0 && c === 2 && (d === 2 || d === 3));
+  if (isIP(h) === 4) {
+    const [a, b, c, d] = h.split(".").map((n) => Number.parseInt(n, 10));
+    if (checkV4(a, b, c, d)) return true;
+  }
+  if (isIP(h) === 6) {
+    const w = expandIpv6Words(h);
+    if (!w) return true;
+    if (w[0] === 0xfd00 && w[1] === 0x0ec2) return true;
+    if ((w[0] & 0xffc0) === 0xfec0) return true;
+    const hasEmbeddedV4 =
+      (w[0] === 0 && w[1] === 0 && w[2] === 0 && w[3] === 0 && w[4] === 0 && (w[5] === 0xffff || w[5] === 0)) ||
+      (w[0] === 0 && w[1] === 0 && w[2] === 0 && w[3] === 0 && w[4] === 0xffff && w[5] === 0) ||
+      (w[0] === 0x0064 && w[1] === 0xff9b && w[2] === 0 && w[3] === 0 && w[4] === 0 && w[5] === 0);
+    if (hasEmbeddedV4) {
+      const a = w[6] >> 8;
+      const b = w[6] & 0xff;
+      const c = w[7] >> 8;
+      const d = w[7] & 0xff;
+      if (checkV4(a, b, c, d)) return true;
+    }
+    if (w[0] === 0x2002) {
+      const a = w[1] >> 8;
+      const b = w[1] & 0xff;
+      const c = w[2] >> 8;
+      const d = w[2] & 0xff;
+      if (checkV4(a, b, c, d)) return true;
+    }
+  }
+  return false;
+}
+
+function hostBypassedByNoProxy(hostname, noProxyEnv = process.env.NO_PROXY ?? process.env.no_proxy ?? "") {
+  const raw = String(noProxyEnv ?? "").trim();
+  if (!raw) return false;
+  const target = hostname.toLowerCase();
+  for (const item of raw.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)) {
+    if (item === "*") return true;
+    const clean = item.replace(/^\./, "");
+    if (target === clean || target.endsWith(`.${clean}`)) return true;
+  }
+  return false;
+}
+
 export async function assertPermittedEgressUrl(
   urlString,
-  { permittedOrigins = null, allowLoopbackInTests = false } = {},
+  {
+    permittedOrigins = null,
+    allowLoopbackInTests = false,
+    allowLocalLoopbackOrigin = false,
+    allowProxyDnsForPinnedOrigins = true,
+    httpsProxyUrl = undefined,
+    lookupFn = lookup,
+  } = {},
 ) {
   let url;
   try {
@@ -141,14 +243,15 @@ export async function assertPermittedEgressUrl(
   if (url.username || url.password) {
     throw new Error("EGRESS_BLOCKED: Credentials in URL forbidden");
   }
+  let allowedSet = null;
   if (Array.isArray(permittedOrigins)) {
-    const allowedSet = new Set(permittedOrigins.map((o) => new URL(o).origin));
+    allowedSet = new Set(permittedOrigins.map((o) => new URL(o).origin));
     if (!allowedSet.has(url.origin)) {
       throw new Error(`EGRESS_BLOCKED: Origin ${url.origin} is not in permitted egress allowlist`);
     }
   }
   const host = url.hostname.replace(/^\[|\]$/g, "");
-  if (allowLoopbackInTests && url.protocol === "http:" && isLoopbackHost(host)) {
+  if ((allowLoopbackInTests || allowLocalLoopbackOrigin) && (url.protocol === "http:" || url.protocol === "https:") && isLoopbackHost(host)) {
     return url;
   }
   if (url.protocol !== "https:") {
@@ -163,14 +266,205 @@ export async function assertPermittedEgressUrl(
     }
     return url;
   }
-  const records = await lookup(host, { all: true });
+
+  const isPinnedOrigin =
+    (allowedSet !== null && allowedSet.size > 0 && allowedSet.has(url.origin)) ||
+    (allowedSet === null && CANONICAL_PINNED_HTTPS_ORIGINS.has(url.origin));
+
+  const canUseCageProxy =
+    Boolean(allowProxyDnsForPinnedOrigins) &&
+    isPinnedOrigin &&
+    url.protocol === "https:" &&
+    (url.port === "" || url.port === "443") &&
+    isIP(host) === 0 &&
+    !isForbiddenHostname(host);
+
+  const rawProxy =
+    httpsProxyUrl !== undefined
+      ? httpsProxyUrl
+      : process.env.HTTPS_PROXY || process.env.https_proxy || null;
+  if (rawProxy && canUseCageProxy && !hostBypassedByNoProxy(host)) {
+    let parsedProxy;
+    try {
+      parsedProxy = new URL(String(rawProxy));
+    } catch {
+      throw new Error("EGRESS_BLOCKED: Malformed HTTPS_PROXY URL");
+    }
+    if (parsedProxy.protocol !== "http:" && parsedProxy.protocol !== "https:") {
+      throw new Error(`EGRESS_BLOCKED: Unsupported HTTPS_PROXY protocol (${parsedProxy.protocol})`);
+    }
+    if (isMetadataOrQemuGatewayHost(parsedProxy.hostname)) {
+      throw new Error(`EGRESS_BLOCKED: Forbidden metadata or VM gateway host in HTTPS_PROXY (${parsedProxy.hostname})`);
+    }
+    Object.defineProperty(url, "__viaHttpsProxy", { value: parsedProxy.href, enumerable: false });
+    return url;
+  }
+
+  const records = await lookupFn(host, { all: true });
   if (!records.length) throw new Error(`EGRESS_BLOCKED: DNS returned 0 addresses for ${host}`);
   for (const rec of records) {
     if (isForbiddenPrivateOrMetadataIp(rec.address)) {
+      if (canUseCageProxy && isProxySynthesizedIp(rec.address)) {
+        continue;
+      }
       throw new Error(`EGRESS_BLOCKED: Host ${host} resolved to forbidden private/metadata IP ${rec.address}`);
     }
   }
   return url;
+}
+
+function fetchViaHttpsConnectProxy(targetUrl, proxyHref, init = {}, maxBytes = 16 * 1024 * 1024) {
+  return new Promise((resolvePromise, rejectPromise) => {
+    const proxyUrl = new URL(proxyHref);
+    const targetPort = Number(targetUrl.port || 443);
+    const proxyPort = Number(proxyUrl.port || (proxyUrl.protocol === "https:" ? 443 : 80));
+    const reqFn = proxyUrl.protocol === "https:" ? httpsRequest : httpRequest;
+    const proxyHeaders = { Host: `${targetUrl.hostname}:${targetPort}` };
+    if (proxyUrl.username || proxyUrl.password) {
+      const creds = `${decodeURIComponent(proxyUrl.username)}:${decodeURIComponent(proxyUrl.password)}`;
+      proxyHeaders["Proxy-Authorization"] = `Basic ${Buffer.from(creds, "utf8").toString("base64")}`;
+    }
+
+    let settled = false;
+    let rawSock = null;
+    let tlsSock = null;
+    const closeTunnelSockets = () => {
+      try { tlsSock?.destroy(); } catch {}
+      try { rawSock?.destroy(); } catch {}
+    };
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      closeTunnelSockets();
+      rejectPromise(err);
+    };
+
+    if (init.signal) {
+      if (init.signal.aborted) return fail(init.signal.reason ?? new Error("Aborted"));
+      init.signal.addEventListener("abort", () => fail(init.signal.reason ?? new Error("Aborted")), { once: true });
+    }
+
+    const connectReq = reqFn({
+      host: proxyUrl.hostname.replace(/^\[|\]$/g, ""),
+      port: proxyPort,
+      method: "CONNECT",
+      path: `${targetUrl.hostname}:${targetPort}`,
+      headers: proxyHeaders,
+    });
+    connectReq.on("error", fail);
+    connectReq.on("connect", (res, socket) => {
+      rawSock = socket;
+      if (res.statusCode !== 200) {
+        closeTunnelSockets();
+        return fail(new Error(`EGRESS_PROXY_CONNECT_FAILED: Proxy returned HTTP ${res.statusCode}`));
+      }
+      tlsSock = tlsConnect({
+        socket,
+        servername: targetUrl.hostname,
+        minVersion: "TLSv1.2",
+        rejectUnauthorized: true,
+        ALPNProtocols: ["http/1.1"],
+      });
+      tlsSock.on("error", fail);
+      tlsSock.once("secureConnect", () => {
+        try {
+          // `tlsSock` is already an established, X.509-verified TLS tunnel stream; bind a single-socket `HttpAgent` so Node 22+ never ignores `createConnection`.
+          const tunnelAgent = new HttpAgent({ keepAlive: false });
+          tunnelAgent.createConnection = () => tlsSock;
+          const normalizedHeaders = {};
+          if (init.headers) {
+            const pairs =
+              typeof init.headers.entries === "function"
+                ? init.headers.entries()
+                : Array.isArray(init.headers)
+                  ? init.headers
+                  : Object.entries(init.headers);
+            for (const [k, v] of pairs) {
+              const lk = String(k).toLowerCase();
+              if (lk === "host" || lk === "connection" || lk === "proxy-authorization") continue;
+              normalizedHeaders[k] = String(v);
+            }
+          }
+          normalizedHeaders.Host = targetPort === 443 ? targetUrl.hostname : `${targetUrl.hostname}:${targetPort}`;
+          normalizedHeaders.Connection = "close";
+          const innerReq = httpRequest(
+            {
+              host: targetUrl.hostname,
+              port: targetPort,
+              method: init.method ?? "GET",
+              path: `${targetUrl.pathname}${targetUrl.search}`,
+              headers: normalizedHeaders,
+              agent: tunnelAgent,
+            },
+            (innerRes) => {
+              const code = innerRes.statusCode ?? 0;
+              if (code >= 300 && code < 400 && code !== 304) {
+                innerRes.destroy();
+                return fail(new Error(`EGRESS_REDIRECT_BLOCKED: HTTP ${code} redirect refused`));
+              }
+              const chunks = [];
+              let total = 0;
+              innerRes.on("data", (chunk) => {
+                total += chunk.length;
+                if (total > maxBytes) {
+                  innerRes.destroy();
+                  fail(new Error(`EGRESS_RESPONSE_TOO_LARGE: Exceeded ${maxBytes} B`));
+                  return;
+                }
+                chunks.push(chunk);
+              });
+              innerRes.on("error", fail);
+              innerRes.on("end", () => {
+                if (settled) return;
+                settled = true;
+                closeTunnelSockets();
+                try {
+                  const respHeaders = new Headers();
+                  for (const [k, v] of Object.entries(innerRes.headers)) {
+                    if (Array.isArray(v)) v.forEach((item) => respHeaders.append(k, item));
+                    else if (typeof v === "string") respHeaders.set(k, v);
+                  }
+                  const effStatus = code || 200;
+                  // RedTeam-2 J5: Fetch `Response` forbids non-null bodies on 101, 204, 205, and 304.
+                  const isNullBodyStatus =
+                    effStatus === 101 || effStatus === 204 || effStatus === 205 || effStatus === 304;
+                  resolvePromise(
+                    new Response(isNullBodyStatus ? null : Buffer.concat(chunks), {
+                      status: effStatus,
+                      statusText: innerRes.statusMessage ?? "",
+                      headers: respHeaders,
+                    }),
+                  );
+                } catch (err) {
+                  rejectPromise(err);
+                }
+              });
+            },
+          );
+          innerReq.on("error", fail);
+          if (init.body !== undefined && init.body !== null) {
+            innerReq.write(
+              typeof init.body === "string" || Buffer.isBuffer(init.body) || init.body instanceof Uint8Array
+                ? init.body
+                : String(init.body),
+            );
+          }
+          innerReq.end();
+        } catch (err) {
+          fail(err);
+        }
+      });
+    });
+    connectReq.end();
+  });
+}
+
+export async function egressSafeFetch(urlString, init = {}, egressOpts = {}) {
+  const checked = await assertPermittedEgressUrl(urlString, egressOpts);
+  if (checked.__viaHttpsProxy) {
+    return fetchViaHttpsConnectProxy(checked, checked.__viaHttpsProxy, init);
+  }
+  return globalThis.fetch(urlString, { ...init, redirect: "error" });
 }
 
 export function carrierUrlOk(value, { allowLoopback = true } = {}) {
@@ -357,19 +651,24 @@ export async function publishGenerationRecord({
   squareUrl,
   record,
   withdrawal = null,
+  permittedOrigins = null,
+  allowProxyDnsForPinnedOrigins = true,
   allowLoopbackInTests = false,
 }) {
-  await assertPermittedEgressUrl(squareUrl, { allowLoopbackInTests });
   const base = squareUrl.replace(/\/+$/, "");
   const payload = withdrawal ?? record;
   const endpoint = withdrawal ? `${base}/v1/square/withdraw` : `${base}/v1/square/withdraw`;
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
-    redirect: "error",
-    signal: AbortSignal.timeout(10_000),
-  });
+  const res = await egressSafeFetch(
+    endpoint,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    },
+    { permittedOrigins, allowLoopbackInTests, allowProxyDnsForPinnedOrigins },
+  );
   if (!res.ok) {
     const t = await res.text().catch(() => "");
     throw new Error(`Square retirement/withdraw publish failed (${res.status}): ${t.slice(0, 200)}`);
@@ -392,6 +691,8 @@ export async function checkRemoteGeneration({
   localLastIssuedAt = null,
   expectListed = false,
   requireSource = true,
+  permittedOrigins = null,
+  allowProxyDnsForPinnedOrigins = true,
   allowLoopbackInTests = false,
 }) {
   if (!squareUrl) {
@@ -405,13 +706,16 @@ export async function checkRemoteGeneration({
     return { ok: true, remote: null };
   }
   try {
-    await assertPermittedEgressUrl(squareUrl, { allowLoopbackInTests });
     const base = squareUrl.replace(/\/+$/, "");
-    const res = await fetch(`${base}/v1/square/resolve?uuaid=${encodeURIComponent(uuaid)}`, {
-      headers: { accept: "application/json" },
-      redirect: "error",
-      signal: AbortSignal.timeout(10_000),
-    });
+    const res = await egressSafeFetch(
+      `${base}/v1/square/resolve?uuaid=${encodeURIComponent(uuaid)}`,
+      {
+        headers: { accept: "application/json" },
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000),
+      },
+      { permittedOrigins, allowLoopbackInTests, allowProxyDnsForPinnedOrigins },
+    );
     if (res.status === 404) {
       if (expectListed || requireSource) {
         return {
@@ -507,29 +811,38 @@ export async function publishAndVerifySquareListing({
   squareUrl,
   listing,
   permittedOrigins = null,
+  allowProxyDnsForPinnedOrigins = true,
   allowLoopbackInTests = false,
 }) {
-  await assertPermittedEgressUrl(squareUrl, { permittedOrigins, allowLoopbackInTests });
   const base = squareUrl.replace(/\/+$/, "");
   const expectedDigest = sha256Hex(jcs(listing));
+  const egressOpts = { permittedOrigins, allowLoopbackInTests, allowProxyDnsForPinnedOrigins };
 
-  const postRes = await fetch(`${base}/v1/square/listings`, {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify(listing),
-    redirect: "error",
-    signal: AbortSignal.timeout(10_000),
-  });
+  const postRes = await egressSafeFetch(
+    `${base}/v1/square/listings`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(listing),
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    },
+    egressOpts,
+  );
   if (!postRes.ok) {
     const errText = await postRes.text().catch(() => "");
     throw new Error(`Square listing POST failed (${postRes.status}): ${errText.slice(0, 200)}`);
   }
 
-  const getRes = await fetch(`${base}/v1/square/resolve?uuaid=${encodeURIComponent(listing.uuaid)}`, {
-    headers: { accept: "application/json" },
-    redirect: "error",
-    signal: AbortSignal.timeout(10_000),
-  });
+  const getRes = await egressSafeFetch(
+    `${base}/v1/square/resolve?uuaid=${encodeURIComponent(listing.uuaid)}`,
+    {
+      headers: { accept: "application/json" },
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    },
+    egressOpts,
+  );
   if (!getRes.ok) {
     throw new Error(`Square listing read-back GET failed (${getRes.status})`);
   }
@@ -553,17 +866,21 @@ export async function withdrawSquareListing({
   squareUrl,
   withdrawal,
   permittedOrigins = null,
+  allowProxyDnsForPinnedOrigins = true,
   allowLoopbackInTests = false,
 }) {
-  await assertPermittedEgressUrl(squareUrl, { permittedOrigins, allowLoopbackInTests });
   const base = squareUrl.replace(/\/+$/, "");
-  const res = await fetch(`${base}/v1/square/withdraw`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(withdrawal),
-    redirect: "error",
-    signal: AbortSignal.timeout(10_000),
-  });
+  const res = await egressSafeFetch(
+    `${base}/v1/square/withdraw`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(withdrawal),
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    },
+    { permittedOrigins, allowLoopbackInTests, allowProxyDnsForPinnedOrigins },
+  );
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
     throw new Error(`Square withdrawal POST failed (${res.status}): ${errText.slice(0, 200)}`);

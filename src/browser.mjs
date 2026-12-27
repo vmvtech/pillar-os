@@ -22,6 +22,7 @@ import { jcs } from "@uuaid/pillar-client/jcs";
 import {
   AGENTNET_DIRECTORY_API_ORIGIN,
   AGENTNET_ORIGIN,
+  assertBrowserSafeOrigin,
   BROWSER_CSP_CONNECT_SRC,
   BROWSER_RECOMMENDED_CSP,
   BROWSER_WASM_BRAIN_CSP,
@@ -38,7 +39,20 @@ import {
   leaseBrainOverMesh,
 } from "./brain-commons.mjs";
 import { createBrowserBrainSlot, forgetStoredWeights } from "./brain-browser.mjs";
+import {
+  BRAIN_PROVIDER_CATALOG,
+  consultProviderLadder,
+  createEmptyBrainProvidersStore,
+  createOAuthPkceSession,
+  createOAuthRefreshCoordinator,
+  exchangeOAuthPkceCode,
+  listProviderProfiles,
+  normalizeBrainProvidersStore,
+  removeProviderProfile,
+  upsertProviderProfile,
+} from "./brain-providers.mjs";
 export * from "./brain-commons.mjs";
+export * from "./brain-providers.mjs";
 export {
   assertBrainManifest,
   BRAIN_MANIFEST_SCHEMA,
@@ -702,6 +716,164 @@ export async function wakeBrowserPillarOs({
   const publicKeyHex = identity.publicKeyHex;
   const brainSlot = createBrowserBrainSlot();
   let brainLeaseServer = null;
+  let sessionProvidersStore = createEmptyBrainProvidersStore();
+  let sessionOAuthPending = null;
+  const oauthRefreshCoordinator = createOAuthRefreshCoordinator();
+  let browserVaultOpChain = Promise.resolve();
+
+  function withBrowserVaultLock(fn) {
+    const op = browserVaultOpChain.then(fn);
+    browserVaultOpChain = op.catch(() => {});
+    return op;
+  }
+
+  async function loadBrowserProvidersStore() {
+    await assertActive();
+    if (storageMode === "session") return normalizeBrainProvidersStore(sessionProvidersStore);
+    const current = await readVault();
+    return normalizeBrainProvidersStore(current?.brainProviders ?? null);
+  }
+
+  async function saveBrowserProvidersStore(nextStore) {
+    await assertActive();
+    const normalized = normalizeBrainProvidersStore(nextStore);
+    if (storageMode === "session") {
+      sessionProvidersStore = normalized;
+      return normalized;
+    }
+    const current = (await readVault()) ?? vaultRecord;
+    generation = (current.generation ?? 1) + 1;
+    vaultRecord = { ...current, generation, brainProviders: normalized };
+    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+    return normalized;
+  }
+
+  async function loadBrowserOAuthPending() {
+    await assertActive();
+    if (storageMode === "session") return sessionOAuthPending;
+    const current = await readVault();
+    return current?.brainOAuthPending ?? null;
+  }
+
+  async function saveBrowserOAuthPending(pending) {
+    await assertActive();
+    if (storageMode === "session") {
+      sessionOAuthPending = pending;
+      return;
+    }
+    const current = (await readVault()) ?? vaultRecord;
+    generation = (current.generation ?? 1) + 1;
+    vaultRecord = { ...current, generation, brainOAuthPending: pending };
+    await store.set("pillar-os:vault", JSON.stringify(await sealBrowserVaultRecord(vaultRecord, passphrase)));
+  }
+
+  function assertPermittedBrowserProviderUrl(targetUrl, allowLocalLoopback = false) {
+    assertBrowserSafeOrigin(targetUrl, {
+      permittedOrigins: consent.permittedNetworkOrigins,
+      allowLoopbackInTests: Boolean(allowLoopbackInTests && allowLocalLoopback),
+    });
+  }
+
+  const browserProvidersApi = Object.freeze({
+    catalog: () => BRAIN_PROVIDER_CATALOG,
+    async list() {
+      return listProviderProfiles(await withBrowserVaultLock(() => loadBrowserProvidersStore()));
+    },
+    async add(opts) {
+      return withBrowserVaultLock(async () => {
+        const cur = await loadBrowserProvidersStore();
+        const { store: updated, redactedProfile } = upsertProviderProfile(cur, opts);
+        await saveBrowserProvidersStore(updated);
+        return redactedProfile;
+      });
+    },
+    async remove(profileId) {
+      return withBrowserVaultLock(async () => {
+        const cur = await loadBrowserProvidersStore();
+        const { removed, store: updated } = removeProviderProfile(cur, profileId);
+        if (removed) await saveBrowserProvidersStore(updated);
+        return { removed };
+      });
+    },
+    async startOAuthPkce(opts) {
+      return withBrowserVaultLock(async () => {
+        const started = createOAuthPkceSession(opts);
+        await saveBrowserOAuthPending(started.pendingSession);
+        return { authorizationUrl: started.authorizationUrl, state: started.state, profileId: started.pendingSession.profileId };
+      });
+    },
+    async finishOAuthPkce({ codeOrCallbackUrl, state = null, fetchImpl: callFetch = fetchImpl }) {
+      const pending = await withBrowserVaultLock(() => loadBrowserOAuthPending());
+      const guardedFetch = (url, init) => {
+        assertPermittedBrowserProviderUrl(url, Boolean(pending?.allowLocalLoopback));
+        return callFetch(url, { ...init, redirect: "error" });
+      };
+      const tokens = await exchangeOAuthPkceCode({
+        pendingSession: pending,
+        codeOrCallbackUrl,
+        explicitState: state,
+        fetchImpl: guardedFetch,
+      });
+      return withBrowserVaultLock(async () => {
+        await assertActive();
+        const cur = await loadBrowserProvidersStore();
+        const { store: updated, redactedProfile } = upsertProviderProfile(cur, {
+          profileId: pending.profileId,
+          provider: pending.provider,
+          authType: "oauth",
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken,
+          expiresAt: tokens.expiresAt,
+          tokenUrl: pending.tokenUrl,
+          clientId: pending.clientId,
+          scopes: tokens.scopes,
+          model: pending.model,
+          baseUrl: pending.baseUrl,
+          priority: pending.priority,
+          allowLocalLoopback: pending.allowLocalLoopback,
+        });
+        await saveBrowserProvidersStore(updated);
+        await saveBrowserOAuthPending(null);
+        return redactedProfile;
+      });
+    },
+    async consult({ prompt, systemPrompt = null, profileId = null, maxTokens = 512, fetchImpl: callFetch = fetchImpl }) {
+      const cur = await withBrowserVaultLock(() => loadBrowserProvidersStore());
+      return consultProviderLadder({
+        storeRaw: cur,
+        prompt,
+        systemPrompt,
+        profileId,
+        maxTokens,
+        extraForbiddenSecrets: identity?.seedHex ? [identity.seedHex] : [],
+        assertActive,
+        reloadStore: () => withBrowserVaultLock(() => loadBrowserProvidersStore()),
+        refreshCoordinator: oauthRefreshCoordinator,
+        fetchForProfile: (profile, url, init) => {
+          assertPermittedBrowserProviderUrl(url, Boolean(profile?.allowLocalLoopback));
+          return callFetch(url, { ...init, redirect: "error" });
+        },
+        onProfileTokensRefreshed: ({ profileId: refreshedId, accessToken, refreshToken, expiresAt, scopes, updatedAt }) =>
+          withBrowserVaultLock(async () => {
+            await assertActive();
+            const latest = await loadBrowserProvidersStore();
+            const idx = latest.profiles.findIndex((p) => p.profileId === refreshedId && p.authType === "oauth");
+            if (idx === -1) return { profileDropped: true, store: latest };
+            const nextProfiles = [...latest.profiles];
+            nextProfiles[idx] = {
+              ...nextProfiles[idx],
+              accessToken,
+              ...(refreshToken ? { refreshToken } : {}),
+              expiresAt,
+              scopes,
+              updatedAt,
+            };
+            const saved = await saveBrowserProvidersStore({ ...latest, profiles: nextProfiles });
+            return { profileDropped: false, store: saved };
+          }),
+      });
+    },
+  });
 
   const brainSigner = Object.freeze({
     uuaid: publicUuaid,
@@ -787,6 +959,7 @@ export async function wakeBrowserPillarOs({
       });
     },
     signDomain: brainSigner.signDomain,
+    providers: browserProvidersApi,
     async close() {
       if (brainLeaseServer) {
         brainLeaseServer.stop();
@@ -831,6 +1004,8 @@ export async function wakeBrowserPillarOs({
     if (!shouldWithdraw || directoryRemoved) {
       identity = null;
       vaultRecord = null;
+      sessionProvidersStore = createEmptyBrainProvidersStore();
+      sessionOAuthPending = null;
       await store.delete("pillar-os:vault");
       await store.set("pillar-os:consent-revoked", "true");
     }

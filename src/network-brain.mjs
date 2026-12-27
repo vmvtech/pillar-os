@@ -141,8 +141,13 @@ export async function startBrainSlotServer({
 }) {
   assertUnixDomainSocketOnly(socketPath);
   const absSock = resolve(socketPath);
-  mkdirSync(dirname(absSock), { recursive: true, mode: 0o700 });
-  chmodSync(dirname(absSock), 0o700);
+  const sockParent = dirname(absSock);
+  // RedTeam-2 J12: Never chmod existing shared system directories (e.g. /tmp, /var/tmp, /run) to 0700!
+  const parentExisted = existsSync(sockParent);
+  if (!parentExisted) {
+    mkdirSync(sockParent, { recursive: true, mode: 0o700 });
+    chmodSync(sockParent, 0o700);
+  }
   rmSync(absSock, { force: true });
 
   const server = createServer((conn) => {
@@ -177,10 +182,15 @@ export async function startBrainSlotServer({
     });
   });
 
-  await new Promise((resolvePromise, reject) => {
-    server.once("error", reject);
-    server.listen(absSock, resolvePromise);
-  });
+  const prevUmask = process.umask(0o077);
+  try {
+    await new Promise((resolvePromise, reject) => {
+      server.once("error", reject);
+      server.listen(absSock, resolvePromise);
+    });
+  } finally {
+    process.umask(prevUmask);
+  }
   chmodSync(absSock, 0o600);
 
   return {

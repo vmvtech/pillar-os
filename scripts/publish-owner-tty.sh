@@ -2,7 +2,7 @@
 # Owner-TTY publish script for @uuaid/pillar-os.
 # Run directly from an interactive owner terminal AFTER Step A in-place signing.
 # Never repacks the tarball: verifies the pre-packed signed tarball against the
-# reviewed 0.2.0 artifacts, publishes that exact file, and verifies npm download SHA-256.
+# reviewed 0.2.1 artifacts, publishes that exact file, and verifies npm download SHA-256.
 set -eu
 
 DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
@@ -31,7 +31,7 @@ if [ ! -t 0 ] || [ ! -t 1 ]; then
   exit 1
 fi
 
-TARBALL="$SIGNED_DIR/uuaid-pillar-os-0.2.0.tgz"
+TARBALL="$SIGNED_DIR/uuaid-pillar-os-0.2.1.tgz"
 if [ ! -f "$TARBALL" ]; then
   echo "Signed tarball not found at $TARBALL (run Step A sign-release-in-place.mjs first)." >&2
   exit 1
@@ -40,7 +40,7 @@ fi
 echo "1. Running Pillar-OS test suite..."
 npm test
 
-echo "2. Verifying signed release artifacts match reviewed 0.2.0 binaries + package tree..."
+echo "2. Verifying signed release artifacts match reviewed 0.2.1 binaries + package tree..."
 node "$DIR/scripts/match-signed-release.mjs" \
   --reviewed-dir "$REVIEWED_DIR" \
   --signed-dir "$SIGNED_DIR" \
@@ -80,15 +80,15 @@ else
   esac
 fi
 
-printf "Type 'publish @uuaid/pillar-os as vmvtech' to publish %s (sha256=%s) to npm as public @uuaid/pillar-os@0.2.0: " "$TARBALL" "$LOCAL_SHA"
+printf "Type 'publish @uuaid/pillar-os as vmvtech' to publish %s (sha256=%s) to npm as public @uuaid/pillar-os@0.2.1: " "$TARBALL" "$LOCAL_SHA"
 read -r ANS
 case "$ANS" in
   "publish @uuaid/pillar-os as vmvtech")
     npm publish "$TARBALL" --access public --ignore-scripts
-    echo "4. Downloading published @uuaid/pillar-os@0.2.0 from npm to verify SHA-256 parity..."
+    echo "4. Downloading published @uuaid/pillar-os@0.2.1 from npm to verify SHA-256 parity..."
     VERIFY_TMP="$(mktemp -d)"
     trap 'rm -rf "$VERIFY_TMP"' EXIT
-    PUBLISHED_FILE="$(npm pack @uuaid/pillar-os@0.2.0 --pack-destination "$VERIFY_TMP" | tail -n 1)"
+    PUBLISHED_FILE="$(npm pack @uuaid/pillar-os@0.2.1 --pack-destination "$VERIFY_TMP" | tail -n 1)"
     REMOTE_SHA="$(shasum -a 256 "$VERIFY_TMP/$PUBLISHED_FILE" | awk '{print $1}')"
     echo "Local  SHA-256: $LOCAL_SHA"
     echo "Remote SHA-256: $REMOTE_SHA"

@@ -852,7 +852,7 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
       assert.match(oldNodeRes.stderr, /Node\.js >= 22 is required/);
 
       // R1 & V1 B1: If real compiled release image exists, verify wakePillarOs succeeds on it with release-statement.json!
-      const realRel = join(process.cwd(), "releases", "pillar-os-0.2.0-linux-arm64");
+      const realRel = join(process.cwd(), "releases", "pillar-os-0.2.1-linux-arm64");
       if (existsSync(join(realRel, "manifest.json"))) {
         const realMeta = JSON.parse(readFileSync(join(realRel, "manifest.json"), "utf8"));
         const realState = join(tmp, "real-rel-state");
@@ -872,8 +872,8 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
     }
   });
 
-  it("GMaster R2 OTA gate: buildSeq > last published 0.1.0 (1), and real CLI ota apply + ota rollback succeed from 0.1.0 on arm64 and x64", async () => {
-    const LAST_PUBLISHED_BUILD_SEQ = 1; // @uuaid/pillar-os@0.1.0
+  it("GMaster R2 OTA gate: buildSeq > last published 0.2.0 (2), and real CLI ota apply + ota rollback succeed from 0.1.0 on arm64 and x64", async () => {
+    const LAST_PUBLISHED_BUILD_SEQ = 2; // @uuaid/pillar-os@0.2.0
     const buildSrc = readFileSync(join(process.cwd(), "linux", "build-slim-linux.mjs"), "utf8");
     const seqMatch = /"build-seq":\s*\{\s*type:\s*"string",\s*default:\s*"(\d+)"\s*\}/.exec(buildSrc);
     const floorMatch = /"min-permitted-build-seq":\s*\{\s*type:\s*"string",\s*default:\s*"(\d+)"\s*\}/.exec(buildSrc);
@@ -914,7 +914,7 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
           cpSync(join(unpackDir, `pillar-os-0.1.0-linux-${arch}`), slotA, { recursive: true });
           const m010 = JSON.parse(readFileSync(join(slotA, "manifest.json"), "utf8"));
           assert.equal(m010.version, "0.1.0");
-          assert.equal(m010.buildSeq, LAST_PUBLISHED_BUILD_SEQ);
+          assert.equal(m010.buildSeq, 1);
           oldSignerPub = m010.signerPublicKey;
         } else {
           await createSyntheticOsImage(slotA, releaseKeys, { version: "0.1.0", buildSeq: 1, arch });

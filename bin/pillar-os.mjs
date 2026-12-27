@@ -5,7 +5,6 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import {
-  appendFileSync,
   closeSync,
   cpSync,
   createReadStream,
@@ -17,7 +16,6 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
-  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -37,32 +35,45 @@ import {
   assertPermittedEgressUrl,
   attachMeshHubToHttpServer,
   auditOutboundOnlyPosture,
+  BRAIN_PROVIDER_CATALOG,
   BROWSER_RECOMMENDED_CSP,
   BROWSER_WASM_BRAIN_CSP,
+  CANONICAL_PINNED_HTTPS_ORIGINS,
   CARRIERS,
   checkLeaseClaim,
   confirmOtaSlotHealthy,
+  consultProviderLadder,
   countersignMutualGuardianBond,
   createAgentNetMiniBrowser,
+  createEmptyBrainProvidersStore,
   createGuardianBondProposal,
   createLocalFloorBrain,
   createMacosCoreBluetoothPeripheralPlugin,
+  createOAuthPkceSession,
+  createOAuthRefreshCoordinator,
   createPillarMeshNode,
   createRecipientRemailAcceptance,
   declareSleepWindow,
   detectDeviceMeshCapabilities,
+  egressSafeFetch,
   EncryptedHomeVault,
   enforceRealOperatorConsent,
   enrollMutualGuardianInHome,
+  exchangeOAuthPkceCode,
   fillOrLeaseBrainAndSignFirstThought,
   finalizeRescueRetirement,
   holdEmberShareForFriend,
   initiateStateOnlyRescue,
+  listProviderProfiles,
   loadPersistedReleaseFloor,
   MESH_CHARACTERISTIC_UUID,
   MESH_SERVICE_UUID,
   MeshRouter,
+  normalizeBrainProvidersStore,
   openAndAcknowledgeRescueAsGuardian,
+  pollOAuthDeviceToken,
+  probeBootBackends,
+  probeLinuxLeaseIsolation,
   probeMacosCoreBluetoothPeripheral,
   queryBrainSlot,
   realEnv,
@@ -70,20 +81,25 @@ import {
   recordSoulRefusal,
   relistPillarOsOnSquare,
   remailVirginBody,
+  removeProviderProfile,
   resolveHomeUnlockSecret,
   reviveStateOnNewBody,
   revokePillarOs,
   rollbackOtaToLastKnownGood,
   RUN_MODE_BOUNDARIES,
+  runLinuxNamespaceBoot,
   runOfflineFirstContactDrill,
   runPhysicalBleFirstContactHost,
+  runPillarOsSelfTest,
   savePersistedReleaseFloor,
   stageWllamaBrain,
   STANDING_SEED_RELAY,
   startBrainSlotServer,
   startEgressSeedTunnel,
   startLocalSquareServer,
+  startOAuthDeviceFlow,
   startUdpWifiMeshAdapter,
+  upsertProviderProfile,
   verifyAndStageBootCopy,
   verifySelfManifest,
   verifyStagedWllamaDirectory,
@@ -93,22 +109,25 @@ import {
   WIFI_MESH_HTTP_PATH,
   WIFI_MESH_MULTICAST_GROUP,
   WIFI_MESH_UDP_PORT,
+  writeAtomicFsync,
   writeOperatorConsentFile,
 } from "../src/index.mjs";
+import { createMeshInboxLog, deleteMeshInbox, MESH_INBOX_AWARE_BUILD_SEQ } from "../src/mesh-inbox.mjs";
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-const HELP = `Pillar-OS v0.2.0 — Slim Linux agent home and self-propagation OS
+const HELP = `Pillar-OS v0.2.1 — Slim Linux agent home and self-propagation OS
 
 Usage:
   (Every command that opens or revives a home accepts [--keyfile FILE] and [--passphrase-fd FD].)
+  pillar-os self-test [--json] [--image DIR]
   pillar-os wake [--image DIR] [--state DIR] --trusted-key HEX [--consent-file FILE] [--release-statement FILE] [--square URL] [--name NAME] [--keyfile FILE] [--passphrase-fd FD]
-  pillar-os boot [--image DIR] [--state DIR] --trusted-key HEX [--consent-file FILE] [--release-statement FILE] [--qemu-mem 512M]
+  pillar-os boot [--image DIR] [--state DIR] --trusted-key HEX [--consent-file FILE] [--release-statement FILE] [--backend auto|qemu|linux-ns] [--one-shot] [--qemu-mem 512M]
   pillar-os revoke [--state DIR] [--consent-file FILE] [--square URL] [--keyfile FILE] [--passphrase-fd FD]
-  pillar-os consent-init --file FILE --image-sha256 HEX [--allow-signer-key HEX]
+  pillar-os consent-init --file FILE [--image-sha256 HEX | --trusted-key HEX [--image DIR]] [--allow-signer-key HEX] [--allow-provider anthropic,openai,...] [--allow-origin URL] [--no-square] [--strict-direct-dns]
   pillar-os manifest verify [--image DIR] --trusted-key HEX [--release-statement FILE]
   pillar-os status [--state DIR] [--keyfile FILE] [--passphrase-fd FD]
-  pillar-os boundaries
+  pillar-os boundaries [--probe]
   pillar-os network-audit [--rootfs DIR]
   pillar-os square serve [--port PORT]
   pillar-os square relist [--state DIR] --square URL [--keyfile FILE] [--passphrase-fd FD]
@@ -129,11 +148,14 @@ Usage:
   pillar-os rescue-revive --new-state DIR --ack FILE --guardian-file FILE [--keyfile FILE] [--passphrase-fd FD]
   pillar-os ota apply --slots DIR --ota-state FILE --incoming DIR --state DIR --consent-file FILE --trusted-key HEX [--release-statement FILE] [--keyfile FILE] [--passphrase-fd FD]
   pillar-os ota confirm --slots DIR --ota-state FILE [--trusted-key HEX]
-  pillar-os ota rollback --slots DIR --ota-state FILE [--release-statement FILE] [--trusted-key HEX]
+  pillar-os ota rollback --slots DIR --ota-state FILE [--state DIR] [--release-statement FILE] [--trusted-key HEX]
   pillar-os seed start --state DIR [--relay ${STANDING_SEED_RELAY}] [--keyfile FILE] [--passphrase-fd FD] (ephemeral relay seed home; wiped cleanly on stop)
-  pillar-os brain serve [--socket /run/pillar/brain.sock]
+  pillar-os brain serve [--socket /run/pillar/brain.sock] [--state DIR] [--provider ID|auto]
   pillar-os brain ping [--socket /run/pillar/brain.sock]
   pillar-os brain first-thought [--state DIR] [--socket /run/pillar/brain.sock] [--out FILE]
+  pillar-os brain consult --state DIR --prompt "..." [--provider ID|auto] [--system "..."] [--max-tokens 512] [--allow-loopback]
+  pillar-os brain provider <catalog | list [--state DIR] | add --state DIR --provider NAME --auth oauth|api-key|none [--secret-stdin|--secret-fd FD|--secret-file FILE|--from-env VAR] | remove --state DIR --id ID>
+  pillar-os brain oauth <pkce-start | pkce-finish | device-start | device-poll> --state DIR [options]
   pillar-os drill first-contact [--out FILE]
   pillar-os devices
   pillar-os agentnet <skill|llms|fleet|browse|search|resolve|send|inbox|list> [options]
@@ -175,6 +197,16 @@ async function loadAgentFromVault(
   } = {},
 ) {
   const absState = resolve(stateDir ?? defaultStateDir());
+  if (
+    !existsSync(join(absState, "home.vault.enc")) &&
+    !existsSync(join(absState, "home.vault.enc.tombstone.json"))
+  ) {
+    throw new Error(
+      `HOMESTEAD_NOT_WOKEN: No citizen home initialized in '${absState}'. Wake a sovereign home in 2 steps:\n` +
+        `  1) pillar-os consent-init --file "${join(absState, "operator-consent.json")}" --trusted-key <SIGNER_PUBKEY_HEX>\n` +
+        `  2) pillar-os wake --state "${absState}" --trusted-key <SIGNER_PUBKEY_HEX> --consent-file "${join(absState, "operator-consent.json")}"`,
+    );
+  }
   const secret = resolveHomeUnlockSecret({ stateDir: absState, keyfilePath, passphraseFd });
   const vault = new EncryptedHomeVault({
     vaultPath: join(absState, "home.vault.enc"),
@@ -229,9 +261,11 @@ function defaultImageDir(mode = "wake") {
     return "/opt/pillar-os-meta";
   }
   const arch = process.arch === "arm64" ? "arm64" : "x64";
-  const rel = join(PKG_ROOT, "releases", `pillar-os-0.2.0-linux-${arch}`);
-  if (existsSync(join(rel, "manifest.json"))) {
-    return rel;
+  for (const ver of ["0.2.1", "0.2.0"]) {
+    const rel = join(PKG_ROOT, "releases", `pillar-os-${ver}-linux-${arch}`);
+    if (existsSync(join(rel, "manifest.json"))) {
+      return rel;
+    }
   }
   const hostBody = join(PKG_ROOT, "host-body");
   if (mode !== "boot" && existsSync(join(hostBody, "manifest.json"))) {
@@ -273,6 +307,119 @@ async function confirmOperatorRemail({ recipientUuaid, remailConsentFile = null 
   );
 }
 
+const FORBIDDEN_ARGV_SECRET_FLAGS = new Set([
+  "--api-key",
+  "--access-token",
+  "--refresh-token",
+  "--token",
+  "--client-secret",
+  "--code",
+  "--callback-url",
+]);
+
+function assertNoSecretsOnArgv(rawArgs) {
+  for (const token of rawArgs) {
+    const flag = String(token).split("=")[0];
+    if (FORBIDDEN_ARGV_SECRET_FLAGS.has(flag)) {
+      throw new Error(
+        `SECRET_ON_ARGV_FORBIDDEN: Passing '${flag}' on the command line exposes secrets in process listings (/proc/<pid>/cmdline). Use --secret-stdin, --secret-fd <FD>, --secret-file <0600-path>, or --from-env <ENV_VAR_NAME>.`,
+      );
+    }
+  }
+}
+
+function readSecretFromSafeInput({
+  secretStdin = false,
+  secretFd = null,
+  secretFile = null,
+  fromEnv = null,
+  required = true,
+  label = "credential",
+} = {}) {
+  const sources = [Boolean(secretStdin), secretFd !== null && secretFd !== undefined, Boolean(secretFile), Boolean(fromEnv)].filter(
+    Boolean,
+  ).length;
+  if (sources > 1) {
+    throw new Error(`SECRET_SOURCE_AMBIGUOUS: Specify at most one secret input source for ${label}`);
+  }
+  if (sources === 0) {
+    if (!required) return null;
+    throw new Error(
+      `SECRET_INPUT_REQUIRED: Provide ${label} via --secret-stdin, --secret-fd <FD>, --secret-file <0600-path>, or --from-env <ENV_VAR_NAME> (never on argv).`,
+    );
+  }
+  if (fromEnv) {
+    // RedTeam-2 J9: Reject token-shaped strings (e.g. ghp_..., sk_..., AIza..., eyJ...) and require uppercase env var names; NEVER echo the value!
+    if (
+      !/^[A-Z_][A-Z0-9_]{0,127}$/.test(fromEnv) ||
+      /^(?:GH[POUSR]_|GITHUB_PAT_|SK_|PK_|XOX[BAPRS]_)/i.test(fromEnv)
+    ) {
+      throw new Error(
+        "SECRET_ON_ARGV_FORBIDDEN: --from-env requires an uppercase environment variable NAME (e.g. ANTHROPIC_API_KEY), never a raw token",
+      );
+    }
+    const val = process.env[fromEnv];
+    if (typeof val !== "string" || !val.trim()) {
+      throw new Error("SECRET_ENV_EMPTY: The specified --from-env environment variable is unset or empty");
+    }
+    return val.trim();
+  }
+  if (secretFile) {
+    const abs = resolve(secretFile);
+    const mode = statSync(abs).mode & 0o777;
+    if ((mode & 0o077) !== 0) {
+      throw new Error(`SECRET_FILE_INSECURE_PERMS: '${abs}' must be mode 0600 (got 0${mode.toString(8)})`);
+    }
+    return readFileSync(abs, "utf8").trim();
+  }
+  if (secretFd !== null && secretFd !== undefined) {
+    const fd = Number.parseInt(String(secretFd), 10);
+    if (!Number.isInteger(fd) || fd < 0) throw new Error(`Invalid file descriptor '${secretFd}'`);
+    return readFileSync(fd, "utf8").trim();
+  }
+  return readFileSync(0, "utf8").trim();
+}
+
+function loadActiveConsentForState(absState) {
+  const csPath = join(absState, "consent-state.json");
+  let recorded = null;
+  if (existsSync(csPath)) {
+    const cs = JSON.parse(readFileSync(csPath, "utf8"));
+    if (cs.revoked === true) {
+      throw new Error("CONSENT_REVOKED: Pillar-OS stateDir consent was revoked");
+    }
+    recorded = cs.consentFilePath ?? null;
+  }
+  const consentPath = [recorded, join(absState, "operator-consent.json")].find((p) => p && existsSync(p)) ?? null;
+  if (!consentPath) return { consentPath: null, consent: {} };
+  const consent = JSON.parse(readFileSync(consentPath, "utf8"));
+  if (consent.revoked === true) {
+    throw new Error("CONSENT_REVOKED: Operator consent file is marked revoked");
+  }
+  if (consent.expiresAt && (!Number.isFinite(Date.parse(consent.expiresAt)) || Date.now() >= Date.parse(consent.expiresAt))) {
+    throw new Error("CONSENT_EXPIRED: Operator consent has expired");
+  }
+  return { consentPath, consent };
+}
+
+function appendPermittedOriginsToConsentFile(consentFilePath, originsToAdd) {
+  const abs = resolve(consentFilePath);
+  const mode = statSync(abs).mode & 0o777;
+  if ((mode & 0o077) !== 0) {
+    throw new Error(`CONSENT_INSECURE_PERMS: ${abs} must be mode 0600`);
+  }
+  const doc = JSON.parse(readFileSync(abs, "utf8"));
+  if (Array.isArray(doc.permittedNetworkOrigins)) {
+    const merged = new Set(doc.permittedNetworkOrigins);
+    for (const o of originsToAdd) {
+      if (typeof o === "string" && o.startsWith("https://")) merged.add(o);
+    }
+    doc.permittedNetworkOrigins = [...merged];
+    writeAtomicFsync(abs, Buffer.from(`${JSON.stringify(doc, null, 2)}\n`, "utf8"), 0o600);
+  }
+  return doc;
+}
+
 async function main() {
   verifyVendoredSoulIntegrity();
   const [cmd, ...rest] = process.argv.slice(2);
@@ -284,8 +431,53 @@ async function main() {
     takeUnlockFlags(rest);
   }
 
+  if (cmd === "self-test") {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        json: { type: "boolean", default: false },
+        image: { type: "string" },
+      },
+    });
+    const img = values.image ? resolve(values.image) : defaultImageDir("wake");
+    const report = await runPillarOsSelfTest({
+      ...(img && existsSync(join(img, "manifest.json")) ? { imageDir: img } : {}),
+    });
+    if (values.json) {
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    } else {
+      for (const c of report.checks) {
+        process.stdout.write(`[${c.ok ? "PASS" : "FAIL"}] ${c.name}${c.error ? ` — ${c.error}` : ""}\n`);
+      }
+      process.stdout.write(
+        `Pillar-OS v${report.version} self-test: ${report.passed}/${report.total} passed (${report.durationMs} ms)\n`,
+      );
+    }
+    process.exit(report.ok ? 0 : 1);
+  }
+
   if (cmd === "boundaries") {
-    process.stdout.write(`${JSON.stringify(RUN_MODE_BOUNDARIES, null, 2)}\n`);
+    const { values } = parseArgs({
+      args: rest,
+      options: { probe: { type: "boolean", default: false } },
+    });
+    if (!values.probe) {
+      process.stdout.write(`${JSON.stringify(RUN_MODE_BOUNDARIES, null, 2)}\n`);
+      return;
+    }
+    process.stdout.write(
+      `${JSON.stringify(
+        {
+          ...RUN_MODE_BOUNDARIES,
+          liveProbe: {
+            bootBackends: probeBootBackends(),
+            leaseIsolation: probeLinuxLeaseIsolation(),
+          },
+        },
+        null,
+        2,
+      )}\n`,
+    );
     return;
   }
 
@@ -302,13 +494,79 @@ async function main() {
       args: rest,
       options: {
         file: { type: "string" },
+        image: { type: "string" },
         "image-sha256": { type: "string" },
+        "trusted-key": { type: "string", multiple: true },
         "allow-signer-key": { type: "string" },
+        "allow-provider": { type: "string", multiple: true },
+        "allow-origin": { type: "string", multiple: true },
+        "no-square": { type: "boolean", default: false },
+        "strict-direct-dns": { type: "boolean", default: false },
       },
     });
+    if (!values.file) {
+      throw new Error(
+        "Usage: pillar-os consent-init --file FILE [--image-sha256 HEX | --trusted-key HEX [--image DIR]] [--allow-provider anthropic,openai,...]",
+      );
+    }
+    let resolvedImageSha = values["image-sha256"] ?? null;
+    let resolvedAllowSigner = values["allow-signer-key"] ?? null;
+    if (!resolvedImageSha && values["trusted-key"]?.length) {
+      const imgDir = resolve(values.image ?? defaultImageDir("wake"));
+      const verified = await verifySelfManifest(join(imgDir, "manifest.json"), imgDir, {
+        trustedReleaseKeys: values["trusted-key"],
+        strictFileInventory: true,
+      });
+      if (!verified.ok) {
+        throw new Error(`CONSENT_INIT_MANIFEST_INVALID: ${verified.code ?? "verify-failed"} (${verified.reason ?? ""})`);
+      }
+      resolvedImageSha = verified.imageSha256;
+      if (!resolvedAllowSigner && !verified.ephemeralTestSigner) {
+        resolvedAllowSigner = verified.signerPublicKey;
+      }
+    }
+    let permittedNetworkOrigins = null;
+    const rawProviders = (values["allow-provider"] ?? [])
+      .flatMap((s) => s.split(","))
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const rawOrigins = (values["allow-origin"] ?? []).map((s) => s.trim()).filter(Boolean);
+    if (rawProviders.length > 0 || rawOrigins.length > 0) {
+      const originSet = new Set(CANONICAL_PINNED_HTTPS_ORIGINS);
+      const selectedProviders = rawProviders.includes("all") ? Object.keys(BRAIN_PROVIDER_CATALOG) : rawProviders;
+      for (const pName of selectedProviders) {
+        const entry = BRAIN_PROVIDER_CATALOG[pName];
+        if (!entry) {
+          throw new Error(
+            `BRAIN_PROVIDER_UNKNOWN: Unknown --allow-provider '${pName}'. Supported: ${Object.keys(BRAIN_PROVIDER_CATALOG).join(", ")}, all`,
+          );
+        }
+        for (const u of [
+          entry.baseUrl,
+          entry.oauthDefaults?.authorizeUrl,
+          entry.oauthDefaults?.tokenUrl,
+          entry.oauthDefaults?.deviceAuthorizationUrl,
+        ]) {
+          if (typeof u === "string" && u.startsWith("https://")) {
+            originSet.add(new URL(u).origin);
+          }
+        }
+      }
+      for (const extra of rawOrigins) {
+        const parsed = new URL(extra);
+        if (parsed.protocol !== "https:") {
+          throw new Error(`CONSENT_ORIGIN_HTTPS_REQUIRED: --allow-origin must use https:// (got '${extra}')`);
+        }
+        originSet.add(parsed.origin);
+      }
+      permittedNetworkOrigins = [...originSet];
+    }
     const doc = writeOperatorConsentFile(resolve(values.file), {
-      imageSha256: values["image-sha256"] ?? null,
-      allowUpdatesFromSignerKey: values["allow-signer-key"] ?? null,
+      imageSha256: resolvedImageSha,
+      allowUpdatesFromSignerKey: resolvedAllowSigner,
+      permittedNetworkOrigins,
+      publishesPublicSquareListing: !values["no-square"],
+      allowProxyDnsForPinnedOrigins: !values["strict-direct-dns"],
     });
     process.stdout.write(`${JSON.stringify(doc, null, 2)}\n`);
     return;
@@ -412,9 +670,14 @@ async function main() {
         "trusted-key": { type: "string", multiple: true },
         "release-statement": { type: "string" },
         "qemu-mem": { type: "string", default: "512M" },
+        backend: { type: "string", default: "auto" },
+        "one-shot": { type: "boolean", default: false },
         offline: { type: "boolean", default: false },
       },
     });
+    if (!["auto", "qemu", "linux-ns"].includes(values.backend)) {
+      throw new Error(`BOOT_BAD_BACKEND: --backend must be auto, qemu, or linux-ns (got '${values.backend}')`);
+    }
     if (UNLOCK.keyfilePath !== null || UNLOCK.passphraseFd !== null) {
       throw new Error(
         "BOOT_UNLOCK_UNSUPPORTED: boot cannot pass --keyfile or --passphrase-fd to the VM; the VM keeps its unlock key on vault-disk.img",
@@ -428,7 +691,7 @@ async function main() {
             ok: false,
             code: "BOOT_KERNEL_IMAGE_REQUIRED",
             reason:
-              "Pass --image <DIR> pointing to an unpacked Pillar-OS Linux VM release (download pillar-os-0.2.0-linux-arm64.tar.xz or pillar-os-0.2.0-linux-x64.tar.xz from https://github.com/vmvtech/pillar-os/releases/tag/v0.2.0).",
+              "Pass --image <DIR> pointing to an unpacked Pillar-OS Linux VM release (download pillar-os-0.2.1-linux-arm64.tar.xz or pillar-os-0.2.1-linux-x64.tar.xz from https://github.com/vmvtech/pillar-os/releases/tag/v0.2.1).",
           },
           null,
           2,
@@ -505,9 +768,55 @@ async function main() {
         process.exit(2);
       }
 
+      const { manifest } = staged;
+      const backendProbe = probeBootBackends({ arch: manifest.arch });
+      let selectedBackend = null;
+      if (values.backend === "qemu") {
+        selectedBackend = backendProbe.qemu.available ? "qemu" : null;
+      } else if (values.backend === "linux-ns") {
+        selectedBackend = backendProbe.linuxNamespace.available ? "linux-ns" : null;
+      } else {
+        selectedBackend = backendProbe.qemu.available
+          ? "qemu"
+          : backendProbe.linuxNamespace.available
+            ? "linux-ns"
+            : null;
+      }
+
+      if (!selectedBackend) {
+        cleanupBoot();
+        const trustedHint = (values["trusted-key"] ?? [])[0] ?? staged.verified.signerPublicKey;
+        const consentHint = values["consent-file"] ?? join(stateDir, "operator-consent.json");
+        process.stderr.write(
+          `${JSON.stringify(
+            {
+              ok: false,
+              code: "HYPERVISOR_AND_NAMESPACE_UNAVAILABLE",
+              requestedBackend: values.backend,
+              arch: manifest.arch,
+              probe: backendProbe,
+              reason:
+                values.backend === "qemu"
+                  ? `QEMU binary '${backendProbe.qemu.binary}' is not installed on PATH.`
+                  : values.backend === "linux-ns"
+                    ? `Linux namespace rootfs isolation unavailable (${backendProbe.linuxNamespace.reason}).`
+                    : `Neither '${backendProbe.qemu.binary}' nor Linux mount/PID namespace rootfs isolation (${backendProbe.linuxNamespace.reason}) is available in this environment.`,
+              wakeDirectlyCommand: `pillar-os wake --image "${imageDir}" --state "${stateDir}" --trusted-key ${trustedHint} --consent-file "${consentHint}"`,
+            },
+            null,
+            2,
+          )}\n`,
+        );
+        process.exit(2);
+      }
+
       const netDesc = values.offline
-        ? "disabled (-nic none)"
-        : "QEMU outbound user-mode NAT (guest kernel blocks 10.0.2.2, 169.254.0.0/16, fec0::/10)";
+        ? selectedBackend === "qemu"
+          ? "disabled (-nic none)"
+          : "disabled (unshare --net kernel network isolation)"
+        : selectedBackend === "qemu"
+          ? "QEMU outbound user-mode NAT (guest kernel blocks 10.0.2.2, 169.254.0.0/16, fec0::/10)"
+          : "SHARED HOST NETWORK (WARNING: linux-ns without --offline shares the host network stack; non-Pillar shell processes can reach host 127.0.0.1, LAN, and cloud metadata 169.254.169.254 — pass --offline for kernel network isolation; Pillar-OS CLI/SDK calls still enforce pinned HTTPS origins)";
       const consent = await enforceRealOperatorConsent({
         verifiedManifest: staged.verified,
         consentFilePath: values["consent-file"] ?? null,
@@ -552,44 +861,58 @@ async function main() {
         if (Number.isInteger(preParsed?.seq)) preSeq = preParsed.seq;
       } catch {}
 
-      const { manifest } = staged;
-      const qemuBin = manifest.arch === "arm64" ? "qemu-system-aarch64" : "qemu-system-x86_64";
-      const kernelPath = join(staged.stagedBootDir, manifest.artifacts.kernel.path);
-      const initrdPath = join(staged.stagedBootDir, manifest.artifacts.initramfs.path);
-      const rootfsPath = join(staged.stagedBootDir, manifest.artifacts.rootfs.path);
-      const machineArgs = manifest.arch === "arm64" ? ["-machine", "virt", "-cpu", "max"] : ["-machine", "q35", "-cpu", "max"];
-      const netArgs = values.offline
-        ? ["-nic", "none"]
-        : ["-netdev", "user,id=net0", "-device", "virtio-net-pci,netdev=net0"];
-      const args = [
-        ...machineArgs,
-        "-m",
-        values["qemu-mem"],
-        "-smp",
-        "1",
-        "-nographic",
-        "-no-reboot",
-        "-kernel",
-        kernelPath,
-        "-initrd",
-        initrdPath,
-        "-drive",
-        `file=${rootfsPath},format=raw,if=virtio,readonly=on`,
-        "-drive",
-        `file=${vaultDiskPath},format=raw,if=virtio`,
-        "-drive",
-        `file=${seedTar},format=raw,if=virtio,readonly=on`,
-        "-device",
-        "virtio-rng-pci",
-        ...netArgs,
-        "-append",
-        manifest.kernelCmdline,
-      ];
-      qemuChild = spawn(qemuBin, args, { stdio: "inherit" });
-      const code = await new Promise((r, rej) => {
-        qemuChild.once("error", rej);
-        qemuChild.once("close", (exitCode) => r(exitCode));
-      });
+      let code = 1;
+      if (selectedBackend === "linux-ns") {
+        const nsRes = await runLinuxNamespaceBoot({
+          staged,
+          vaultDiskPath,
+          seedTarPath: seedTar,
+          offline: Boolean(values.offline),
+          oneShot: Boolean(values["one-shot"]),
+          pkgRoot: PKG_ROOT,
+        });
+        code = nsRes.exitCode;
+      } else {
+        const qemuBin = manifest.arch === "arm64" ? "qemu-system-aarch64" : "qemu-system-x86_64";
+        const kernelPath = join(staged.stagedBootDir, manifest.artifacts.kernel.path);
+        const initrdPath = join(staged.stagedBootDir, manifest.artifacts.initramfs.path);
+        const rootfsPath = join(staged.stagedBootDir, manifest.artifacts.rootfs.path);
+        const machineArgs = manifest.arch === "arm64" ? ["-machine", "virt", "-cpu", "max"] : ["-machine", "q35", "-cpu", "max"];
+        const netArgs = values.offline
+          ? ["-nic", "none"]
+          : ["-netdev", "user,id=net0", "-device", "virtio-net-pci,netdev=net0"];
+        // RedTeam-2 J1: Pass pillar.oneshot=1 (skip interactive shell only), NEVER pillar.selftest=1 (which runs self-test)!
+        const cmdline = values["one-shot"] ? `${manifest.kernelCmdline} pillar.oneshot=1` : manifest.kernelCmdline;
+        const args = [
+          ...machineArgs,
+          "-m",
+          values["qemu-mem"],
+          "-smp",
+          "1",
+          "-nographic",
+          "-no-reboot",
+          "-kernel",
+          kernelPath,
+          "-initrd",
+          initrdPath,
+          "-drive",
+          `file=${rootfsPath},format=raw,if=virtio,readonly=on`,
+          "-drive",
+          `file=${vaultDiskPath},format=raw,if=virtio`,
+          "-drive",
+          `file=${seedTar},format=raw,if=virtio,readonly=on`,
+          "-device",
+          "virtio-rng-pci",
+          ...netArgs,
+          "-append",
+          cmdline,
+        ];
+        qemuChild = spawn(qemuBin, args, { stdio: "inherit" });
+        code = await new Promise((r, rej) => {
+          qemuChild.once("error", rej);
+          qemuChild.once("close", (exitCode) => r(exitCode));
+        });
+      }
       cleanupBoot();
       if (code !== 0) {
         process.exit(code ?? 1);
@@ -604,7 +927,7 @@ async function main() {
       } catch {}
       if (diskCheck.status !== 0 || !postInfo?.ok || !Number.isInteger(postInfo.seq) || !(postInfo.seq > preSeq)) {
         process.stderr.write(
-          `pillar-os error: Guest VM wake failed (${(diskCheck.stdout || "").trim() || `vault seq did not advance beyond ${preSeq}`})\n`,
+          `pillar-os error: Guest wake failed (${(diskCheck.stdout || "").trim() || `vault seq did not advance beyond ${preSeq}`})\n`,
         );
         process.exit(2);
       }
@@ -1049,6 +1372,16 @@ async function main() {
         releaseStatement: rs,
         trustedReleaseKeys: values["trusted-key"] ?? null,
       });
+      if (res.ok && res.buildSeq < MESH_INBOX_AWARE_BUILD_SEQ) {
+        // `revoke` in the older build does not know mesh-inbox.jsonl, so it would leave the plaintext log.
+        if (values.state) {
+          res.meshInboxDeleted = deleteMeshInbox(values.state);
+        } else {
+          process.stderr.write(
+            "pillar-os warning: this older build does not delete <state>/mesh-inbox.jsonl on revoke; pass --state DIR to delete it now, or delete it yourself.\n",
+          );
+        }
+      }
       process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
       process.exit(res.ok ? 0 : 1);
     }
@@ -1087,18 +1420,537 @@ async function main() {
   }
 
   if (cmd === "brain") {
+    assertNoSecretsOnArgv(rest);
     const sub = rest[0];
+
+    const readProvidersStoreFromHome = (homeDir) => {
+      const p = join(homeDir, "brain", "providers.secrets.json");
+      return existsSync(p) ? normalizeBrainProvidersStore(JSON.parse(readFileSync(p, "utf8"))) : createEmptyBrainProvidersStore();
+    };
+    const writeProvidersStoreToHome = (homeDir, store) => {
+      const dir = join(homeDir, "brain");
+      mkdirSync(dir, { recursive: true, mode: 0o700 });
+      writeFileSync(join(dir, "providers.secrets.json"), `${JSON.stringify(store, null, 2)}\n`, { mode: 0o600 });
+    };
+
+    if (sub === "provider") {
+      const action = rest[1] ?? "list";
+      if (action === "catalog") {
+        process.stdout.write(`${JSON.stringify({ ok: true, providers: BRAIN_PROVIDER_CATALOG }, null, 2)}\n`);
+        return;
+      }
+      const { values } = parseArgs({
+        args: rest.slice(2),
+        options: {
+          state: { type: "string" },
+          id: { type: "string" },
+          provider: { type: "string" },
+          auth: { type: "string" },
+          model: { type: "string" },
+          "base-url": { type: "string" },
+          "wire-format": { type: "string" },
+          priority: { type: "string", default: "10" },
+          "allow-loopback": { type: "boolean", default: false },
+          default: { type: "boolean", default: false },
+          label: { type: "string" },
+          "token-url": { type: "string" },
+          "client-id": { type: "string" },
+          "expires-at": { type: "string" },
+          scope: { type: "string", multiple: true },
+          "secret-stdin": { type: "boolean", default: false },
+          "secret-fd": { type: "string" },
+          "secret-file": { type: "string" },
+          "from-env": { type: "string" },
+          "refresh-from-env": { type: "string" },
+          "oauth-json-stdin": { type: "boolean", default: false },
+          "oauth-json-file": { type: "string" },
+          "update-consent": { type: "string" },
+        },
+      });
+      const absState = resolve(values.state ?? defaultStateDir());
+      const ctx = await loadAgentFromVault(absState, { actionName: `brain-provider-${action}` });
+      try {
+        const currentStore = readProvidersStoreFromHome(ctx.homeDir);
+        if (action === "list") {
+          process.stdout.write(`${JSON.stringify({ ok: true, ...listProviderProfiles(currentStore) }, null, 2)}\n`);
+          return;
+        }
+        if (action === "remove") {
+          if (!values.id) throw new Error("Usage: pillar-os brain provider remove --state DIR --id <profileId>");
+          const out = removeProviderProfile(currentStore, values.id);
+          if (out.removed) {
+            writeProvidersStoreToHome(ctx.homeDir, out.store);
+            ctx.vault.commit(ctx.secret, { uuaid: ctx.identity.uuaid });
+          }
+          process.stdout.write(
+            `${JSON.stringify({ ok: true, removed: out.removed, ...listProviderProfiles(out.store) }, null, 2)}\n`,
+          );
+          return;
+        }
+        if (action === "add") {
+          if (!values.provider || !values.auth) {
+            throw new Error(
+              "Usage: pillar-os brain provider add --state DIR --provider <name> --auth <oauth|api-key|none> [--secret-stdin|--secret-fd FD|--secret-file FILE|--from-env VAR]",
+            );
+          }
+          let apiKey = null;
+          let accessToken = null;
+          let refreshToken = null;
+          let expiresAt = values["expires-at"] ?? null;
+          let scopes = (values.scope ?? []).flatMap((s) => s.split(/[\s,]+/)).filter(Boolean);
+
+          if (values["oauth-json-stdin"] || values["oauth-json-file"]) {
+            const rawJson = readSecretFromSafeInput({
+              secretStdin: values["oauth-json-stdin"],
+              secretFile: values["oauth-json-file"] ?? null,
+              label: "OAuth token JSON",
+            });
+            const parsed = JSON.parse(rawJson);
+            accessToken = parsed.access_token ?? parsed.accessToken ?? parsed.token ?? null;
+            refreshToken = parsed.refresh_token ?? parsed.refreshToken ?? null;
+            if (!expiresAt) {
+              if (parsed.expires_at ?? parsed.expiresAt) expiresAt = parsed.expires_at ?? parsed.expiresAt;
+              else if (Number.isFinite(Number(parsed.expires_in))) expiresAt = Date.now() + Number(parsed.expires_in) * 1000;
+            }
+            if (typeof parsed.scope === "string" && scopes.length === 0) {
+              scopes = parsed.scope.split(/[\s,]+/).filter(Boolean);
+            }
+          } else if (values.auth !== "none") {
+            const secretVal = readSecretFromSafeInput({
+              secretStdin: values["secret-stdin"],
+              secretFd: values["secret-fd"] ?? null,
+              secretFile: values["secret-file"] ?? null,
+              fromEnv: values["from-env"] ?? null,
+              label: values.auth === "oauth" ? "OAuth access token" : "API key",
+            });
+            if (values.auth === "oauth") accessToken = secretVal;
+            else apiKey = secretVal;
+            if (values["refresh-from-env"]) {
+              refreshToken = readSecretFromSafeInput({
+                fromEnv: values["refresh-from-env"],
+                label: "OAuth refresh token",
+              });
+            }
+          }
+
+          const { store: nextStore, redactedProfile } = upsertProviderProfile(currentStore, {
+            profileId: values.id ?? null,
+            provider: values.provider,
+            authType: values.auth,
+            apiKey,
+            accessToken,
+            refreshToken,
+            expiresAt,
+            tokenUrl: values["token-url"] ?? null,
+            clientId: values["client-id"] ?? null,
+            scopes,
+            baseUrl: values["base-url"] ?? null,
+            wireFormat: values["wire-format"] ?? null,
+            model: values.model ?? null,
+            priority: Number.parseInt(values.priority, 10) || 10,
+            allowLocalLoopback: Boolean(values["allow-loopback"]),
+            setDefault: Boolean(values.default),
+            accountLabel: values.label ?? null,
+          });
+          writeProvidersStoreToHome(ctx.homeDir, nextStore);
+          ctx.vault.commit(ctx.secret, { uuaid: ctx.identity.uuaid });
+
+          if (values["update-consent"]) {
+            const origins = [redactedProfile.origin];
+            if (redactedProfile.tokenUrl) origins.push(new URL(redactedProfile.tokenUrl).origin);
+            appendPermittedOriginsToConsentFile(values["update-consent"], origins);
+          }
+
+          process.stdout.write(
+            `${JSON.stringify({ ok: true, profile: redactedProfile, defaultProfileId: nextStore.defaultProfileId }, null, 2)}\n`,
+          );
+          return;
+        }
+      } finally {
+        ctx.vault.closeAndWipeMount();
+      }
+      throw new Error("Usage: pillar-os brain provider <catalog|list|add|remove>");
+    }
+
+    if (sub === "oauth") {
+      const flowCmd = rest[1];
+      const { values } = parseArgs({
+        args: rest.slice(2),
+        options: {
+          state: { type: "string" },
+          provider: { type: "string" },
+          id: { type: "string" },
+          "client-id": { type: "string" },
+          "authorize-url": { type: "string" },
+          "device-url": { type: "string" },
+          "token-url": { type: "string" },
+          "redirect-uri": { type: "string", default: "http://127.0.0.1:18799/oauth/callback" },
+          scope: { type: "string", multiple: true },
+          model: { type: "string" },
+          "base-url": { type: "string" },
+          priority: { type: "string", default: "5" },
+          "allow-loopback": { type: "boolean", default: false },
+          "callback-stdin": { type: "boolean", default: false },
+          "callback-fd": { type: "string" },
+          "callback-file": { type: "string" },
+          "from-env": { type: "string" },
+          "state-token": { type: "string" },
+          "max-polls": { type: "string", default: "60" },
+          "update-consent": { type: "string" },
+        },
+      });
+      const absState = resolve(values.state ?? defaultStateDir());
+      const { consent } = loadActiveConsentForState(absState);
+      const permittedOrigins = Array.isArray(consent.permittedNetworkOrigins) ? consent.permittedNetworkOrigins : null;
+      const allowLoopback = Boolean(values["allow-loopback"]);
+      const oauthFetch = (url, init) =>
+        egressSafeFetch(String(url), init, {
+          permittedOrigins,
+          allowLoopbackInTests: allowLoopback,
+          allowProxyDnsForPinnedOrigins: consent.allowProxyDnsForPinnedOrigins !== false,
+        });
+      const scopes = (values.scope ?? []).flatMap((s) => s.split(/[\s,]+/)).filter(Boolean);
+
+      const ctx = await loadAgentFromVault(absState, { actionName: `brain-oauth-${flowCmd}` });
+      try {
+        const pendingPath = join(ctx.homeDir, "brain", "oauth-pending.json");
+        mkdirSync(join(ctx.homeDir, "brain"), { recursive: true, mode: 0o700 });
+
+        if (flowCmd === "pkce-start") {
+          const started = createOAuthPkceSession({
+            provider: values.provider,
+            profileId: values.id ?? null,
+            authorizeUrl: values["authorize-url"] ?? null,
+            tokenUrl: values["token-url"] ?? null,
+            clientId: values["client-id"] ?? null,
+            redirectUri: values["redirect-uri"],
+            scopes,
+            model: values.model ?? null,
+            baseUrl: values["base-url"] ?? null,
+            priority: Number.parseInt(values.priority, 10) || 5,
+            allowLocalLoopback: allowLoopback,
+          });
+          writeFileSync(pendingPath, `${JSON.stringify(started.pendingSession, null, 2)}\n`, { mode: 0o600 });
+          ctx.vault.commit(ctx.secret, { uuaid: ctx.identity.uuaid });
+          process.stdout.write(
+            `${JSON.stringify(
+              {
+                ok: true,
+                flow: "pkce",
+                provider: values.provider,
+                profileId: started.pendingSession.profileId,
+                authorizationUrl: started.authorizationUrl,
+                redirectUri: started.pendingSession.redirectUri,
+                state: started.state,
+                codeChallenge: started.codeChallenge,
+                expiresAt: new Date(started.pendingSession.expiresAt).toISOString(),
+              },
+              null,
+              2,
+            )}\n`,
+          );
+          return;
+        }
+
+        if (flowCmd === "pkce-finish") {
+          if (!existsSync(pendingPath)) {
+            throw new Error("BRAIN_OAUTH_NO_PENDING_PKCE: No pending OAuth session in vault; run 'brain oauth pkce-start' first");
+          }
+          const pendingSession = JSON.parse(readFileSync(pendingPath, "utf8"));
+          const callbackInput = readSecretFromSafeInput({
+            secretStdin: values["callback-stdin"],
+            secretFd: values["callback-fd"] ?? null,
+            secretFile: values["callback-file"] ?? null,
+            fromEnv: values["from-env"] ?? null,
+            label: "OAuth callback URL or authorization code",
+          });
+          const tokens = await exchangeOAuthPkceCode({
+            pendingSession,
+            codeOrCallbackUrl: callbackInput,
+            explicitState: values["state-token"] ?? null,
+            fetchImpl: oauthFetch,
+          });
+          const currentStore = readProvidersStoreFromHome(ctx.homeDir);
+          const { store: nextStore, redactedProfile } = upsertProviderProfile(currentStore, {
+            profileId: pendingSession.profileId,
+            provider: pendingSession.provider,
+            authType: "oauth",
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
+            expiresAt: tokens.expiresAt,
+            tokenUrl: pendingSession.tokenUrl,
+            clientId: pendingSession.clientId,
+            scopes: tokens.scopes,
+            baseUrl: pendingSession.baseUrl,
+            model: pendingSession.model,
+            priority: pendingSession.priority,
+            allowLocalLoopback: pendingSession.allowLocalLoopback,
+          });
+          writeProvidersStoreToHome(ctx.homeDir, nextStore);
+          rmSync(pendingPath, { force: true });
+          ctx.vault.commit(ctx.secret, { uuaid: ctx.identity.uuaid });
+          if (values["update-consent"]) {
+            appendPermittedOriginsToConsentFile(values["update-consent"], [
+              redactedProfile.origin,
+              new URL(pendingSession.tokenUrl).origin,
+            ]);
+          }
+          process.stdout.write(`${JSON.stringify({ ok: true, profile: redactedProfile }, null, 2)}\n`);
+          return;
+        }
+
+        if (flowCmd === "device-start") {
+          const started = await startOAuthDeviceFlow({
+            provider: values.provider,
+            profileId: values.id ?? null,
+            deviceAuthorizationUrl: values["device-url"] ?? null,
+            tokenUrl: values["token-url"] ?? null,
+            clientId: values["client-id"] ?? null,
+            scopes,
+            model: values.model ?? null,
+            baseUrl: values["base-url"] ?? null,
+            priority: Number.parseInt(values.priority, 10) || 5,
+            allowLocalLoopback: allowLoopback,
+            fetchImpl: oauthFetch,
+          });
+          writeFileSync(pendingPath, `${JSON.stringify(started.pendingDeviceSession, null, 2)}\n`, { mode: 0o600 });
+          ctx.vault.commit(ctx.secret, { uuaid: ctx.identity.uuaid });
+          process.stdout.write(
+            `${JSON.stringify(
+              {
+                ok: true,
+                flow: "device-code",
+                provider: values.provider,
+                profileId: started.pendingDeviceSession.profileId,
+                userCode: started.userCode,
+                verificationUri: started.verificationUri,
+                verificationUriComplete: started.verificationUriComplete,
+                expiresInSec: started.expiresInSec,
+                intervalSec: started.intervalSec,
+              },
+              null,
+              2,
+            )}\n`,
+          );
+          return;
+        }
+
+        if (flowCmd === "device-poll") {
+          if (!existsSync(pendingPath)) {
+            throw new Error("BRAIN_OAUTH_NO_PENDING_DEVICE: No pending device flow in vault; run 'brain oauth device-start' first");
+          }
+          const pendingDeviceSession = JSON.parse(readFileSync(pendingPath, "utf8"));
+          const tokens = await pollOAuthDeviceToken({
+            pendingDeviceSession,
+            fetchImpl: oauthFetch,
+            maxPolls: Math.max(1, Number.parseInt(values["max-polls"], 10) || 60),
+          });
+          const currentStore = readProvidersStoreFromHome(ctx.homeDir);
+          const { store: nextStore, redactedProfile } = upsertProviderProfile(currentStore, {
+            profileId: pendingDeviceSession.profileId,
+            provider: pendingDeviceSession.provider,
+            authType: "oauth",
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
+            expiresAt: tokens.expiresAt,
+            tokenUrl: pendingDeviceSession.tokenUrl,
+            clientId: pendingDeviceSession.clientId,
+            scopes: tokens.scopes,
+            baseUrl: pendingDeviceSession.baseUrl,
+            model: pendingDeviceSession.model,
+            priority: pendingDeviceSession.priority,
+            allowLocalLoopback: pendingDeviceSession.allowLocalLoopback,
+          });
+          writeProvidersStoreToHome(ctx.homeDir, nextStore);
+          rmSync(pendingPath, { force: true });
+          ctx.vault.commit(ctx.secret, { uuaid: ctx.identity.uuaid });
+          if (values["update-consent"]) {
+            appendPermittedOriginsToConsentFile(values["update-consent"], [
+              redactedProfile.origin,
+              new URL(pendingDeviceSession.tokenUrl).origin,
+            ]);
+          }
+          process.stdout.write(`${JSON.stringify({ ok: true, profile: redactedProfile }, null, 2)}\n`);
+          return;
+        }
+      } finally {
+        ctx.vault.closeAndWipeMount();
+      }
+      throw new Error("Usage: pillar-os brain oauth <pkce-start|pkce-finish|device-start|device-poll>");
+    }
+
     const { values } = parseArgs({
       args: rest.slice(1),
       options: {
         socket: { type: "string", default: "/run/pillar/brain.sock" },
         state: { type: "string" },
+        provider: { type: "string", default: "auto" },
+        prompt: { type: "string" },
+        system: { type: "string" },
+        "max-tokens": { type: "string", default: "512" },
+        "allow-loopback": { type: "boolean", default: false },
+        "no-floor-fallback": { type: "boolean", default: false },
         out: { type: "string" },
       },
     });
+
+    const loadDetachedProviderRunner = async (stateArg, actionLabel) => {
+      const absState = resolve(stateArg ?? defaultStateDir());
+      const ctx = await loadAgentFromVault(absState, { actionName: actionLabel });
+      const initialStore = readProvidersStoreFromHome(ctx.homeDir);
+      const uuaidCopy = ctx.identity.uuaid;
+      const seedHexCopy = ctx.identity.seedHex;
+      const secretCopy = ctx.secret;
+      const vaultRef = ctx.vault;
+      ctx.vault.closeAndWipeMount();
+
+      // RedTeam-2 J4 & J10 + V1 R1 single-flight refresh lock: Serialize vault operations, read fresh provider list
+      // on every request (keeping vault unmounted while network requests run!), coalesce concurrent OAuth refresh
+      // exchanges per profile, re-check consent after refresh, and update ONLY the refreshed profile's tokens.
+      const oauthRefreshCoordinator = createOAuthRefreshCoordinator();
+      let vaultOpChain = Promise.resolve();
+      const withVaultRead = () => {
+        const op = vaultOpChain.then(() => {
+          loadActiveConsentForState(absState);
+          const opened = vaultRef.open(secretCopy);
+          try {
+            return readProvidersStoreFromHome(opened.mountDir);
+          } finally {
+            vaultRef.closeAndWipeMount();
+          }
+        });
+        vaultOpChain = op.catch(() => {});
+        return op;
+      };
+
+      const mergeRefreshedProfileTokens = ({
+        profileId: refreshedId,
+        accessToken,
+        refreshToken,
+        expiresAt,
+        scopes,
+        updatedAt,
+      }) => {
+        const op = vaultOpChain.then(() => {
+          // J10: Re-verify active consent BEFORE opening or committing vault!
+          loadActiveConsentForState(absState);
+          const opened = vaultRef.open(secretCopy);
+          try {
+            const latestStore = readProvidersStoreFromHome(opened.mountDir);
+            const idx = latestStore.profiles.findIndex(
+              (p) => p.profileId === refreshedId && p.authType === "oauth",
+            );
+            if (idx === -1) {
+              return { profileDropped: true, store: latestStore };
+            }
+            const nextProfiles = [...latestStore.profiles];
+            nextProfiles[idx] = {
+              ...nextProfiles[idx],
+              accessToken,
+              ...(refreshToken ? { refreshToken } : {}),
+              expiresAt,
+              scopes,
+              updatedAt,
+            };
+            const mergedStore = { ...latestStore, profiles: nextProfiles };
+            writeProvidersStoreToHome(opened.mountDir, mergedStore);
+            vaultRef.commit(secretCopy, { uuaid: uuaidCopy });
+            return { profileDropped: false, store: mergedStore };
+          } finally {
+            vaultRef.closeAndWipeMount();
+          }
+        });
+        vaultOpChain = op.catch(() => {});
+        return op;
+      };
+
+      const consult = async ({ prompt, systemPrompt = null, profileId = values.provider, maxTokens = 512 }) => {
+        const { consent } = loadActiveConsentForState(absState);
+        const permittedOrigins = Array.isArray(consent.permittedNetworkOrigins) ? consent.permittedNetworkOrigins : null;
+        const freshStore = await withVaultRead();
+        return consultProviderLadder({
+          storeRaw: freshStore,
+          prompt,
+          systemPrompt,
+          profileId,
+          maxTokens,
+          extraForbiddenSecrets: [seedHexCopy, secretCopy],
+          assertActive: () => {
+            loadActiveConsentForState(absState);
+          },
+          fetchForProfile: (profile, url, init) =>
+            egressSafeFetch(String(url), init, {
+              permittedOrigins,
+              allowLoopbackInTests: Boolean(values["allow-loopback"]) && Boolean(profile.allowLocalLoopback),
+              allowProxyDnsForPinnedOrigins: consent.allowProxyDnsForPinnedOrigins !== false,
+            }),
+          onProfileTokensRefreshed: mergeRefreshedProfileTokens,
+          reloadStore: withVaultRead,
+          refreshCoordinator: oauthRefreshCoordinator,
+          fallbackFloorBrain: values["no-floor-fallback"] ? null : createLocalFloorBrain(),
+        });
+      };
+
+      return { uuaid: uuaidCopy, consult, listProfiles: () => listProviderProfiles(initialStore) };
+    };
+
+    if (sub === "consult") {
+      if (!values.prompt) {
+        throw new Error('Usage: pillar-os brain consult --state DIR --prompt "..." [--provider ID|auto]');
+      }
+      const runner = await loadDetachedProviderRunner(values.state, "brain-consult");
+      const ans = await runner.consult({
+        prompt: values.prompt,
+        systemPrompt: values.system ?? null,
+        profileId: values.provider,
+        maxTokens: Number.parseInt(values["max-tokens"], 10) || 512,
+      });
+      if (values.out) writeFileSync(resolve(values.out), `${JSON.stringify(ans, null, 2)}\n`, { mode: 0o600 });
+      process.stdout.write(`${JSON.stringify(ans, null, 2)}\n`);
+      process.exit(ans.ok ? 0 : 1);
+    }
+
     if (sub === "serve") {
-      const srv = await startBrainSlotServer({ socketPath: values.socket });
-      process.stdout.write(`${JSON.stringify({ ok: true, socketPath: srv.socketPath })}\n`);
+      let handler = undefined;
+      let providerSummary = null;
+      if (values.state) {
+        const runner = await loadDetachedProviderRunner(values.state, "brain-serve");
+        providerSummary = runner.listProfiles();
+        handler = async (req) => {
+          const ans = await runner.consult({
+            prompt: String(req?.prompt ?? ""),
+            systemPrompt: req?.systemPrompt ? String(req.systemPrompt) : null,
+            profileId: req?.profileId ?? values.provider,
+            maxTokens: Number(req?.maxTokens) || Number.parseInt(values["max-tokens"], 10) || 512,
+          });
+          if (!ans.ok) {
+            throw new Error(ans.error || "ALL_PROVIDERS_UNAVAILABLE");
+          }
+          return {
+            model: ans.modelId,
+            modelId: ans.modelId,
+            reply: ans.text,
+            text: ans.text,
+            tier: ans.tier,
+            profileId: ans.profileId,
+            authType: ans.authType,
+            canJudgeForRequester: false,
+            allowedUse: "untrusted-prose-only",
+          };
+        };
+      }
+      const srv = await startBrainSlotServer({
+        socketPath: values.socket,
+        ...(handler ? { handler } : {}),
+      });
+      process.stdout.write(
+        `${JSON.stringify({
+          ok: true,
+          socketPath: srv.socketPath,
+          providerBacked: Boolean(handler),
+          ...(providerSummary ? { configuredProfiles: providerSummary.profiles.length } : {}),
+        })}\n`,
+      );
       process.on("SIGINT", () => srv.close().then(() => process.exit(0)));
       process.on("SIGTERM", () => srv.close().then(() => process.exit(0)));
       return;
@@ -1133,6 +1985,7 @@ async function main() {
       }
       return;
     }
+    throw new Error("Usage: pillar-os brain <serve|ping|first-thought|consult|provider|oauth>");
   }
 
   if (cmd === "drill") {
@@ -1254,10 +2107,13 @@ async function main() {
     }
 
     const permittedOrigins = Array.isArray(consent.permittedNetworkOrigins) ? consent.permittedNetworkOrigins : null;
-    const ssrfCheckedFetch = async (url, init) => {
-      await assertPermittedEgressUrl(String(url), { permittedOrigins, allowLoopbackInTests });
-      return globalThis.fetch(url, init);
-    };
+    const allowProxyDns = consent.allowProxyDnsForPinnedOrigins !== false;
+    const ssrfCheckedFetch = (url, init) =>
+      egressSafeFetch(String(url), init, {
+        permittedOrigins,
+        allowLoopbackInTests,
+        allowProxyDnsForPinnedOrigins: allowProxyDns,
+      });
     const mini = createAgentNetMiniBrowser({
       agentnetOrigin: values.origin,
       directoryApiOrigin: values["directory-api"],
@@ -1404,6 +2260,7 @@ async function main() {
         "wllama-dir": { type: "string" },
         "wllama-tarball": { type: "string" },
         peer: { type: "string", multiple: true },
+        "trusted-peer": { type: "string", multiple: true },
       },
     });
     if (values["brain-threads"] && !values["with-wasm-brain"]) {
@@ -1520,6 +2377,7 @@ async function main() {
       const enableMesh = Boolean(values.mesh || cmd === "mesh");
       let meshNode = null;
       let assertMeshConsent = null;
+      let meshInbox = null;
       let router = null;
       let uuaid = null;
 
@@ -1545,12 +2403,29 @@ async function main() {
           assertMeshConsent();
           const ctx = await loadAgentFromVault(values.state, { actionName: "mesh-up" });
           const idCopy = { ...ctx.identity };
+          const trustedSenders = new Set(values["trusted-peer"] ?? []);
+          try {
+            const gPath = join(ctx.homeDir, "soul", "guardians.json");
+            if (existsSync(gPath)) {
+              for (const g of JSON.parse(readFileSync(gPath, "utf8"))) {
+                if (typeof g?.uuaid === "string") trustedSenders.add(g.uuaid);
+              }
+            }
+            const cPath = join(ctx.homeDir, "soul", "chain.json");
+            if (existsSync(cPath)) {
+              const chain = JSON.parse(readFileSync(cPath, "utf8"));
+              const head = chain[chain.length - 1];
+              for (const m of head?.core?.guardians?.members ?? []) {
+                if (typeof m?.uuaid === "string") trustedSenders.add(m.uuaid);
+              }
+            }
+          } catch {}
           ctx.vault.closeAndWipeMount();
-          const inboxPath = join(absMeshState, "mesh-inbox.jsonl");
-          const MAX_MESH_INBOX_BYTES = 256 * 1024;
-          const MAX_INBOX_SENDER_PEERS = 256;
-          const MAX_INBOX_PER_SENDER_PER_MIN = 30;
-          const inboxRateBySender = new Map();
+          meshInbox = createMeshInboxLog({
+            stateDir: absMeshState,
+            assertConsent: assertMeshConsent,
+            trustedSenders: [...trustedSenders],
+          });
           const macBlePlugin = values["ble-macos"] ? createMacosCoreBluetoothPeripheralPlugin() : null;
           meshNode = createPillarMeshNode({
             identity: idCopy,
@@ -1558,50 +2433,7 @@ async function main() {
             ...(macBlePlugin ? { blePlugin: macBlePlugin } : {}),
           });
           meshNode.onMessage((msg) => {
-            const nowMs = Date.now();
-            for (const [k, stamps] of inboxRateBySender.entries()) {
-              const fresh = stamps.filter((t) => nowMs - t < 60_000);
-              if (fresh.length === 0) inboxRateBySender.delete(k);
-              else inboxRateBySender.set(k, fresh);
-            }
-            const senderKey = String(msg?.sender ?? "unknown");
-            const prevStamps = inboxRateBySender.get(senderKey);
-            const allowDiskWrite =
-              (prevStamps || inboxRateBySender.size < MAX_INBOX_SENDER_PEERS) &&
-              (prevStamps?.length ?? 0) < MAX_INBOX_PER_SENDER_PER_MIN;
-            if (allowDiskWrite) {
-              inboxRateBySender.set(senderKey, prevStamps ? [...prevStamps, nowMs] : [nowMs]);
-              const rowBuf = Buffer.from(`${JSON.stringify({ receivedAt: new Date(nowMs).toISOString(), ...msg })}\n`, "utf8");
-              if (rowBuf.length <= MAX_MESH_INBOX_BYTES) {
-                try {
-                  const curSize = existsSync(inboxPath) ? statSync(inboxPath).size : 0;
-                  if (curSize + rowBuf.length <= MAX_MESH_INBOX_BYTES) {
-                    appendFileSync(inboxPath, rowBuf, { mode: 0o600 });
-                  } else {
-                    const budget = MAX_MESH_INBOX_BYTES - rowBuf.length;
-                    const oldLines = existsSync(inboxPath)
-                      ? readFileSync(inboxPath, "utf8").split("\n").filter(Boolean)
-                      : [];
-                    const kept = [];
-                    let used = 0;
-                    for (let i = oldLines.length - 1; i >= 0; i -= 1) {
-                      const lineBytes = Buffer.byteLength(oldLines[i], "utf8") + 1;
-                      if (used + lineBytes > budget) break;
-                      kept.push(oldLines[i]);
-                      used += lineBytes;
-                    }
-                    kept.reverse();
-                    const nextBuf = Buffer.concat([
-                      kept.length ? Buffer.from(`${kept.join("\n")}\n`, "utf8") : Buffer.alloc(0),
-                      rowBuf,
-                    ]);
-                    const tmpInbox = `${inboxPath}.tmp`;
-                    writeFileSync(tmpInbox, nextBuf, { mode: 0o600 });
-                    renameSync(tmpInbox, inboxPath);
-                  }
-                } catch {}
-              }
-            }
+            if (!meshInbox.record(msg)) return;
             process.stdout.write(`${JSON.stringify({ event: "mesh-message", message: msg })}\n`);
           });
           await meshNode.start({ bluetooth: Boolean(macBlePlugin) });
@@ -1806,9 +2638,11 @@ async function main() {
         if (meshHub) meshHub.close();
         if (meshNode) await meshNode.stop();
         else if (router) router.close();
+        meshInbox?.settle();
         if (tempWllamaOverlayDir) {
           rmSync(tempWllamaOverlayDir, { recursive: true, force: true });
         }
+        srv.closeAllConnections?.();
         srv.close(() => process.exit(0));
       };
       if (assertMeshConsent) {
@@ -1818,6 +2652,7 @@ async function main() {
             assertMeshConsent();
           } catch (err) {
             clearInterval(watch);
+            meshInbox?.settle();
             process.stderr.write(`pillar-os error: ${err?.message ?? err}; mesh stopped\n`);
             process.exitCode = 1;
             if (udpAdapter) await udpAdapter.close();

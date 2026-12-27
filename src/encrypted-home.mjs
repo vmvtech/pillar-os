@@ -58,12 +58,15 @@ const SECRET_FILE_DENYLIST = [
   /^seed\.hex$/i,
   /^host-wake\.key$/i,
   /^host-steward-guardian\.json$/i,
+  /^providers\.secrets\.json$/i,
+  /^oauth-pending\.json$/i,
 ];
 
 const STATE_SNAPSHOT_SECRET_PATTERNS = [
   /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]{16,}-----END/i,
   /"uuaid"\s*:\s*"uuaid:[^"]+"[\s\S]{0,500}"ciphertext"\s*:\s*"[A-Za-z0-9+/=]{16,}"/,
   /"(?:seed|seedHex|privateKey|privateKeyHex|secretKey|secretKeyHex|secretSeed|passphrase)"\s*:\s*"[0-9a-fA-F]{64}"/,
+  /"(?:apiKey|accessToken|refreshToken|clientSecret|codeVerifier|deviceCode)"\s*:\s*"[^"]{8,}"/,
   /\bember1-\d+-\d+-[0-9a-f]{16,}-[0-9a-f]{8}\b/,
 ];
 
@@ -194,13 +197,17 @@ export function resolveHomeUnlockSecret({ stateDir, keyfilePath = null, passphra
   return readFileSync(file, "utf8").trim();
 }
 
-function serializeDirectoryTree(rootDir, { excludeSecrets = false, forbiddenSeedHexes = [] } = {}) {
+function serializeDirectoryTree(
+  rootDir,
+  { excludeSecrets = false, forbiddenSeedHexes = [], forbiddenSecretStrings = [] } = {},
+) {
   const files = {};
   if (!existsSync(rootDir)) return files;
   const normalizedSeeds = forbiddenSeedHexes
     .filter((s) => typeof s === "string" && /^[0-9a-f]{64}$/i.test(s))
     .map((s) => s.toLowerCase());
   const rawSeedBuffers = normalizedSeeds.map((s) => Buffer.from(s, "hex"));
+  const extraSecrets = forbiddenSecretStrings.filter((s) => typeof s === "string" && s.length >= 8);
 
   function walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -208,8 +215,8 @@ function serializeDirectoryTree(rootDir, { excludeSecrets = false, forbiddenSeed
       const rel = relative(rootDir, full).replace(/\\/g, "/");
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
-        if (excludeSecrets && rel === "ember/held-shares") {
-          // RedTeam R7: NEVER send third-party Ember shares held for friends in a rescue pack!
+        if (excludeSecrets && (rel === "ember/held-shares" || rel === "brain/secrets")) {
+          // RedTeam R7 & C4.1: NEVER send third-party Ember shares or external OAuth/API credentials in a rescue pack!
           continue;
         }
         walk(full);
@@ -219,7 +226,7 @@ function serializeDirectoryTree(rootDir, { excludeSecrets = false, forbiddenSeed
           if (rel.startsWith("pillar/") && rel !== "pillar/config.json") {
             continue;
           }
-          if (rel.startsWith("ember/held-shares/")) {
+          if (rel.startsWith("ember/held-shares/") || rel.startsWith("brain/secrets/") || rel === "brain/providers.secrets.json" || rel === "brain/oauth-pending.json") {
             continue;
           }
           if (SECRET_FILE_DENYLIST.some((re) => re.test(basename(entry.name)))) {
@@ -238,6 +245,11 @@ function serializeDirectoryTree(rootDir, { excludeSecrets = false, forbiddenSeed
           for (const hexSeed of normalizedSeeds) {
             if (lowerTxt.toLowerCase().includes(hexSeed)) {
               throw new Error(`RESCUE_SECRET_LEAK_BLOCKED: Hex private seed detected in ${rel}`);
+            }
+          }
+          for (const sec of extraSecrets) {
+            if (lowerTxt.includes(sec)) {
+              throw new Error(`RESCUE_SECRET_LEAK_BLOCKED: Stored OAuth/API credential detected in ${rel}`);
             }
           }
           if (STATE_SNAPSHOT_SECRET_PATTERNS.some((re) => re.test(lowerTxt))) {
@@ -565,9 +577,36 @@ export class EncryptedHomeVault {
     }
   }
 
-  exportStateOnlySnapshotBuffer({ forbiddenSeedHexes = [] } = {}) {
+  exportStateOnlySnapshotBuffer(opts = {}) {
+    if (opts !== undefined && (typeof opts !== "object" || opts === null || Array.isArray(opts))) {
+      throw new Error("RESCUE_BAD_SNAPSHOT_OPTIONS: exportStateOnlySnapshotBuffer expects an options object");
+    }
+    const { forbiddenSeedHexes = [], forbiddenSecretStrings = [] } = opts;
     this.assertNotTombstoned();
-    const files = serializeDirectoryTree(this.mountDir, { excludeSecrets: true, forbiddenSeedHexes });
+    const autoSecrets = [...forbiddenSecretStrings];
+    try {
+      const provPath = join(this.mountDir, "brain", "providers.secrets.json");
+      if (existsSync(provPath)) {
+        const provDoc = JSON.parse(readFileSync(provPath, "utf8"));
+        for (const p of provDoc?.profiles ?? []) {
+          for (const f of ["apiKey", "accessToken", "refreshToken"]) {
+            if (typeof p?.[f] === "string" && p[f].length >= 8) autoSecrets.push(p[f]);
+          }
+        }
+      }
+      const pendPath = join(this.mountDir, "brain", "oauth-pending.json");
+      if (existsSync(pendPath)) {
+        const pendDoc = JSON.parse(readFileSync(pendPath, "utf8"));
+        for (const f of ["codeVerifier", "deviceCode"]) {
+          if (typeof pendDoc?.[f] === "string" && pendDoc[f].length >= 8) autoSecrets.push(pendDoc[f]);
+        }
+      }
+    } catch {}
+    const files = serializeDirectoryTree(this.mountDir, {
+      excludeSecrets: true,
+      forbiddenSeedHexes,
+      forbiddenSecretStrings: autoSecrets,
+    });
     if ("pillar/keychain.json" in files) {
       throw new Error("CRITICAL: keychain.json must never appear in state-only snapshot");
     }

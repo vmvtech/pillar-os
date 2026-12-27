@@ -28,7 +28,7 @@ const { values } = parseArgs({
     arch: { type: "string", default: "arm64" },
     out: { type: "string", default: join(PKG_ROOT, "releases") },
     "release-seed-file": { type: "string" },
-    "build-seq": { type: "string", default: "2" },
+    "build-seq": { type: "string", default: "3" },
     "min-permitted-build-seq": { type: "string", default: "1" },
   },
 });
@@ -109,7 +109,6 @@ async function buildHostBodyBundle(releaseKeys, { buildSeq, minPermittedBuildSeq
 async function buildArch(arch, outRoot, releaseKeys, { buildSeq, minPermittedBuildSeq, ephemeralTestSigner }) {
   const dockerPlatform = arch === "arm64" ? "linux/arm64" : "linux/amd64";
   const sqBcj = arch === "arm64" ? "arm" : "x86";
-  const xzFilter = arch === "arm64" ? "--arm64" : "--x86";
   const kernelCmdline = arch === "arm64" ? DEFAULT_KERNEL_CMDLINE_ARM64 : DEFAULT_KERNEL_CMDLINE_X64;
   const scratch = mkdtempSync(join(tmpdir(), `pillar-os-build-${arch}-`));
 
@@ -208,11 +207,22 @@ exec /usr/bin/node /opt/pillar-os/linux/vault-ab.mjs client-sync
       cp /bin/busybox.static /work/initramfs/bin/busybox
       chmod 0755 /work/initramfs/bin/busybox
       ln -sf busybox /work/initramfs/bin/sh
-      ln -sf /bin/busybox /work/initramfs/sbin/switch_root
+      ln -sf ../bin/busybox /work/initramfs/sbin/switch_root
       cp /in/udhcpc.script /work/initramfs/etc/udhcpc.script
       chmod 0755 /work/initramfs/etc/udhcpc.script
       cp /in/init.sh /work/initramfs/init
       chmod 0755 /work/initramfs/init
+
+      # Bundle self-contained musl unsquashfs inside initramfs for hypervisorless linux-ns boot on VMs without squashfs-tools
+      mkdir -p /work/initramfs/usr/bin /work/initramfs/usr/lib
+      UNSQ_BIN="$(command -v unsquashfs)"
+      [ -n "$UNSQ_BIN" ] && [ -f "$UNSQ_BIN" ]
+      cp -f "$UNSQ_BIN" /work/initramfs/usr/bin/unsquashfs
+      for lib in $(ldd "$UNSQ_BIN" 2>/dev/null | awk '/=>/{print $3}' | sort -u); do
+        cp -L "$lib" /work/initramfs/usr/lib/
+      done
+      cp -L /lib/ld-musl-*.so.1 /work/initramfs/lib/
+      strip --strip-unneeded /work/initramfs/usr/bin/unsquashfs /work/initramfs/usr/lib/*.so* 2>/dev/null || true
 
       KVER="$(basename /lib/modules/*)"
       for mod in virtio virtio_ring virtio_pci virtio_mmio virtio_blk virtio_net virtio_rng af_packet squashfs ext4 loop overlay; do
@@ -267,7 +277,8 @@ exec /usr/bin/node /opt/pillar-os/linux/vault-ab.mjs client-sync
         writeFileSync("/work/out/rootfs-inventory-sha256.txt", sha256Hex(jcs(finalRootScan.observedHashes)));
       '
 
-      (cd /work/initramfs && find . -print0 | cpio --quiet -o -0 -H newc | xz -T2 --check=crc32 ${xzFilter} --lzma2=preset=9e > /work/out/boot/initramfs.cpio.xz)
+      # RedTeam-2 J7: Omit --arm64 / --x86 BCJ filter and 64MiB preset=9e dictionary on initramfs.cpio.xz so BusyBox unxz (node:22-alpine without xz apk) AND Linux kernel unxz both decode cleanly!
+      (cd /work/initramfs && find . -print0 | cpio --quiet -o -0 -H newc | xz -T2 --check=crc32 --lzma2=preset=6 > /work/out/boot/initramfs.cpio.xz)
       cp /boot/vmlinuz-virt /work/out/boot/vmlinuz
       mksquashfs /work/rootfs /work/out/rootfs.squashfs -comp xz -Xbcj ${sqBcj} -b 1M -noappend -all-root -quiet
 
@@ -352,7 +363,7 @@ exec /usr/bin/node /opt/pillar-os/linux/vault-ab.mjs client-sync
     ];
     run("sh", [
       "-c",
-      `tar -C "$1" -cf - ${sortedRelFiles.map((f) => `"${f}"`).join(" ")} | xz -T2 --block-size=96MiB ${xzFilter} --lzma2=preset=9e,dict=96MiB > "$2"`,
+      `tar -C "$1" -cf - ${sortedRelFiles.map((f) => `"${f}"`).join(" ")} | xz -T2 --check=crc32 --lzma2=preset=6 > "$2"`,
       "sh",
       scratch,
       archivePath,

@@ -1,7 +1,7 @@
 {
   "name": "@uuaid/pillar-os",
-  "version": "0.2.0",
-  "description": "Pillar-OS 0.2.0: <45 MB Slim Linux agent home, mobile/desktop browser runtime, instant agentnet.chat mini-browser, Brain Slot First-Thought & Leased Brain Commons, hardened pillar-mesh/1 BLE & Wi-Fi mesh, and offline two-body Bluetooth First-Contact Drill.",
+  "version": "0.2.1",
+  "description": "Pillar-OS 0.2.1: <45 MB Slim Linux & hypervisorless linux-ns agent home, cage-proxy egress, encrypted Subscription OAuth & multi-provider API Brain Vault, browser WASM Brain, hardened pillar-mesh/1, and built-in self-test.",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./src/index.mjs",
@@ -21,9 +21,13 @@
     "./mesh": "./src/mesh.mjs",
     "./mesh-node": "./src/mesh-node.mjs",
     "./mesh-ble-macos": "./src/mesh-ble-macos.mjs",
+    "./mesh-inbox": "./src/mesh-inbox.mjs",
     "./brain": "./src/brain-commons.mjs",
+    "./brain-providers": "./src/brain-providers.mjs",
     "./first-contact": "./src/first-contact-drill.mjs",
     "./first-contact-peer": "./src/first-contact-peer.mjs",
+    "./linux-ns-boot": "./src/linux-ns-boot.mjs",
+    "./self-test": "./src/self-test.mjs",
     "./package.json": "./package.json"
   },
   "bin": {

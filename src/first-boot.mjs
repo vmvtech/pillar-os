@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join, resolve } from "node:path";
 import { Keychain, NEW_IDENTITY_NAMESPACE } from "@uuaid/pillar";
 import { mintNamespace } from "./crypto.mjs";
+import { deleteMeshInbox } from "./mesh-inbox.mjs";
 import { EncryptedHomeVault, resolveHomeUnlockSecret, writeAtomicFsync } from "./encrypted-home.mjs";
 import { enforceRealOperatorConsent, verifyAndStageBootCopy } from "./manifest.mjs";
 import {
@@ -18,6 +19,7 @@ import {
   buildSignedSquareListing,
   buildSignedSquareWithdrawal,
   checkRemoteGeneration,
+  egressSafeFetch,
   publishAndVerifySquareListing,
   withdrawSquareListing,
 } from "./square.mjs";
@@ -83,12 +85,20 @@ export async function assertActiveVaultAndRemoteFreshness({
 }) {
   const absState = resolve(stateDir);
   const csPath = join(absState, "consent-state.json");
+  let recordedConsentPath = null;
   if (existsSync(csPath)) {
     const cs = JSON.parse(readFileSync(csPath, "utf8"));
     if (cs.revoked === true) {
       return { ok: false, code: "CONSENT_REVOKED", reason: `Consent for ${absState} was revoked` };
     }
+    recordedConsentPath = cs.consentFilePath ?? null;
   }
+  const activeConsentPath = [recordedConsentPath, join(absState, "operator-consent.json")].find((p) => p && existsSync(p));
+  const activeConsent = activeConsentPath ? JSON.parse(readFileSync(activeConsentPath, "utf8")) : {};
+  const effectivePermittedOrigins = Array.isArray(activeConsent.permittedNetworkOrigins)
+    ? activeConsent.permittedNetworkOrigins
+    : null;
+  const allowProxyDns = activeConsent.allowProxyDnsForPinnedOrigins !== false;
 
   assertSoulActive(homeDir, actionName);
 
@@ -107,6 +117,8 @@ export async function assertActiveVaultAndRemoteFreshness({
       localLastIssuedAt: binding?.lastIssuedAt ?? null,
       expectListed,
       requireSource: requireGenerationSource || expectListed,
+      permittedOrigins: effectivePermittedOrigins,
+      allowProxyDnsForPinnedOrigins: allowProxyDns,
       allowLoopbackInTests: effectiveAllowLoopback,
     });
     if (!genCheck.ok) {
@@ -219,6 +231,7 @@ export async function wakePillarOs({
   const effectivePermittedOrigins = Array.isArray(consentDoc.permittedNetworkOrigins)
     ? consentDoc.permittedNetworkOrigins
     : null;
+  const allowProxyDns = consentDoc.allowProxyDnsForPinnedOrigins !== false;
 
   if (squareUrl) {
     if (consentDoc.publishesPublicSquareListing === false) {
@@ -231,6 +244,7 @@ export async function wakePillarOs({
     try {
       await assertPermittedEgressUrl(squareUrl, {
         permittedOrigins: effectivePermittedOrigins,
+        allowProxyDnsForPinnedOrigins: allowProxyDns,
         allowLoopbackInTests,
       });
     } catch (err) {
@@ -245,6 +259,7 @@ export async function wakePillarOs({
     try {
       await assertPermittedEgressUrl(cUrl, {
         permittedOrigins: effectivePermittedOrigins,
+        allowProxyDnsForPinnedOrigins: allowProxyDns,
         allowLoopbackInTests,
       });
     } catch (err) {
@@ -434,6 +449,7 @@ export async function wakePillarOs({
         squareUrl,
         listing,
         permittedOrigins: effectivePermittedOrigins,
+        allowProxyDnsForPinnedOrigins: allowProxyDns,
         allowLoopbackInTests,
       });
     }
@@ -507,12 +523,8 @@ export async function revokePillarOs({
     Buffer.from(`${JSON.stringify({ ...(prevCs ?? {}), revoked: true, revokedAt }, null, 2)}\n`, "utf8"),
     0o600,
   );
-  // V1 F3 / RedTeam-2 G2: unconditionally delete plaintext mesh-inbox.jsonl (& .tmp) on revoke.
-  for (const inboxFile of ["mesh-inbox.jsonl", "mesh-inbox.jsonl.tmp"]) {
-    try {
-      rmSync(join(absState, inboxFile), { force: true });
-    } catch {}
-  }
+  // V1 F3 / RedTeam-2 G2 + H1: delete the plaintext log AFTER the consent is marked revoked (see mesh-inbox.mjs).
+  deleteMeshInbox(absState);
 
   let withdrawnUuaid = null;
   let squareWithdrawn = false;
@@ -589,6 +601,7 @@ export async function revokePillarOs({
               await withdrawSquareListing({
                 squareUrl: targetSquare,
                 withdrawal,
+                permittedOrigins: [new URL(targetSquare).origin],
                 allowLoopbackInTests: effectiveLoopback,
               });
               withdrawnUuaid = loaded.uuaid;
@@ -603,14 +616,16 @@ export async function revokePillarOs({
           for (const directoryApi of cfg.agentnetDirectories ?? []) {
             try {
               const dirLoopback = effectiveLoopback || Boolean(cfg.agentnetAllowLoopback);
+              const dirOrigin = new URL(directoryApi).origin;
               const mini = createAgentNetMiniBrowser({
                 directoryApiOrigin: directoryApi,
-                permittedOrigins: [new URL(directoryApi).origin],
+                permittedOrigins: [dirOrigin],
                 allowLoopbackInTests: dirLoopback,
-                fetchImpl: async (url, init) => {
-                  await assertPermittedEgressUrl(String(url), { allowLoopbackInTests: dirLoopback });
-                  return globalThis.fetch(url, init);
-                },
+                fetchImpl: async (url, init) =>
+                  egressSafeFetch(String(url), init, {
+                    permittedOrigins: [dirOrigin],
+                    allowLoopbackInTests: dirLoopback,
+                  }),
               });
               await mini.publishListing({
                 identity: { uuaid: loaded.uuaid, publicKeyHex: loaded.publicKeyHex, seedHex },
