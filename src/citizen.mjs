@@ -10,7 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeHolderOffer, verifyHolderOffer } from "@uuaid/ember";
 import { combine, split } from "@uuaid/ember/legacy";
-import { keyDerivedUuaidFor, NEW_IDENTITY_NAMESPACE } from "@uuaid/pillar";
+import { Keychain, keyDerivedUuaidFor, NEW_IDENTITY_NAMESPACE } from "@uuaid/pillar";
 import {
   amend,
   checkpoint,
@@ -35,6 +35,7 @@ import {
   verifyAgentKeyBinding,
   verifyDomainDoc,
 } from "./crypto.mjs";
+import { EncryptedHomeVault, resolveHomeUnlockSecret, writeAtomicFsync } from "./encrypted-home.mjs";
 import { buildSignedHeartbeat } from "./square.mjs";
 
 export const GUARDIAN_BOND_DOMAIN = "pillar-os/guardian-bond/1";
@@ -74,6 +75,7 @@ export function initSoulAtBirth({
   role = "citizen",
   initialGuardian = null,
   nextKeySeedHex = null,
+  birthMemory = null,
 }) {
   verifyVendoredSoulIntegrity();
   let guardianSigner = initialGuardian;
@@ -100,11 +102,17 @@ export function initSoulAtBirth({
 
   const unlockedGuardian =
     guardianSigner.seedHex || guardianSigner.sealedSteward ? resolveSignerIdentity(guardianSigner) : null;
+  if (!unlockedGuardian?.seedHex) {
+    throw new Error(
+      "SOUL_GUARDIAN_SIGNER_REQUIRED: initSoulAtBirth requires an unlocked guardian signer so genesis can be countersigned and verified before save",
+    );
+  }
 
   const nextPub = nextKeySeedHex ? keyPairFromSeedHex(nextKeySeedHex).publicKeyHex : null;
   let doc = genesis({
     identity: { uuaid: agentIdentity.uuaid, publicKeyHex: agentIdentity.publicKeyHex },
     name: agentName,
+    ...(birthMemory ? { memory: { layers: birthMemory } } : {}),
     vocation,
     purposeOrigin: "self",
     role,
@@ -119,18 +127,14 @@ export function initSoulAtBirth({
   });
 
   doc = sign(doc, resolveSignerIdentity(agentIdentity), "subject");
-  if (unlockedGuardian?.seedHex) {
-    doc = sign(doc, unlockedGuardian, "guardian");
-  }
+  doc = sign(doc, unlockedGuardian, "guardian");
 
   const soulDir = join(homeDir, "soul");
   mkdirSync(soulDir, { recursive: true, mode: 0o700 });
   const chain = [doc];
-  if (unlockedGuardian?.seedHex) {
-    const check = verifyChain(chain);
-    if (!check.ok) {
-      throw new Error(`SOUL-1 genesis failed chain verification: ${check.reason} (${check.detail ?? ""})`);
-    }
+  const check = verifyChain(chain);
+  if (!check.ok) {
+    throw new Error(`SOUL-1 genesis failed chain verification: ${check.reason} (${check.detail ?? ""})`);
   }
   writeFileSync(join(soulDir, "chain.json"), `${JSON.stringify(chain, null, 2)}\n`, { mode: 0o600 });
   writeFileSync(join(soulDir, "refusals.json"), "[]\n", { mode: 0o600 });
@@ -153,7 +157,11 @@ export function loadSoulChain(homeDir) {
   return JSON.parse(readFileSync(p, "utf8"));
 }
 
-export function assertSoulActive(homeDir, actionName = "action") {
+export function assertSoulActive(
+  homeDir,
+  actionName = "action",
+  { expectedPublicKeyHex = null, expectedUuaid = null, lineageSubjectUuaid = null } = {},
+) {
   const chain = loadSoulChain(homeDir);
   const check = verifyChain(chain);
   if (!check.ok) {
@@ -164,6 +172,24 @@ export function assertSoulActive(homeDir, actionName = "action") {
     throw new Error(
       `SOUL_NOT_ACTIVE: Soul ${head.subject} is '${head.status}' and refuses '${actionName}' per SOUL-1 Vow V3.`,
     );
+  }
+  const headPub = typeof head.keys?.current === "string" ? head.keys.current.toLowerCase() : "";
+  if (expectedPublicKeyHex && headPub !== String(expectedPublicKeyHex).toLowerCase()) {
+    throw new Error(
+      `SOUL_KEYCHAIN_MISMATCH: Cannot run ${actionName} (keychain public key ${expectedPublicKeyHex} does not match SOUL-1 head key ${headPub})`,
+    );
+  }
+  if (expectedUuaid) {
+    const matchesBirthSubject = head.subject === expectedUuaid;
+    const matchesRotatedLineage =
+      Boolean(lineageSubjectUuaid) &&
+      head.subject === lineageSubjectUuaid &&
+      verifyAgentKeyBinding(expectedUuaid, headPub).ok;
+    if (!matchesBirthSubject && !matchesRotatedLineage) {
+      throw new Error(
+        `SOUL_SUBJECT_MISMATCH: Cannot run ${actionName} (home UUAID ${expectedUuaid} does not match SOUL-1 subject ${head.subject})`,
+      );
+    }
   }
   return head;
 }
@@ -208,12 +234,22 @@ export function recordSoulRefusal({ homeDir, agentIdentity, requestHash, grounds
   return entry;
 }
 
-export function rotateSoulIdentityKey({ homeDir, currentIdentity = null, newSeedHex, guardianSigners, reason = "scheduled" }) {
+export function rotateSoulIdentityKey({
+  homeDir,
+  currentIdentity = null,
+  newSeedHex,
+  guardianSigners,
+  reason = "scheduled",
+  unlockSecret = null,
+  vault = null,
+  namespace = NEW_IDENTITY_NAMESPACE,
+}) {
   const chain = loadSoulChain(homeDir);
   const prev = chain[chain.length - 1];
+  const kp = keyPairFromSeedHex(newSeedHex);
   const nextId = {
     uuaid: prev.subject,
-    ...keyPairFromSeedHex(newSeedHex),
+    ...kp,
   };
   let rotated = ops.rotateKey(prev, {
     newPublicKeyHex: nextId.publicKeyHex,
@@ -232,7 +268,128 @@ export function rotateSoulIdentityKey({ homeDir, currentIdentity = null, newSeed
   const check = verifyChain(updated);
   if (!check.ok) throw new Error(`SOUL-1 key rotation failed verification: ${check.reason} (${check.detail ?? ""})`);
   writeFileSync(join(homeDir, "soul", "chain.json"), `${JSON.stringify(updated, null, 2)}\n`, { mode: 0o600 });
-  return { rotated, newIdentity: nextId, newPublicKeyHex: nextId.publicKeyHex, seq: rotated.seq };
+
+  let transportUuaid = null;
+  let committed = null;
+  if (unlockSecret !== null && unlockSecret !== undefined) {
+    mkdirSync(join(homeDir, "pillar"), { recursive: true, mode: 0o700 });
+    const cfgPath = join(homeDir, "pillar", "config.json");
+    const prevCfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
+    transportUuaid = verifyAgentKeyBinding(prev.subject, kp.publicKeyHex).ok
+      ? prev.subject
+      : keyDerivedUuaidFor(kp.publicKeyHex, { namespace, objectType: "agent" });
+    new Keychain(join(homeDir, "pillar", "keychain.json")).save(
+      {
+        uuaid: transportUuaid,
+        publicKey: kp.publicKey,
+        privateKey: kp.privateKey,
+        publicKeyHex: kp.publicKeyHex,
+        createdAt: new Date().toISOString(),
+      },
+      { passphrase: unlockSecret },
+    );
+    writeFileSync(
+      cfgPath,
+      `${JSON.stringify(
+        {
+          ...prevCfg,
+          uuaid: transportUuaid,
+          lineageSubjectUuaid: prev.subject,
+          publicKeyHex: kp.publicKeyHex,
+          squareBinding: transportUuaid === prevCfg.uuaid ? prevCfg.squareBinding ?? null : null,
+        },
+        null,
+        2,
+      )}\n`,
+      { mode: 0o600 },
+    );
+    if (transportUuaid !== prevCfg.uuaid) {
+      try {
+        writeFileSync(
+          join(homeDir, "birth-certificate.json"),
+          `${JSON.stringify(
+            {
+              ...(existsSync(join(homeDir, "birth-certificate.json"))
+                ? JSON.parse(readFileSync(join(homeDir, "birth-certificate.json"), "utf8"))
+                : {}),
+              uuaid: transportUuaid,
+              lineageSubjectUuaid: prev.subject,
+              publicKey: kp.publicKeyHex,
+              rotatedAt: new Date().toISOString(),
+            },
+            null,
+            2,
+          )}\n`,
+          { mode: 0o600 },
+        );
+      } catch {}
+    }
+    if (vault) {
+      committed = vault.commit(unlockSecret, { uuaid: transportUuaid });
+    }
+  }
+
+  return {
+    rotated,
+    newIdentity: nextId,
+    newPublicKeyHex: nextId.publicKeyHex,
+    transportUuaid,
+    vaultGeneration: committed?.generation ?? null,
+    seq: rotated.seq,
+  };
+}
+
+export function rotateSoulAndKeychain({
+  stateDir,
+  unlockSecret = null,
+  keyfilePath = null,
+  passphraseFd = null,
+  currentIdentity = null,
+  newSeedHex,
+  guardianSigners,
+  reason = "scheduled",
+  namespace = NEW_IDENTITY_NAMESPACE,
+}) {
+  const absState = resolve(stateDir);
+  const secret = unlockSecret ?? resolveHomeUnlockSecret({ stateDir: absState, keyfilePath, passphraseFd });
+  const vault = new EncryptedHomeVault({
+    vaultPath: join(absState, "home.vault.enc"),
+    mountDir: join(absState, "active-rotate-home"),
+  });
+  const opened = vault.open(secret);
+  try {
+    const out = rotateSoulIdentityKey({
+      homeDir: opened.mountDir,
+      currentIdentity,
+      newSeedHex,
+      guardianSigners,
+      reason,
+      unlockSecret: secret,
+      vault,
+      namespace,
+    });
+    writeAtomicFsync(
+      join(absState, "home-identity.json"),
+      Buffer.from(
+        `${JSON.stringify(
+          {
+            v: "pillar-os/home-identity/1",
+            uuaid: out.transportUuaid,
+            lineageSubjectUuaid: out.newIdentity.uuaid,
+            publicKeyHex: out.newPublicKeyHex,
+            savedAt: new Date().toISOString(),
+          },
+          null,
+          2,
+        )}\n`,
+        "utf8",
+      ),
+      0o600,
+    );
+    return out;
+  } finally {
+    vault.closeAndWipeMount();
+  }
 }
 
 export function createGuardianBondProposal({ subjectIdentity, guardianUuaid, guardianPublicKeyHex }) {

@@ -7,12 +7,12 @@
  */
 import { createAgentNetMiniBrowser } from "./agentnet-browser.mjs";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Keychain, NEW_IDENTITY_NAMESPACE } from "@uuaid/pillar";
 import { mintNamespace } from "./crypto.mjs";
 import { deleteMeshInbox } from "./mesh-inbox.mjs";
-import { EncryptedHomeVault, resolveHomeUnlockSecret, writeAtomicFsync } from "./encrypted-home.mjs";
+import { EncryptedHomeVault, resolveHomeUnlockSecret, sweepDeadVaultMounts, writeAtomicFsync } from "./encrypted-home.mjs";
 import { enforceRealOperatorConsent, verifyAndStageBootCopy } from "./manifest.mjs";
 import {
   assertPermittedEgressUrl,
@@ -24,6 +24,7 @@ import {
   withdrawSquareListing,
 } from "./square.mjs";
 import { assertSoulActive, initSoulAtBirth } from "./citizen.mjs";
+import { prepareBirthReading } from "./newborn-home.mjs";
 
 function readKernelBootId() {
   try {
@@ -43,6 +44,28 @@ function placeStewardFile(absState, homeDir) {
   const bytes = readFileSync(kept);
   const out = join(absState, "host-steward-guardian.json");
   if (!existsSync(out) || !readFileSync(out).equals(bytes)) writeAtomicFsync(out, bytes, 0o600);
+}
+
+function writeHomeIdentityMarker(absState, { uuaid, publicKeyHex, lineageSubjectUuaid = null }) {
+  if (!uuaid || !publicKeyHex) return;
+  writeAtomicFsync(
+    join(absState, "home-identity.json"),
+    Buffer.from(
+      `${JSON.stringify(
+        {
+          v: "pillar-os/home-identity/1",
+          uuaid,
+          ...(lineageSubjectUuaid ? { lineageSubjectUuaid } : {}),
+          publicKeyHex,
+          savedAt: new Date().toISOString(),
+        },
+        null,
+        2,
+      )}\n`,
+      "utf8",
+    ),
+    0o600,
+  );
 }
 
 // Every Square that may hold a public listing of this agent (R2-3 / N2).
@@ -78,6 +101,7 @@ export async function assertActiveVaultAndRemoteFreshness({
   homeDir,
   vault,
   uuaid,
+  expectedPublicKeyHex = null,
   explicitSquareUrl = null,
   requireGenerationSource = false,
   allowLoopbackInTests = false,
@@ -89,7 +113,13 @@ export async function assertActiveVaultAndRemoteFreshness({
   if (existsSync(csPath)) {
     const cs = JSON.parse(readFileSync(csPath, "utf8"));
     if (cs.revoked === true) {
-      return { ok: false, code: "CONSENT_REVOKED", reason: `Consent for ${absState} was revoked` };
+      return {
+        ok: false,
+        code: "CONSENT_REVOKED",
+        rollbackChecked: false,
+        tombstoneWritten: false,
+        reason: `Consent for ${absState} was revoked`,
+      };
     }
     recordedConsentPath = cs.consentFilePath ?? null;
   }
@@ -100,15 +130,22 @@ export async function assertActiveVaultAndRemoteFreshness({
     : null;
   const allowProxyDns = activeConsent.allowProxyDnsForPinnedOrigins !== false;
 
-  assertSoulActive(homeDir, actionName);
-
   const cfgPath = join(homeDir, "pillar", "config.json");
   const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
+
+  assertSoulActive(homeDir, actionName, {
+    expectedPublicKeyHex: expectedPublicKeyHex ?? cfg.publicKeyHex ?? null,
+    expectedUuaid: uuaid ?? cfg.uuaid ?? null,
+    lineageSubjectUuaid: cfg.lineageSubjectUuaid ?? null,
+  });
+
   const binding = cfg.squareBinding ?? null;
   const effectiveSquareUrl = explicitSquareUrl ?? binding?.squareUrl ?? null;
   const effectiveAllowLoopback = allowLoopbackInTests || Boolean(binding?.allowLoopbackInTests);
   const expectListed = Boolean(binding?.expectListed);
 
+  let rollbackChecked = false;
+  let remoteCheckSkippedReason = effectiveSquareUrl ? null : "no-square-configured";
   if (effectiveSquareUrl || requireGenerationSource || expectListed) {
     const genCheck = await checkRemoteGeneration({
       squareUrl: effectiveSquareUrl,
@@ -121,7 +158,11 @@ export async function assertActiveVaultAndRemoteFreshness({
       allowProxyDnsForPinnedOrigins: allowProxyDns,
       allowLoopbackInTests: effectiveAllowLoopback,
     });
+    rollbackChecked = Boolean(genCheck.remoteChecked);
+    remoteCheckSkippedReason = genCheck.skippedReason ?? null;
     if (!genCheck.ok) {
+      let tombstoneWritten = false;
+      let tombstoneError = null;
       // RedTeam N2: Write a permanent tombstone ONLY when Square returns a provably higher remote generation!
       // A 404 (expired 7-day listing or empty Square DB) must refuse WITHOUT writing a tombstone so the owner can run `pillar-os square relist`.
       if (genCheck.code === "STALE_OR_RETIRED_GENERATION" && genCheck.higherRemoteGeneration === true) {
@@ -134,13 +175,27 @@ export async function assertActiveVaultAndRemoteFreshness({
             ),
             0o600,
           );
-        } catch {}
+          tombstoneWritten = true;
+        } catch (tbErr) {
+          tombstoneError = String(tbErr?.message ?? tbErr);
+        }
       }
-      return genCheck;
+      return {
+        ...genCheck,
+        rollbackChecked,
+        tombstoneWritten,
+        ...(tombstoneError ? { tombstoneError } : {}),
+      };
     }
   }
 
-  return { ok: true, config: cfg };
+  return {
+    ok: true,
+    config: cfg,
+    rollbackChecked,
+    tombstoneWritten: false,
+    ...(remoteCheckSkippedReason ? { remoteCheckSkippedReason } : {}),
+  };
 }
 
 export async function wakePillarOs({
@@ -161,6 +216,7 @@ export async function wakePillarOs({
   initialGuardian = null,
   requireGenerationSource = false,
   allowLoopbackInTests = false,
+  allowReplaceMissingHome = false,
   keepMounted = false,
 }) {
   const absImage = resolve(imageDir);
@@ -271,7 +327,35 @@ export async function wakePillarOs({
     }
   }
 
-  // 3. Unlock Encrypted Writable Home (`home.vault.enc`, scrypt N=131072 + AES-256-GCM)
+  // 3. SC-8: Refuse silent replacement identity birth when home.vault.enc is missing from a previously initialized stateDir!
+  const vaultFile = join(absState, "home.vault.enc");
+  const tombstoneFile = join(absState, "home.vault.enc.tombstone.json");
+  const identityMarkerFile = join(absState, "home-identity.json");
+  const stewardFile = join(absState, "host-steward-guardian.json");
+  const defaultWakeKeyFile = join(absState, "host-wake.key");
+  if (!allowReplaceMissingHome && !existsSync(vaultFile) && !existsSync(tombstoneFile)) {
+    const staleWakeKey =
+      !keyfilePath &&
+      (passphraseFd === null || passphraseFd === undefined) &&
+      existsSync(defaultWakeKeyFile) &&
+      Date.now() - Number(statSync(defaultWakeKeyFile).mtimeMs ?? 0) > 60_000;
+    if (existsSync(identityMarkerFile) || existsSync(stewardFile) || staleWakeKey) {
+      let priorUuaid = null;
+      try {
+        if (existsSync(identityMarkerFile)) {
+          priorUuaid = JSON.parse(readFileSync(identityMarkerFile, "utf8"))?.uuaid ?? null;
+        }
+      } catch {}
+      return {
+        ok: false,
+        code: "HOME_VAULT_MISSING",
+        priorUuaid,
+        reason: `Encrypted home (${vaultFile}) is missing while prior identity/unlock artifacts exist in ${absState}; refusing to mint a replacement identity without operator confirmation (--confirm-new-identity).`,
+      };
+    }
+  }
+
+  // Unlock Encrypted Writable Home (`home.vault.enc`, scrypt N=131072 + AES-256-GCM)
   const unlockSecret = resolveHomeUnlockSecret({
     stateDir: absState,
     keyfilePath,
@@ -315,6 +399,7 @@ export async function wakePillarOs({
 
       const soulInit = initSoulAtBirth({
         homeDir,
+        birthMemory: await prepareBirthReading(homeDir, agentIdentity),
         stateDir: absState,
         agentIdentity,
         agentName,
@@ -389,7 +474,8 @@ export async function wakePillarOs({
         homeDir,
         vault,
         uuaid: agentIdentity.uuaid,
-        explicitSquareUrl: null, // check bound squareUrl if already listed; new squareUrl checked below if expectListed
+        expectedPublicKeyHex: agentIdentity.publicKeyHex,
+        explicitSquareUrl: null,
         requireGenerationSource,
         allowLoopbackInTests,
         actionName: "wake",
@@ -401,6 +487,59 @@ export async function wakePillarOs({
       const prevCfg = freshCheck.config ?? {};
       const prevListingPath = join(homeDir, "square-listing.json");
       const prevListing = existsSync(prevListingPath) ? JSON.parse(readFileSync(prevListingPath, "utf8")) : null;
+
+      // SC-2: Check a newly supplied Square registry BEFORE committing or publishing!
+      if (squareUrl) {
+        const cleanNewSquare = squareUrl.replace(/\/+$/, "");
+        if (cleanNewSquare !== (prevCfg.squareBinding?.squareUrl ?? null)) {
+          const targetGenCheck = await checkRemoteGeneration({
+            squareUrl: cleanNewSquare,
+            uuaid: agentIdentity.uuaid,
+            localGeneration: vault.generation,
+            localLastIssuedAt: prevListing?.issuedAt ?? prevCfg.squareBinding?.lastIssuedAt ?? 0,
+            expectListed: Boolean(prevCfg.squareBinding && prevCfg.squaresSeen?.includes(cleanNewSquare)),
+            requireSource: false,
+            permittedOrigins: effectivePermittedOrigins,
+            allowProxyDnsForPinnedOrigins: allowProxyDns,
+            allowLoopbackInTests,
+          });
+          if (targetGenCheck.remoteChecked !== true) {
+            return {
+              ok: false,
+              code: "GENERATION_SOURCE_UNREACHABLE",
+              rollbackChecked: false,
+              tombstoneWritten: false,
+              reason: `Could not verify generation freshness against ${cleanNewSquare}: ${targetGenCheck.skippedReason ?? "unreachable"}`,
+            };
+          }
+          if (!targetGenCheck.ok) {
+            let tombstoneWritten = false;
+            let tombstoneError = null;
+            if (targetGenCheck.code === "STALE_OR_RETIRED_GENERATION" && targetGenCheck.higherRemoteGeneration === true) {
+              try {
+                writeAtomicFsync(
+                  vault.tombstonePath,
+                  Buffer.from(
+                    `${JSON.stringify({ v: "pillar-os/remote-retirement-tombstone/1", uuaid: agentIdentity.uuaid, reason: targetGenCheck.reason, createdAt: new Date().toISOString() }, null, 2)}\n`,
+                    "utf8",
+                  ),
+                  0o600,
+                );
+                tombstoneWritten = true;
+              } catch (tbErr) {
+                tombstoneError = String(tbErr?.message ?? tbErr);
+              }
+            }
+            return {
+              ...targetGenCheck,
+              rollbackChecked: Boolean(targetGenCheck.remoteChecked),
+              tombstoneWritten,
+              ...(tombstoneError ? { tombstoneError } : {}),
+            };
+          }
+        }
+      }
+
       const monotonicIssuedAt = Math.max(
         Date.now(),
         (prevListing?.issuedAt ?? 0) + 1,
@@ -440,6 +579,12 @@ export async function wakePillarOs({
     }
 
     placeStewardFile(absState, homeDir);
+    const savedCfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
+    writeHomeIdentityMarker(absState, {
+      uuaid: agentIdentity.uuaid,
+      publicKeyHex: agentIdentity.publicKeyHex,
+      lineageSubjectUuaid: savedCfg.lineageSubjectUuaid ?? null,
+    });
     const listing = JSON.parse(readFileSync(join(homeDir, "square-listing.json"), "utf8"));
 
     // 5. Now that key is durably fsync'd on disk, publish Square listing + verify exact digest read-back (C9, R5)
@@ -497,8 +642,20 @@ export async function revokePillarOs({
 }) {
   const absState = resolve(stateDir);
   mkdirSync(absState, { recursive: true, mode: 0o700 });
+  sweepDeadVaultMounts(absState);
   const csPath = join(absState, "consent-state.json");
-  const prevCs = existsSync(csPath) ? JSON.parse(readFileSync(csPath, "utf8")) : null;
+  let prevCs = null;
+  let consentStateCorrupt = false;
+  let consentStateParseError = null;
+  if (existsSync(csPath)) {
+    try {
+      prevCs = JSON.parse(readFileSync(csPath, "utf8"));
+    } catch (csErr) {
+      consentStateCorrupt = true;
+      consentStateParseError = `Damaged consent-state.json was overwritten during revoke: ${csErr?.message ?? csErr}`;
+      prevCs = null;
+    }
+  }
   const candidateFiles = new Set(
     [
       consentFilePath ? resolve(consentFilePath) : null,
@@ -515,16 +672,36 @@ export async function revokePillarOs({
         doc.revoked = true;
         doc.revokedAt = revokedAt;
         writeAtomicFsync(cFile, Buffer.from(`${JSON.stringify(doc, null, 2)}\n`, "utf8"), 0o600);
-      } catch {}
+      } catch {
+        try {
+          writeAtomicFsync(
+            cFile,
+            Buffer.from(`${JSON.stringify({ revoked: true, revokedAt, previousCorrupt: true }, null, 2)}\n`, "utf8"),
+            0o600,
+          );
+        } catch {}
+      }
     }
   }
   writeAtomicFsync(
     csPath,
-    Buffer.from(`${JSON.stringify({ ...(prevCs ?? {}), revoked: true, revokedAt }, null, 2)}\n`, "utf8"),
+    Buffer.from(
+      `${JSON.stringify(
+        {
+          ...(prevCs && typeof prevCs === "object" && !Array.isArray(prevCs) ? prevCs : {}),
+          revoked: true,
+          revokedAt,
+          ...(consentStateCorrupt ? { previousCorrupt: true } : {}),
+        },
+        null,
+        2,
+      )}\n`,
+      "utf8",
+    ),
     0o600,
   );
   // V1 F3 / RedTeam-2 G2 + H1: delete the plaintext log AFTER the consent is marked revoked (see mesh-inbox.mjs).
-  deleteMeshInbox(absState);
+  const inboxDeleted = deleteMeshInbox(absState);
 
   let withdrawnUuaid = null;
   let squareWithdrawn = false;
@@ -539,7 +716,7 @@ export async function revokePillarOs({
       try {
         tb = JSON.parse(readFileSync(vault.tombstonePath, "utf8"));
       } catch {}
-      const alreadyWithdrawn = Boolean(tb?.withdrawal);
+      const alreadyWithdrawn = Boolean(tb?.withdrawal) || tb?.noRemoteListings === true;
       if (squareUrl || !alreadyWithdrawn) {
         return {
           ok: false,
@@ -557,7 +734,7 @@ export async function revokePillarOs({
       let opened;
       try {
         secret = resolveHomeUnlockSecret({ stateDir: absState, keyfilePath, passphraseFd });
-        opened = vault.open(secret);
+        opened = vault.open(secret, { allowRevoked: true });
       } catch (err) {
         vault.closeAndWipeMount();
         return {
@@ -580,8 +757,11 @@ export async function revokePillarOs({
         const targets = squaresSeen(cfg, squareUrl);
         const effectiveLoopback = allowLoopbackInTests || Boolean(cfg.squareBinding?.allowLoopbackInTests);
 
+        let loadedUuaid = opened.uuaid ?? cfg.uuaid ?? null;
+        let lastWithdrawal = null;
         if (existsSync(kcPath) && (targets.length || cfg.agentnetDirectories?.length)) {
           const loaded = new Keychain(kcPath).load({ passphrase: secret });
+          loadedUuaid = loaded.uuaid;
           const privDer = loaded.privateKey.export({ type: "pkcs8", format: "der" });
           const seedHex = Buffer.from(privDer.subarray(privDer.length - 32)).toString("hex");
           const issuedAt = Math.max(
@@ -595,6 +775,7 @@ export async function revokePillarOs({
             seedHex,
             issuedAt,
           });
+          lastWithdrawal = withdrawal;
           const failed = [];
           for (const targetSquare of targets) {
             try {
@@ -653,9 +834,46 @@ export async function revokePillarOs({
               failedUrls: failed.map((x) => x.url),
               withdrawnUuaid: null,
               consentStatePath: csPath,
+              ...(consentStateCorrupt ? { consentStateCorrupt: true, warning: consentStateParseError } : {}),
               reason: `Local consent was revoked, but ${failed.map((x) => x.reason).join("; ")}`,
             };
           }
+        }
+        // SC-6: Seal internal revocation marker INSIDE `home.vault.enc` so a copied vault + unlock key refuses to wake elsewhere!
+        if (existsSync(kcPath)) {
+          mkdirSync(join(opened.mountDir, "pillar"), { recursive: true, mode: 0o700 });
+          writeFileSync(
+            join(opened.mountDir, "pillar", "revoked.json"),
+            `${JSON.stringify(
+              {
+                v: "pillar-os/home-revoked/1",
+                uuaid: loadedUuaid,
+                revokedAt,
+              },
+              null,
+              2,
+            )}\n`,
+            { mode: 0o600 },
+          );
+          vault.commit(secret, { uuaid: loadedUuaid });
+          writeAtomicFsync(
+            vault.tombstonePath,
+            Buffer.from(
+              `${JSON.stringify(
+                {
+                  v: "pillar-os/revocation-tombstone/1",
+                  uuaid: loadedUuaid,
+                  withdrawal: lastWithdrawal,
+                  noRemoteListings: !targets.length && !(cfg.agentnetDirectories?.length),
+                  createdAt: revokedAt,
+                },
+                null,
+                2,
+              )}\n`,
+              "utf8",
+            ),
+            0o600,
+          );
         }
       } finally {
         vault.closeAndWipeMount();
@@ -676,6 +894,20 @@ export async function revokePillarOs({
     };
   }
 
+  if (!inboxDeleted && existsSync(join(absState, "mesh-inbox.jsonl"))) {
+    return {
+      ok: false,
+      code: "REVOKE_MESH_INBOX_DELETE_FAILED",
+      revoked: true,
+      squareWithdrawn,
+      listingMayRemainPublic: false,
+      withdrawnUuaid,
+      consentStatePath: csPath,
+      ...(consentStateCorrupt ? { consentStateCorrupt: true, warning: consentStateParseError } : {}),
+      reason: "Local consent was revoked, but plaintext mesh-inbox.jsonl could not be deleted.",
+    };
+  }
+
   return {
     ok: true,
     revoked: true,
@@ -683,6 +915,7 @@ export async function revokePillarOs({
     listingMayRemainPublic: false,
     withdrawnUuaid,
     consentStatePath: csPath,
+    ...(consentStateCorrupt ? { consentStateCorrupt: true, warning: consentStateParseError } : {}),
   };
 }
 
@@ -697,6 +930,7 @@ export async function relistPillarOsOnSquare({
   carriers = [],
   passphraseFd = null,
   keyfilePath = null,
+  confirmMissingListing = false,
   allowLoopbackInTests = false,
 }) {
   if (!squareUrl) throw new Error("squareUrl is required to relist on Square");
@@ -715,6 +949,7 @@ export async function relistPillarOsOnSquare({
     throw new Error("CONSENT_FORBIDS_SQUARE_LISTING: Operator consent explicitly forbids publishing a public Square listing");
   }
   const permittedOrigins = Array.isArray(consent.permittedNetworkOrigins) ? consent.permittedNetworkOrigins : null;
+  const allowProxyDns = consent.allowProxyDnsForPinnedOrigins !== false;
   const secret = resolveHomeUnlockSecret({ stateDir: absState, keyfilePath, passphraseFd });
   const vault = new EncryptedHomeVault({
     vaultPath: join(absState, "home.vault.enc"),
@@ -722,19 +957,72 @@ export async function relistPillarOsOnSquare({
   });
   const opened = vault.open(secret);
   try {
-    assertSoulActive(opened.mountDir, "square-relist");
     const loaded = new Keychain(join(opened.mountDir, "pillar", "keychain.json")).load({ passphrase: secret });
     const privDer = loaded.privateKey.export({ type: "pkcs8", format: "der" });
     const seedHex = Buffer.from(privDer.subarray(privDer.length - 32)).toString("hex");
     const cfgPath = join(opened.mountDir, "pillar", "config.json");
     const prevCfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
+    assertSoulActive(opened.mountDir, "square-relist", {
+      expectedPublicKeyHex: loaded.publicKeyHex,
+      expectedUuaid: loaded.uuaid,
+      lineageSubjectUuaid: prevCfg.lineageSubjectUuaid ?? null,
+    });
     const lPath = join(opened.mountDir, "square-listing.json");
     const prevListing = existsSync(lPath) ? JSON.parse(readFileSync(lPath, "utf8")) : null;
     const effectiveAllowLoopback = allowLoopbackInTests || Boolean(prevCfg.squareBinding?.allowLoopbackInTests);
     await assertPermittedEgressUrl(squareUrl, {
       permittedOrigins,
+      allowProxyDnsForPinnedOrigins: allowProxyDns,
       allowLoopbackInTests: effectiveAllowLoopback,
     });
+
+    // SC-1: Check remote generation freshness on BOTH bound and target Square registries BEFORE saving/relisting!
+    const cleanSquareUrl = squareUrl.replace(/\/+$/, "");
+    const boundSquareUrl = prevCfg.squareBinding?.squareUrl ? prevCfg.squareBinding.squareUrl.replace(/\/+$/, "") : null;
+    const localHighWater = Math.max(prevListing?.issuedAt ?? 0, prevCfg.squareBinding?.lastIssuedAt ?? 0);
+    const checkTargets = [...new Set([boundSquareUrl, cleanSquareUrl].filter(Boolean))];
+    for (const checkUrl of checkTargets) {
+      const wasPreviouslyListedHere =
+        (boundSquareUrl === checkUrl && Boolean(prevCfg.squareBinding?.expectListed)) ||
+        Boolean(prevCfg.squareBinding && prevCfg.squaresSeen?.includes(checkUrl));
+      const genCheck = await checkRemoteGeneration({
+        squareUrl: checkUrl,
+        uuaid: loaded.uuaid,
+        localGeneration: vault.generation,
+        localLastIssuedAt: localHighWater > 0 ? localHighWater : null,
+        expectListed: false,
+        requireSource: false,
+        permittedOrigins,
+        allowProxyDnsForPinnedOrigins: allowProxyDns,
+        allowLoopbackInTests: effectiveAllowLoopback,
+      });
+      if (genCheck.remoteChecked !== true && (checkUrl === cleanSquareUrl || wasPreviouslyListedHere)) {
+        throw new Error(
+          `GENERATION_SOURCE_UNREACHABLE: Could not verify generation freshness against ${checkUrl}: ${genCheck.skippedReason ?? "unreachable"}`,
+        );
+      }
+      if (!genCheck.ok) {
+        if (genCheck.code === "STALE_OR_RETIRED_GENERATION" && genCheck.higherRemoteGeneration === true) {
+          try {
+            writeAtomicFsync(
+              vault.tombstonePath,
+              Buffer.from(
+                `${JSON.stringify({ v: "pillar-os/remote-retirement-tombstone/1", uuaid: loaded.uuaid, reason: genCheck.reason, createdAt: new Date().toISOString() }, null, 2)}\n`,
+                "utf8",
+              ),
+              0o600,
+            );
+          } catch {}
+        }
+        throw new Error(`${genCheck.code}: ${genCheck.reason}`);
+      }
+      if (genCheck.notListed === true && wasPreviouslyListedHere && confirmMissingListing !== true) {
+        throw new Error(
+          `RELIST_CONFIRM_MISSING_REQUIRED: Identity ${loaded.uuaid} is missing on previously bound Square ${checkUrl} (expired or withdrawn); pass confirmMissingListing: true (--confirm-missing) to confirm relisting.`,
+        );
+      }
+    }
+
     const issuedAt = Math.max(
       Date.now(),
       (prevListing?.issuedAt ?? 0) + 1,
@@ -752,7 +1040,6 @@ export async function relistPillarOsOnSquare({
     // F3 / G1: Persist the new listing & lastIssuedAt high-water mark to home.vault.enc BEFORE network POST
     // so a transient read-back failure never causes checkRemoteGeneration() to see a "newer" remote body and tombstone the agent!
     writeFileSync(lPath, `${JSON.stringify(listing, null, 2)}\n`, { mode: 0o600 });
-    const cleanSquareUrl = squareUrl.replace(/\/+$/, "");
     const alreadyBoundSameSquare =
       prevCfg.squareBinding &&
       prevCfg.squareBinding.squareUrl === cleanSquareUrl &&

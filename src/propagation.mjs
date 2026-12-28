@@ -40,7 +40,13 @@ import {
   verifyAgentKeyBinding,
   verifyDomainDoc,
 } from "./crypto.mjs";
-import { EncryptedHomeVault, MAX_RESCUE_SNAPSHOT_BYTES, resolveHomeUnlockSecret, writeAtomicFsync } from "./encrypted-home.mjs";
+import {
+  EncryptedHomeVault,
+  MAX_RESCUE_SNAPSHOT_BYTES,
+  resolveHomeUnlockSecret,
+  sweepDeadVaultMounts,
+  writeAtomicFsync,
+} from "./encrypted-home.mjs";
 import {
   scanForBakedKeys,
   validateOperatorConsentDoc,
@@ -53,7 +59,7 @@ import {
   buildSignedSquareWithdrawal,
   publishGenerationRecord,
 } from "./square.mjs";
-import { assertActiveVaultAndRemoteFreshness } from "./first-boot.mjs";
+import { assertActiveVaultAndRemoteFreshness, loadPersistedReleaseFloor } from "./first-boot.mjs";
 import { assertSoulActive, createSoulCheckpoint, loadSoulChain, rotateSoulIdentityKey } from "./citizen.mjs";
 import { verifyCheckpoint, verifyChain } from "./vendor/soul/index.mjs";
 
@@ -579,6 +585,7 @@ export async function finalizeRescueRetirement({
   }
 
   const absState = resolve(stateDir);
+  sweepDeadVaultMounts(absState);
   const pendingPath = join(absState, "pending-rescue.json");
   if (existsSync(pendingPath)) {
     const pending = JSON.parse(readFileSync(pendingPath, "utf8"));
@@ -716,6 +723,7 @@ export function reviveStateOnNewBody({
   for (const existingName of [
     "home.vault.enc",
     "home.vault.enc.tombstone.json",
+    "home-identity.json",
     "host-wake.key",
     "consent-state.json",
     "vault-disk.img",
@@ -785,6 +793,7 @@ export function reviveStateOnNewBody({
           uuaid: newBodyUuaid,
           lineageSubjectUuaid: pack.subjectUuaid,
           publicKeyHex: freshKp.publicKeyHex,
+          squaresSeen: [],
           squareBinding: null,
         },
         null,
@@ -813,6 +822,24 @@ export function reviveStateOnNewBody({
 
     vault.generation = pack.vaultGeneration;
     const committed = vault.commit(unlockSecret, { uuaid: newBodyUuaid });
+    writeAtomicFsync(
+      join(absNewState, "home-identity.json"),
+      Buffer.from(
+        `${JSON.stringify(
+          {
+            v: "pillar-os/home-identity/1",
+            uuaid: newBodyUuaid,
+            lineageSubjectUuaid: pack.subjectUuaid,
+            publicKeyHex: freshKp.publicKeyHex,
+            savedAt: new Date().toISOString(),
+          },
+          null,
+          2,
+        )}\n`,
+        "utf8",
+      ),
+      0o600,
+    );
     return {
       ok: true,
       subjectUuaid: pack.subjectUuaid,
@@ -841,19 +868,22 @@ export async function applySignedOtaUpdate({
   releaseStatement = null,
   consentDoc = null,
   homeDirForSoulCheck = null,
-  requireConsentAndSoul = false,
+  stateDir = null,
+  requireConsentAndSoul = true,
+  allowUnattendedInUnitTests = false,
   now = Date.now(),
 }) {
-  if (requireConsentAndSoul) {
+  if (homeDirForSoulCheck) {
+    assertSoulActive(homeDirForSoulCheck, "ota-apply");
+  }
+  const effectiveRequireConsent = requireConsentAndSoul && !allowUnattendedInUnitTests;
+  if (effectiveRequireConsent) {
     if (!homeDirForSoulCheck) {
       return { ok: false, code: "OTA_SOUL_CHECK_REQUIRED", reason: "OTA apply requires --state to verify active SOUL-1 status" };
     }
     if (!consentDoc) {
       return { ok: false, code: "OTA_CONSENT_REQUIRED", reason: "OTA apply requires operator --consent-file permitting this update" };
     }
-  }
-  if (homeDirForSoulCheck) {
-    assertSoulActive(homeDirForSoulCheck, "ota-apply");
   }
   const root = resolve(slotsRootDir);
   const statePath = resolve(otaStateFilePath);
@@ -954,6 +984,23 @@ export async function applySignedOtaUpdate({
   renameSync(tmpLink, currentLink);
 
   mkdirSync(dirname(statePath), { recursive: true, mode: 0o700 });
+  const stateFloor = stateDir ? loadPersistedReleaseFloor(stateDir) : null;
+  const verifiedFloor = nextVerified.verifiedReleaseFloor ?? null;
+  otaState.minPermittedBuildSeq = Math.max(
+    otaState.minPermittedBuildSeq ?? 1,
+    verifiedFloor?.minPermittedBuildSeq ?? 1,
+    stateFloor?.minPermittedBuildSeq ?? 1,
+  );
+  otaState.revokedBuildSeqs = [
+    ...new Set([
+      ...(otaState.revokedBuildSeqs ?? []),
+      ...(verifiedFloor?.revokedBuildSeqs ?? []),
+      ...(stateFloor?.revokedBuildSeqs ?? []),
+    ]),
+  ].sort((a, b) => a - b);
+  if (releaseStatement) {
+    otaState.lastVerifiedReleaseStatement = releaseStatement;
+  }
   otaState.trustedReleaseKeys = trustedReleaseKeys.map((k) => k.toLowerCase());
   otaState.pendingSlot = nextSlotName;
   otaState.pendingBuildSeq = nextManifest.buildSeq;
@@ -1001,6 +1048,7 @@ export async function confirmOtaSlotHealthy({ slotsRootDir, otaStateFilePath, tr
 export function rollbackOtaToLastKnownGood({
   slotsRootDir,
   otaStateFilePath,
+  stateDir = null,
   releaseStatement = null,
   trustedReleaseKeys = null,
   now = Date.now(),
@@ -1011,21 +1059,55 @@ export function rollbackOtaToLastKnownGood({
   const targetSeq = otaState.lastKnownGoodBuildSeq;
   const pinnedKeys =
     (Array.isArray(trustedReleaseKeys) && trustedReleaseKeys.length ? trustedReleaseKeys : otaState.trustedReleaseKeys) ?? [];
-  if (releaseStatement) {
-    const rsCheck = verifyReleaseStatement(releaseStatement, {
+  const stateFloor = stateDir ? loadPersistedReleaseFloor(stateDir) : null;
+  let effectiveStatement = releaseStatement ?? otaState.lastVerifiedReleaseStatement ?? null;
+  if (!effectiveStatement) {
+    for (const candidateRel of ["current", otaState.pendingSlot, otaState.lastKnownGoodSlot].filter(Boolean)) {
+      const candidateRs = join(root, candidateRel, "release-statement.json");
+      if (existsSync(candidateRs)) {
+        try {
+          effectiveStatement = JSON.parse(readFileSync(candidateRs, "utf8"));
+          break;
+        } catch {}
+      }
+    }
+  }
+  const hasPersistedFloor =
+    Number.isInteger(otaState.minPermittedBuildSeq) ||
+    Array.isArray(otaState.revokedBuildSeqs) ||
+    Boolean(stateFloor);
+  if (!effectiveStatement && !hasPersistedFloor) {
+    return {
+      ok: false,
+      code: "OTA_RELEASE_FLOOR_REQUIRED",
+      reason: "OTA rollback requires a signed --release-statement or persisted release floor/revocation state",
+    };
+  }
+  let minFloor = Math.max(otaState.minPermittedBuildSeq ?? 1, stateFloor?.minPermittedBuildSeq ?? 1);
+  const revokedSet = new Set([...(otaState.revokedBuildSeqs ?? []), ...(stateFloor?.revokedBuildSeqs ?? [])]);
+  if (effectiveStatement) {
+    const rsCheck = verifyReleaseStatement(effectiveStatement, {
       pinnedTrustedReleaseKeys: pinnedKeys,
-      now,
+      // When re-checking a stored historical statement without a fresher statement, verify signature & floor monotonically
+      now: releaseStatement ? now : (Number.isFinite(Date.parse(effectiveStatement.issuedAt)) ? Date.parse(effectiveStatement.issuedAt) + 1 : now),
     });
     if (!rsCheck.ok) {
       return rsCheck;
     }
-    if (targetSeq < rsCheck.minPermittedBuildSeq || rsCheck.revokedBuildSeqs.includes(targetSeq)) {
-      return {
-        ok: false,
-        code: "OTA_FALLBACK_REVOKED",
-        reason: `Last known good slot (buildSeq ${targetSeq}) is revoked or below floor`,
-      };
+    minFloor = Math.max(minFloor, rsCheck.minPermittedBuildSeq);
+    for (const rSeq of rsCheck.revokedBuildSeqs) revokedSet.add(rSeq);
+    otaState.minPermittedBuildSeq = minFloor;
+    otaState.revokedBuildSeqs = [...revokedSet].sort((a, b) => a - b);
+    if (releaseStatement) {
+      otaState.lastVerifiedReleaseStatement = releaseStatement;
     }
+  }
+  if (targetSeq < minFloor || revokedSet.has(targetSeq)) {
+    return {
+      ok: false,
+      code: "OTA_FALLBACK_REVOKED",
+      reason: `Last known good slot (buildSeq ${targetSeq}) is revoked or below floor (${minFloor})`,
+    };
   }
   const targetSlotName = otaState.lastKnownGoodSlot;
   if (!targetSlotName || typeof targetSlotName !== "string" || targetSlotName.includes("..") || targetSlotName.startsWith("/")) {

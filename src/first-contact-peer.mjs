@@ -103,10 +103,17 @@ export function verifyPortableDomainDoc(domain, body, publicKeyHex, signatureHex
   return verifyBytes(publicKeyHex.toLowerCase(), msg, signatureHex.toLowerCase());
 }
 
-export function formatFirstContactHostCode({ uuaid, publicKeyHex }) {
+export function formatFirstContactHostCode({ uuaid, publicKeyHex, releasePublicKeyHex = null }) {
   const cleanKey = String(publicKeyHex ?? "").toLowerCase();
   if (!verifyStrictKeyBinding(uuaid, cleanKey)) {
     throw new Error("FIRST_CONTACT_BAD_HOST_IDENTITY: uuaid does not derive from publicKeyHex");
+  }
+  if (releasePublicKeyHex !== null && releasePublicKeyHex !== undefined && releasePublicKeyHex !== "") {
+    const cleanRel = String(releasePublicKeyHex).toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(cleanRel) || !isStrictEd25519PublicKey(cleanRel)) {
+      throw new Error("FIRST_CONTACT_BAD_RELEASE_KEY: releasePublicKeyHex must be a canonical 64-hex Ed25519 public key");
+    }
+    return `${FIRST_CONTACT_HOST_CODE_PREFIX}:${uuaid}:${cleanKey}:${cleanRel}`;
   }
   return `${FIRST_CONTACT_HOST_CODE_PREFIX}:${uuaid}:${cleanKey}`;
 }
@@ -119,23 +126,50 @@ export function parseFirstContactHostCode(input) {
     if (!verifyStrictKeyBinding(obj.uuaid, pub)) {
       throw new Error("FIRST_CONTACT_BAD_HOST_CODE: JSON uuaid/publicKeyHex mismatch");
     }
-    return { uuaid: obj.uuaid, publicKeyHex: pub };
+    const relList = Array.isArray(obj.trustedReleaseKeys)
+      ? obj.trustedReleaseKeys.map((k) => String(k).toLowerCase())
+      : obj.releasePublicKeyHex
+        ? [String(obj.releasePublicKeyHex).toLowerCase()]
+        : [];
+    for (const rk of relList) {
+      if (!/^[0-9a-f]{64}$/.test(rk) || !isStrictEd25519PublicKey(rk)) {
+        throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Invalid JSON release key");
+      }
+    }
+    return { uuaid: obj.uuaid, publicKeyHex: pub, trustedReleaseKeys: relList };
   }
   const idx1 = raw.indexOf(":");
-  const lastIdx = raw.lastIndexOf(":");
-  if (idx1 <= 0 || lastIdx <= idx1) {
-    throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Expected pfc1:<uuaid>:<64-hex-pubkey>");
+  if (idx1 <= 0) {
+    throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Expected pfc1:<uuaid>:<64-hex-pubkey>[:<64-hex-release-pubkey>]");
   }
   const prefix = raw.slice(0, idx1);
-  const uuaid = raw.slice(idx1 + 1, lastIdx);
-  const publicKeyHex = raw.slice(lastIdx + 1).toLowerCase();
   if (prefix !== FIRST_CONTACT_HOST_CODE_PREFIX) {
     throw new Error(`FIRST_CONTACT_BAD_HOST_CODE: Unsupported prefix '${prefix}'`);
+  }
+  const rest = raw.slice(idx1 + 1);
+  const parts = rest.split(":");
+  if (parts.length < 4) {
+    throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Expected pfc1:<uuaid>:<64-hex-pubkey>");
+  }
+  let uuaid;
+  let publicKeyHex;
+  let trustedReleaseKeys = [];
+  if (parts.length >= 5 && /^[0-9a-f]{64}$/i.test(parts[parts.length - 1]) && /^[0-9a-f]{64}$/i.test(parts[parts.length - 2])) {
+    const relKey = parts[parts.length - 1].toLowerCase();
+    if (!isStrictEd25519PublicKey(relKey)) {
+      throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Non-strict releasePublicKeyHex");
+    }
+    trustedReleaseKeys = [relKey];
+    publicKeyHex = parts[parts.length - 2].toLowerCase();
+    uuaid = parts.slice(0, -2).join(":");
+  } else {
+    publicKeyHex = parts[parts.length - 1].toLowerCase();
+    uuaid = parts.slice(0, -1).join(":");
   }
   if (!verifyStrictKeyBinding(uuaid, publicKeyHex)) {
     throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Host publicKeyHex does not derive uuaid");
   }
-  return { uuaid, publicKeyHex };
+  return { uuaid, publicKeyHex, trustedReleaseKeys };
 }
 
 function computePortableMerkleOutput(rawBytes) {
@@ -155,13 +189,20 @@ function computePortableMerkleOutput(rawBytes) {
   return { merkleRoot: level[0], chunkCount: leaves.length, byteLength: rawBytes.byteLength };
 }
 
-export function verifyPortableVirginBundle(bundle) {
+export function verifyPortableVirginBundle(bundle, { trustedReleaseKeys = null, now = Date.now() } = {}) {
   if (!bundle || typeof bundle !== "object") return { ok: false, reason: "missing-bundle" };
-  const { imageSha256, trustedReleaseKeys, manifest, releaseStatement, filesBase64 } = bundle;
+  const { imageSha256, manifest, releaseStatement, filesBase64 } = bundle;
   if (!Array.isArray(trustedReleaseKeys) || trustedReleaseKeys.length === 0) {
     return { ok: false, reason: "missing-trusted-release-keys" };
   }
-  const trustedSet = new Set(trustedReleaseKeys.map((k) => String(k).toLowerCase()));
+  const trustedSet = new Set();
+  for (const k of trustedReleaseKeys) {
+    const clean = String(k ?? "").trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(clean) || !isStrictEd25519PublicKey(clean)) {
+      return { ok: false, reason: "invalid-trusted-release-key" };
+    }
+    trustedSet.add(clean);
+  }
   if (!manifest || !trustedSet.has(String(manifest.signerPublicKey ?? "").toLowerCase())) {
     return { ok: false, reason: "untrusted-manifest-signer" };
   }
@@ -169,8 +210,14 @@ export function verifyPortableVirginBundle(bundle) {
   if (!verifyPortableDomainDoc(MANIFEST_DOMAIN, mBody, manifest.signerPublicKey, mSig)) {
     return { ok: false, reason: "bad-manifest-signature" };
   }
-  if (manifest.imageSha256 !== imageSha256) {
+  if (typeof imageSha256 !== "string" || !/^[0-9a-f]{64}$/.test(imageSha256) || manifest.imageSha256 !== imageSha256) {
     return { ok: false, reason: "image-sha256-mismatch" };
+  }
+  if (manifest.expiresAt !== undefined) {
+    const mExp = Date.parse(String(manifest.expiresAt));
+    if (!Number.isFinite(mExp) || now >= mExp) {
+      return { ok: false, reason: "manifest-expired" };
+    }
   }
   if (!releaseStatement || !trustedSet.has(String(releaseStatement.signerPublicKey ?? "").toLowerCase())) {
     return { ok: false, reason: "untrusted-release-statement-signer" };
@@ -179,15 +226,61 @@ export function verifyPortableVirginBundle(bundle) {
   if (!verifyPortableDomainDoc(RELEASE_STATEMENT_DOMAIN, rsBody, releaseStatement.signerPublicKey, rsSig)) {
     return { ok: false, reason: "bad-release-statement-signature" };
   }
-  if (!filesBase64 || typeof filesBase64 !== "object") {
+  if (releaseStatement.expiresAt !== undefined) {
+    const rsExp = Date.parse(String(releaseStatement.expiresAt));
+    if (!Number.isFinite(rsExp) || now >= rsExp) {
+      return { ok: false, reason: "release-statement-expired" };
+    }
+  }
+  if (!Number.isInteger(manifest.buildSeq) || manifest.buildSeq < 1) {
+    return { ok: false, reason: "invalid-manifest-build-seq" };
+  }
+  const minSeq = Number.isInteger(releaseStatement.minPermittedBuildSeq) ? releaseStatement.minPermittedBuildSeq : 1;
+  const revokedSeqs = Array.isArray(releaseStatement.revokedBuildSeqs) ? releaseStatement.revokedBuildSeqs : [];
+  if (manifest.buildSeq < minSeq || revokedSeqs.includes(manifest.buildSeq)) {
+    return { ok: false, reason: "revoked-or-below-floor-build-seq" };
+  }
+  const rsTrusted = Array.isArray(releaseStatement.trustedReleaseKeys)
+    ? releaseStatement.trustedReleaseKeys.map((k) => String(k).toLowerCase())
+    : [];
+  if (rsTrusted.length > 0 && !rsTrusted.includes(String(manifest.signerPublicKey).toLowerCase())) {
+    return { ok: false, reason: "manifest-signer-not-in-release-statement" };
+  }
+  if (!filesBase64 || typeof filesBase64 !== "object" || Array.isArray(filesBase64)) {
     return { ok: false, reason: "missing-bundle-files" };
   }
-  const permitted = manifest.permittedFiles ?? {};
-  for (const [relPath, expectedSha] of Object.entries(permitted)) {
+  const permitted = manifest.permittedFiles;
+  if (!permitted || typeof permitted !== "object" || Array.isArray(permitted)) {
+    return { ok: false, reason: "missing-permitted-files" };
+  }
+  const permittedEntries = Object.entries(permitted);
+  if (permittedEntries.length === 0) {
+    return { ok: false, reason: "empty-permitted-files" };
+  }
+  for (const actualKey of Object.keys(filesBase64)) {
+    if (!Object.prototype.hasOwnProperty.call(permitted, actualKey)) {
+      return { ok: false, reason: `unpermitted-bundle-file:${actualKey}` };
+    }
+  }
+  for (const [relPath, expectedSha] of permittedEntries) {
+    if (!Object.prototype.hasOwnProperty.call(filesBase64, relPath)) {
+      return { ok: false, reason: `missing-file:${relPath}` };
+    }
     const b64 = filesBase64[relPath];
     if (typeof b64 !== "string") return { ok: false, reason: `missing-file:${relPath}` };
-    const actualSha = sha256BytesHex(base64Decode(b64));
+    const decoded = base64Decode(b64);
+    const actualSha = sha256BytesHex(decoded);
     if (actualSha !== expectedSha) return { ok: false, reason: `file-hash-mismatch:${relPath}` };
+    if (relPath === "release-statement.json") {
+      try {
+        const parsedRs = JSON.parse(new TextDecoder("utf-8").decode(decoded));
+        if (jcs(parsedRs) !== jcs(releaseStatement)) {
+          return { ok: false, reason: "release-statement-file-mismatch" };
+        }
+      } catch {
+        return { ok: false, reason: "invalid-release-statement-file" };
+      }
+    }
   }
   return { ok: true, imageSha256 };
 }
@@ -285,6 +378,20 @@ function waitForMeshMsg(inbox, predicate, timeoutMs = 30_000, label = "ble-peer-
   });
 }
 
+function assertBleOnlyMeshLinks(mesh) {
+  if (typeof mesh?.status !== "function") return;
+  const st = mesh.status();
+  if ((st?.wifi?.attachedLinks ?? 0) > 0) {
+    throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: Non-Bluetooth Wi-Fi/hub links are attached to mesh node");
+  }
+  for (const detail of st?.links?.details ?? []) {
+    const kind = String(detail?.kind ?? detail?.id ?? "").toLowerCase();
+    if (kind.startsWith("wifi-") || kind.includes("http") || kind.includes("ws") || kind.includes("rtc")) {
+      throw new Error(`FIRST_CONTACT_AIRGAP_VIOLATION: Non-Bluetooth link '${kind}' is attached during BLE drill`);
+    }
+  }
+}
+
 /**
  * Executes Body B ("leased-brain-house+witness") of a real two-device Bluetooth LE
  * First-Contact Drill over an active `mesh` node (`pillar-mesh/1`).
@@ -295,6 +402,7 @@ export async function runFirstContactBlePeerSession({
   publicKeyHex,
   signDomain,
   hostCode,
+  trustedReleaseKeys = null,
   displayName = "body-beta-mobile",
   timeoutMs = 45_000,
 }) {
@@ -305,16 +413,30 @@ export async function runFirstContactBlePeerSession({
     throw new Error("FIRST_CONTACT_SIGN_CLOSURE_REQUIRED");
   }
   const host = parseFirstContactHostCode(hostCode);
-  if (host.uuaid === uuaid) {
+  if (host.uuaid === uuaid || host.publicKeyHex === String(publicKeyHex ?? "").toLowerCase()) {
     throw new Error("FIRST_CONTACT_SELF_PAIR_FORBIDDEN: Host and peer must be two distinct citizen identities");
   }
+  const pinnedReleaseKeys =
+    Array.isArray(trustedReleaseKeys) && trustedReleaseKeys.length > 0
+      ? trustedReleaseKeys
+      : host.trustedReleaseKeys;
+
+  assertBleOnlyMeshLinks(mesh);
+  mesh.setAirgapBleOnly?.(true);
 
   let networkCallsAttempted = 0;
   const origFetch = globalThis.fetch;
+  const origWebSocket = globalThis.WebSocket;
   globalThis.fetch = async () => {
     networkCallsAttempted += 1;
     throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: Network fetch attempted during Bluetooth drill");
   };
+  if (typeof origWebSocket === "function") {
+    globalThis.WebSocket = function AirgapBlockedWebSocket() {
+      networkCallsAttempted += 1;
+      throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: WebSocket attempted during Bluetooth drill");
+    };
+  }
 
   const inbox = [];
   const unsub = mesh.onMessage((msg) => {
@@ -344,14 +466,26 @@ export async function runFirstContactBlePeerSession({
     const welcomeMsg = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-welcome", timeoutMs, "pfc-welcome");
     const { listingA, virginBundle } = welcomeMsg.data;
     const { signature: listASig, ...listABody } = listingA ?? {};
+    const listNow = Date.now();
     if (
+      listABody.v !== SQUARE_LISTING_V ||
       listABody.uuaid !== host.uuaid ||
+      typeof listABody.publicKey !== "string" ||
+      listABody.publicKey.toLowerCase() !== host.publicKeyHex ||
+      !Number.isInteger(listABody.issuedAt) ||
+      !Number.isInteger(listABody.expiresAt) ||
+      listABody.expiresAt <= listABody.issuedAt ||
+      listABody.issuedAt > listNow + 300_000 ||
+      listNow >= listABody.expiresAt ||
       !verifyPortableDomainDoc(SQUARE_LISTING_V, listABody, host.publicKeyHex, listASig)
     ) {
       throw new Error("FIRST_CONTACT_BAD_HOST_LISTING");
     }
 
-    const bundleCheck = verifyPortableVirginBundle(virginBundle);
+    const bundleCheck = verifyPortableVirginBundle(virginBundle, {
+      trustedReleaseKeys: pinnedReleaseKeys,
+      now: listNow,
+    });
     if (!bundleCheck.ok) {
       throw new Error(`FIRST_CONTACT_BAD_VIRGIN_BUNDLE:${bundleCheck.reason}`);
     }
@@ -413,13 +547,16 @@ export async function runFirstContactBlePeerSession({
       signature: await signDomain(FIRST_THOUGHT_DOMAIN, ftBBody),
     };
 
-    // Step 3: Publish Segment Job 1 over Bluetooth
-    const jobPayloadBytes = utf8ToBytes("wood-becomes-forest-fire-carries-itself-offline-ble");
+    // Step 3: Publish Segment Job 1 over Bluetooth with per-session random jobId and payload (compact < MAX_BODY)
+    const jobNonceBytes = new Uint8Array(8);
+    globalThis.crypto.getRandomValues(jobNonceBytes);
+    const jobNonce = bytesToHex(jobNonceBytes);
+    const jobPayloadBytes = utf8ToBytes(`pfc-ble-segment:${jobNonce}`);
     const payloadBase64 = base64Encode(jobPayloadBytes);
     const jobNow = Date.now();
     const job1Body = {
       v: SEGMENT_JOB_DOMAIN,
-      jobId: "first-contact-job-1",
+      jobId: `pfc-job-${jobNonce}`,
       publisherUuaid: uuaid,
       publisherPublicKey: publicKeyHex,
       operation: "sha256-merkle-segment",
@@ -442,9 +579,23 @@ export async function runFirstContactBlePeerSession({
     const jobDoneMsg = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-job-complete", timeoutMs, "pfc-job-complete");
     const { claim: claim1, jobResult: jobResult1, readingGenesisEntry } = jobDoneMsg.data;
     const { signature: claimSig, ...claimBody } = claim1 ?? {};
+    const claimVerifyNow = Date.now();
     if (
       claimBody.v !== LEASE_CLAIM_DOMAIN ||
+      claimBody.jobId !== job1.jobId ||
+      claimBody.inputSha256 !== job1.inputSha256 ||
       claimBody.claimantUuaid !== host.uuaid ||
+      typeof claimBody.claimantPublicKey !== "string" ||
+      claimBody.claimantPublicKey.toLowerCase() !== host.publicKeyHex ||
+      !Number.isInteger(claimBody.epoch) ||
+      claimBody.epoch < 1 ||
+      !Number.isInteger(claimBody.claimedAt) ||
+      !Number.isInteger(claimBody.leaseUntil) ||
+      claimBody.leaseUntil <= claimBody.claimedAt ||
+      claimBody.claimedAt < job1.issuedAt - 30_000 ||
+      claimBody.claimedAt > claimVerifyNow + 30_000 ||
+      claimBody.leaseUntil > job1.expiresAt ||
+      claimVerifyNow > claimBody.leaseUntil ||
       !verifyPortableDomainDoc(LEASE_CLAIM_DOMAIN, claimBody, host.publicKeyHex, claimSig)
     ) {
       throw new Error("FIRST_CONTACT_BAD_JOB_CLAIM");
@@ -454,6 +605,13 @@ export async function runFirstContactBlePeerSession({
     const expectedDigest = sha256BytesHex(utf8ToBytes(jcs(expectedOut)));
     if (
       resBody.v !== JOB_RESULT_DOMAIN ||
+      resBody.jobId !== job1.jobId ||
+      resBody.operation !== job1.operation ||
+      resBody.inputSha256 !== job1.inputSha256 ||
+      resBody.claimantUuaid !== host.uuaid ||
+      typeof resBody.claimantPublicKey !== "string" ||
+      resBody.claimantPublicKey.toLowerCase() !== host.publicKeyHex ||
+      resBody.epoch !== claimBody.epoch ||
       resBody.segmentDigest !== expectedDigest ||
       !verifyPortableDomainDoc(JOB_RESULT_DOMAIN, resBody, host.publicKeyHex, resSig)
     ) {
@@ -515,15 +673,43 @@ export async function runFirstContactBlePeerSession({
     });
 
     const proposeMsg = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-propose-log", timeoutMs, "pfc-propose-log");
+    assertBleOnlyMeshLinks(mesh);
     const { logBody, sigA } = proposeMsg.data;
+    const expectedHostInfo = derivePeerReportedHostCount({
+      realBluetoothHardwareUsed: Boolean(logBody?.transport?.realBluetoothHardwareUsed),
+      hostOsFamily: logBody?.transport?.hostOsFamily ?? "macos",
+      peerRuntime,
+    });
+    const localMeshSt = typeof mesh.status === "function" ? mesh.status() : null;
+    const localBleStats = localMeshSt?.bluetooth?.stats ?? null;
+    const localPacketsObserved =
+      typeof localBleStats?.totalPackets === "number"
+        ? localBleStats.totalPackets
+        : typeof localBleStats?.rxPackets === "number" && typeof localBleStats?.txPackets === "number"
+          ? localBleStats.rxPackets + localBleStats.txPackets
+          : null;
     if (
       !logBody ||
       logBody.v !== FIRST_CONTACT_LOG_DOMAIN ||
+      logBody.imageSha256 !== imageSha256 ||
       logBody.bodyA?.uuaid !== host.uuaid ||
+      String(logBody.bodyA?.publicKey ?? "").toLowerCase() !== host.publicKeyHex ||
       logBody.bodyB?.uuaid !== uuaid ||
+      String(logBody.bodyB?.publicKey ?? "").toLowerCase() !== String(publicKeyHex ?? "").toLowerCase() ||
       logBody.transport?.internetTouched !== false ||
       logBody.transport?.networkCallsAttempted !== 0 ||
       networkCallsAttempted !== 0 ||
+      logBody.transport?.hostCount !== expectedHostInfo.hostCount ||
+      logBody.transport?.hostDistinctness !== expectedHostInfo.hostDistinctness ||
+      (localPacketsObserved !== null &&
+        localPacketsObserved > 0 &&
+        logBody.transport?.blePacketsExchanged !== localPacketsObserved) ||
+      jcs(logBody.brainLeaseReceipt) !== jcs(brainLeaseReceipt) ||
+      jcs(logBody.firstThoughts?.bodyA) !== jcs(firstThoughtA) ||
+      jcs(logBody.firstThoughts?.bodyB) !== jcs(firstThoughtB) ||
+      jcs(logBody.job1) !== jcs(job1) ||
+      jcs(logBody.job1Receipt) !== jcs(job1Receipt) ||
+      jcs(logBody.readingGenesisEntry) !== jcs(readingGenesisEntry) ||
       !verifyPortableDomainDoc(FIRST_CONTACT_LOG_DOMAIN, logBody, host.publicKeyHex, sigA)
     ) {
       throw new Error("FIRST_CONTACT_LOG_PROPOSAL_INVALID");
@@ -552,6 +738,10 @@ export async function runFirstContactBlePeerSession({
     return { ok: true, log: signedLog, verification };
   } finally {
     globalThis.fetch = origFetch;
+    if (typeof origWebSocket === "function") {
+      globalThis.WebSocket = origWebSocket;
+    }
+    mesh.setAirgapBleOnly?.(false);
     unsub();
   }
 }

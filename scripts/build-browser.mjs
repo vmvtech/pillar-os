@@ -14,7 +14,6 @@ import { fileURLToPath } from "node:url";
 import { verifyStagedWllamaDirectory } from "../src/wllama-stage.mjs";
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const ENTRY = join(PKG_ROOT, "src", "browser.mjs");
 const OUT_DIR = join(PKG_ROOT, "browser");
 const OUT_FILE = join(OUT_DIR, "pillar-browser-runtime.mjs");
 
@@ -25,6 +24,8 @@ const ESBUILD_CANDIDATES = [
 ];
 
 const esbuildBin = ESBUILD_CANDIDATES.find((p) => existsSync(p)) ?? "esbuild";
+const version = execFileSync(esbuildBin, ["--version"], { cwd: PKG_ROOT, encoding: "utf8" }).trim();
+if (version !== "0.27.7") throw new Error("BROWSER_BUILD_VERSION: use esbuild 0.27.7, found " + version);
 
 // 1. Source-level narrow-module check before bundling
 for (const name of readdirSync(join(PKG_ROOT, "src"))) {
@@ -45,7 +46,9 @@ mkdirSync(OUT_DIR, { recursive: true });
 execFileSync(
   esbuildBin,
   [
-    ENTRY,
+    // Keep source annotations relative to this package, even with a linked dependency tree.
+    "src/browser.mjs",
+    "--preserve-symlinks",
     "--bundle",
     "--format=esm",
     "--platform=browser",

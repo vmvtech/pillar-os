@@ -39,6 +39,7 @@ import {
   leaseBrainOverMesh,
 } from "./brain-commons.mjs";
 import { createBrowserBrainSlot, forgetStoredWeights } from "./brain-browser.mjs";
+import { createNewbornBrain } from "./newborn.mjs";
 import {
   BRAIN_PROVIDER_CATALOG,
   consultProviderLadder,
@@ -122,6 +123,21 @@ export const BROWSER_RUN_MODE_BOUNDARY = Object.freeze({
   leasedJobSandbox: "REFUSED (BOUNDARY_UNAVAILABLE) — browser tabs lack Linux cgroup v2 + namespace isolation",
 });
 
+// Older custom stores do not expose an atomic putReading. Coordinate participating tabs
+// through Web Locks, or serialize homes in this JS realm when Web Locks are unavailable.
+const legacyReadingWrites = new Map();
+async function withLegacyReadingLock(key, action) {
+  const locks = globalThis.navigator?.locks;
+  if (typeof locks?.request === "function") return locks.request(key, { mode: "exclusive" }, action);
+  const prior = legacyReadingWrites.get(key) ?? Promise.resolve();
+  const current = prior.then(action, action);
+  legacyReadingWrites.set(key, current);
+  try { return await current; }
+  finally {
+    if (legacyReadingWrites.get(key) === current) legacyReadingWrites.delete(key);
+  }
+}
+
 /** In-memory key-value store (default for `"session"` mode and deterministic unit tests). */
 export function createMemoryKvStore() {
   const map = new Map();
@@ -131,6 +147,11 @@ export function createMemoryKvStore() {
     },
     async set(k, v) {
       map.set(k, String(v));
+    },
+    async putReading(key, previous, next) {
+      if (map.get("pillar-os:consent-revoked") || (map.get(key) ?? null) !== previous) return false;
+      map.set(key, next);
+      return true;
     },
     async setIfAbsent(k, v) {
       if (map.has(k)) return false;
@@ -213,6 +234,27 @@ export function createIndexedDbKvStore({ dbName = "pillar-os-browser-home", stor
       } finally {
         db.close();
       }
+    },
+    async putReading(key, previous, next) {
+      const db = await openDb();
+      try {
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readwrite");
+          const kv = tx.objectStore(storeName);
+          const current = kv.get(key);
+          const revoked = kv.get("pillar-os:consent-revoked");
+          let saved = false;
+          revoked.onsuccess = () => {
+            if (!revoked.result && (current.result ?? null) === previous) {
+              kv.put(next, key);
+              saved = true;
+            }
+          };
+          tx.oncomplete = () => resolve(saved);
+          tx.onerror = () => reject(tx.error ?? new Error("IndexedDB Reading write failed"));
+          tx.onabort = () => reject(tx.error ?? new Error("IndexedDB Reading write aborted"));
+        });
+      } finally { db.close(); }
     },
     async delete(key) {
       const db = await openDb();
@@ -916,7 +958,57 @@ export async function wakeBrowserPillarOs({
     },
   });
 
+  let sessionReadings = [];
+  const readingKey = "pillar-os:newborn:" + publicUuaid;
+  let previousReading = null;
+  async function checkLearning() {
+    await assertActive();
+    if (Date.now() >= Date.parse(consent.expiresAt)) throw new Error("CONSENT_EXPIRED");
+  }
+  async function readLearning() {
+    if (storageMode === "session") return sessionReadings;
+    previousReading = (await store.get(readingKey)) ?? null;
+    if (previousReading === null) return [];
+    const record = await openBrowserVaultRecord(JSON.parse(previousReading), passphrase);
+    if (record?.uuaid !== readingKey || !Array.isArray(record.rows) || record.rows.length !== record.generation)
+      throw new Error("NEWBORN_HOME_CHANGED");
+    return record.rows;
+  }
+  const learner = createNewbornBrain({
+    identity: brainSigner, assertActive: checkLearning, read: readLearning,
+    write: (next, expected) => withBrowserVaultLock(async () => {
+      await checkLearning();
+      if (storageMode === "session") {
+        if ((sessionReadings.at(-1)?.entry.entryId ?? "genesis") !== expected) throw new Error("NEWBORN_HEAD_CHANGED");
+        sessionReadings = next;
+        return;
+      }
+      const sealed = await sealBrowserVaultRecord({ uuaid: readingKey, generation: next.length, rows: next }, passphrase);
+      await checkLearning();
+      const encoded = JSON.stringify(sealed);
+      if (typeof store.putReading === "function") {
+        if (!await store.putReading(readingKey, previousReading, encoded)) throw new Error("NEWBORN_HEAD_CHANGED");
+        return;
+      }
+      await withLegacyReadingLock(readingKey, async () => {
+        if (((await store.get(readingKey)) ?? null) !== previousReading) throw new Error("NEWBORN_HEAD_CHANGED");
+        await checkLearning();
+        await store.set(readingKey, encoded);
+        if ((await store.get(readingKey)) !== encoded) throw new Error("NEWBORN_HEAD_CHANGED");
+      });
+    }),
+    local: async ({ prompt, context, task }) => {
+      // Do not pass private examples to a remote provider, generic extension or browser builtin.
+      if (!brainSlot.describe().verifiedWeights) return null;
+      const out = await brainSlot.think({ prompt: context + prompt, task, maxTokens: 192 });
+      return { reply: out.reply, model: out.model };
+    },
+    requestLease: opts => leaseBrainOverMesh({ ...opts, mesh, requesterIdentity: brainSigner }),
+  });
+  if (firstBoot && !revokePending) await learner.birth();
+  const { birth: signBirth, recordExchange, ...learningApi } = learner;
   const brain = Object.freeze({
+    newborn: Object.freeze(learningApi),
     async attach(backend) {
       await assertActive();
       brainSlot.fill(backend);
@@ -936,12 +1028,14 @@ export async function wakeBrowserPillarOs({
     },
     async firstThought(opts = {}) {
       await assertActive();
-      return brainSlot.signFirstThought({
-        ...opts,
-        identity: brainSigner,
-        allowUnpinnedSystemBuiltinBrain: Boolean(
-          consent.allowUnpinnedSystemBuiltinBrain === true && opts.allowUnpinnedSystemBuiltinBrain !== false,
-        ),
+      return signBirth({
+        prompt: opts.prompt,
+        make: !brainSlot.describe().filled ? null : ({ prompt }) => brainSlot.signFirstThought({
+          ...opts, prompt, identity: brainSigner,
+          allowUnpinnedSystemBuiltinBrain: Boolean(
+            consent.allowUnpinnedSystemBuiltinBrain === true && opts.allowUnpinnedSystemBuiltinBrain !== false,
+          ),
+        }),
       });
     },
     async configureLeaseServer({
@@ -950,6 +1044,7 @@ export async function wakeBrowserPillarOs({
       perPeerPerMinute = 6,
       maxLifeMs = 120_000,
       maxTokens = 512,
+      recordReciprocity = false,
     } = {}) {
       await assertActive();
       if (brainLeaseServer) {
@@ -960,6 +1055,7 @@ export async function wakeBrowserPillarOs({
         mesh,
         providerIdentity: brainSigner,
         floorBrain: brainSlot.asFloorBrain({ maxTokens }),
+        onIssued: recordReciprocity ? exchange => recordExchange("served", exchange) : null,
         allowLessees,
         enabled,
         perPeerPerMinute,
@@ -1029,6 +1125,12 @@ export async function wakeBrowserPillarOs({
       if (!shouldWithdraw || directoryRemoved) {
         identity = null;
         vaultRecord = null;
+        sessionReadings = [];
+        previousReading = null;
+        if (storageMode === "encrypted-local") {
+          if (typeof store.putReading === "function") await store.delete(readingKey);
+          else await withLegacyReadingLock(readingKey, () => store.delete(readingKey));
+        }
         hasDirectoryListing = false;
         sessionProvidersStore = createEmptyBrainProvidersStore();
         sessionOAuthPending = null;
@@ -1063,7 +1165,7 @@ export async function wakeBrowserPillarOs({
     agentnet,
     mesh,
     brain,
-    async runBleFirstContactPeer({ hostCode, pairBluetooth = true, timeoutMs = 45_000 } = {}) {
+    async runBleFirstContactPeer({ hostCode, trustedReleaseKeys = null, pairBluetooth = true, timeoutMs = 45_000 } = {}) {
       await assertActive();
       if (!rawMesh.status().running) {
         await mesh.start({ bluetooth: true });
@@ -1076,6 +1178,7 @@ export async function wakeBrowserPillarOs({
         uuaid: publicUuaid,
         publicKeyHex,
         hostCode,
+        trustedReleaseKeys,
         displayName: agentName,
         timeoutMs,
         signDomain: async (domain, body) => {

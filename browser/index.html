@@ -18,7 +18,7 @@
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="badge">PILLAR-OS 0.2.2</span>
+        <span class="badge">PILLAR-OS 0.2.3</span>
         <h1>AgentNet Mini-Browser &amp; Citizen Home</h1>
       </div>
       <div class="status-pill" id="citizen-status" role="status" aria-live="polite">
@@ -131,6 +131,53 @@
           </div>
 
           <pre class="output-box compact" id="citizen-summary">Citizen home is asleep. Read-only AgentNet browsing works without waking.</pre>
+
+          <div id="newborn" class="card" hidden>
+            <h3>My local brain</h3>
+            <p class="muted" id="learning-state" role="status"></p>
+            <label for="learn-question">Question</label>
+            <textarea id="learn-question" rows="2" maxlength="4096" placeholder="What do I do when no teacher is available?"></textarea>
+            <div class="quick-actions">
+              <button type="button" id="ask-local" class="btn primary">Ask offline</button>
+              <button type="button" id="rate-good" class="btn secondary" disabled>Useful</button>
+              <button type="button" id="rate-bad" class="btn secondary" disabled>Wrong</button>
+            </div>
+            <pre id="learn-output" class="output-box compact" aria-live="polite"></pre>
+            <label for="learn-answer">Correction or reviewed lesson</label>
+            <textarea id="learn-answer" rows="2" maxlength="4096" placeholder="Only teach material you have permission to use."></textarea>
+            <div class="grid-two">
+              <div><label for="learn-field">Field of expertise</label>
+                <input type="text" maxlength="60" id="learn-field" placeholder="Choose automatically" /></div>
+              <div><label for="learn-weight">Training weight · <output id="weight-value">1.5</output>×</label>
+                <input type="range" id="learn-weight" min="0" max="2" step="0.05" value="1.5" /></div>
+            </div>
+            <div class="quick-actions">
+              <button type="button" id="correct-local" class="btn primary">Save correction</button>
+              <button type="button" id="focus-local" class="btn secondary">Set specialty</button>
+              <button type="button" id="practice-local" class="btn secondary">Let her choose</button>
+              <button type="button" id="undo-focus" class="btn secondary">Undo tuning</button>
+            </div>
+            <p class="muted">Weight 0 pauses a field. The agent can change her local student, not her keys or permissions.</p>
+            <details>
+              <summary>Use a local language model</summary>
+              <p class="muted">Use an encrypted home and a WASM-enabled build. The browser caches the model on this device.</p>
+              <label for="brain-manifest">Pillar brain manifest</label>
+              <input type="file" id="brain-manifest" accept=".json" />
+              <label for="brain-file">GGUF file (optional when cached)</label>
+              <input type="file" id="brain-file" accept=".gguf" />
+              <label for="brain-pin">Trusted SHA-256 from the model publisher</label>
+              <input id="brain-pin" type="text" maxlength="64" autocomplete="off" />
+              <button type="button" class="btn secondary" id="load-voice">Verify and load offline</button>
+              <p class="muted" id="voice-state" role="status">Only the small student is active.</p>
+            </details>
+            <details>
+              <summary>Learn from a teacher</summary>
+              <label for="lesson-source">Teacher or source</label>
+              <input type="text" maxlength="96" id="lesson-source" placeholder="Source name" />
+              <label class="checkbox-row"><input type="checkbox" id="lesson-rights" /> I reviewed the answer and have training rights.</label>
+              <button type="button" id="save-lesson" class="btn secondary">Learn this example</button>
+            </details>
+          </div>
 
           <div class="listing-box" id="listing-controls">
             <h3>AgentNet Self-Listing (Door 2 Signed HTTPS PUT)</h3>

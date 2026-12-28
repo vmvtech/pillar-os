@@ -151,6 +151,14 @@ body {
   font-size: 1.05rem;
 }
 
+#newborn[hidden] { display: none; }
+#newborn { margin-top: 4px; padding: 14px; background: var(--surface-alt); }
+#newborn details > * { margin-top: 10px; }
+#newborn input[type="range"] { width: 100%; }
+#newborn summary { cursor: pointer; }
+#newborn .btn:disabled { opacity: .5; cursor: default; }
+#learn-output { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .card h3 {
   margin: 4px 0 0;
   font-size: 0.94rem;

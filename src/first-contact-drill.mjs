@@ -645,6 +645,7 @@ export async function runOfflineFirstContactDrill({
     });
     const rxJob = await waitForBleMessage(inboxA, (m) => m.data?.type === "job-offer");
     const claim1 = claimSegmentLease({
+      allowStatelessInUnitTests: true,
       job: rxJob.data.job,
       claimantIdentity: idA,
       epoch: 1,
@@ -884,7 +885,11 @@ export async function runPhysicalBleFirstContactHost(opts = {}) {
       throw new Error(`Host Body A wake failed: ${wakeA.code}`);
     }
     const { identity: idA } = readUnlockedCitizenIdentity(stateA);
-    const hostCode = formatFirstContactHostCode({ uuaid: idA.uuaid, publicKeyHex: idA.publicKeyHex });
+    const hostCode = formatFirstContactHostCode({
+      uuaid: idA.uuaid,
+      publicKeyHex: idA.publicKeyHex,
+      releasePublicKeyHex: trustedReleaseKeys[0],
+    });
 
     const manifest = JSON.parse(readFileSync(join(imageDir, "manifest.json"), "utf8"));
     const releaseStatement = JSON.parse(readFileSync(join(imageDir, "release-statement.json"), "utf8"));
@@ -1001,6 +1006,7 @@ export async function runPhysicalBleFirstContactHost(opts = {}) {
       throw new Error(`FIRST_CONTACT_BAD_PEER_FIRST_THOUGHT:${ftBCheck.reason}`);
     }
     const claim1 = claimSegmentLease({
+      allowStatelessInUnitTests: true,
       job: job1,
       claimantIdentity: idA,
       epoch: 1,

@@ -14,6 +14,8 @@ export * from "./mesh-node.mjs";
 export * from "./mesh-ble-macos.mjs";
 export * from "./mesh-inbox.mjs";
 export * from "./brain-commons.mjs";
+export * from "./newborn.mjs";
+export * from "./newborn-home.mjs";
 export * from "./brain-providers.mjs";
 export * from "./first-contact-drill.mjs";
 export * from "./wllama-stage.mjs";

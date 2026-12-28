@@ -534,7 +534,7 @@ describe("Combined GMaster + RedTeam-2 0.1.0 Regression Suite (F1..F13, G1..G9)"
       const readme = readFileSync(join(process.cwd(), "README.md"), "utf8");
       assert.equal(readme.includes("/Volumes/"), false);
       assert.equal(readme.includes("<PINNED_COMMIT_SHA>"), false);
-      assert.equal(readme.includes("https://github.com/vmvtech/pillar-os/releases/tag/v0.2.2"), true);
+      assert.equal(readme.includes("https://github.com/vmvtech/pillar-os/releases/tag/v0.2.3"), true);
 
       // F6 & F12: boot with stand-in QEMU enforces and persists release-floor.json, and returns non-zero on SIGKILL
       const fakeBin = join(tmp, "bin");
@@ -755,7 +755,7 @@ describe("Combined GMaster + RedTeam-2 0.1.0 Regression Suite (F1..F13, G1..G9)"
       const t0 = 1_700_000_000_000;
       const A = publishSegmentJob({ publisherIdentity: pub, jobId: "job-A", segmentPayload: "aaa", authorizedWitnesses: aw, issuedAt: t0 });
       const B = publishSegmentJob({ publisherIdentity: pub, jobId: "job-B", segmentPayload: "bbb", authorizedWitnesses: aw, issuedAt: t0 });
-      const claimB = claimSegmentLease({ job: B.job, claimantIdentity: honest, now: t0 + 1000 });
+      const claimB = claimSegmentLease({ job: B.job, claimantIdentity: honest, now: t0 + 1000, allowStatelessInUnitTests: true });
 
       const makeRes = (j, payloadB64, who) => {
         const out = computeDeterministicSegmentOutput(j.operation, Buffer.from(payloadB64, "base64"));
@@ -769,18 +769,36 @@ describe("Combined GMaster + RedTeam-2 0.1.0 Regression Suite (F1..F13, G1..G9)"
           epoch: 1,
           output: out,
           segmentDigest: sha256Hex(jcs(out)),
-          isolationMode: "test",
+          isolationMode: "linux-ns-cgroup2-root",
           finishedAt: t0 + 2000,
         };
         return { ...body, signature: signDomainDoc(JOB_RESULT_DOMAIN, body, who) };
       };
 
       assert.throws(
-        () => countersignWitnessReceipt({ job: B.job, claim: claimB, jobResult: makeRes(A.job, A.payloadBase64, honest), witnessIdentities: [w1, w2], now: t0 + 3000 }),
+        () =>
+          countersignWitnessReceipt({
+            job: B.job,
+            claim: claimB,
+            jobResult: makeRes(A.job, A.payloadBase64, honest),
+            witnessIdentities: [w1, w2],
+            payloadBase64: B.payloadBase64,
+            now: t0 + 3000,
+            allowStatelessInUnitTests: true,
+          }),
         /JOB_RESULT_JOB_MISMATCH/,
       );
       assert.throws(
-        () => countersignWitnessReceipt({ job: B.job, claim: claimB, jobResult: makeRes(B.job, B.payloadBase64, thief), witnessIdentities: [w1, w2], payloadBase64: B.payloadBase64, now: t0 + 3000 }),
+        () =>
+          countersignWitnessReceipt({
+            job: B.job,
+            claim: claimB,
+            jobResult: makeRes(B.job, B.payloadBase64, thief),
+            witnessIdentities: [w1, w2],
+            payloadBase64: B.payloadBase64,
+            now: t0 + 3000,
+            allowStatelessInUnitTests: true,
+          }),
         /JOB_RESULT_CLAIM_MISMATCH/,
       );
 
@@ -792,6 +810,7 @@ describe("Combined GMaster + RedTeam-2 0.1.0 Regression Suite (F1..F13, G1..G9)"
         witnessIdentities: [w1, w2],
         payloadBase64: B.payloadBase64,
         now: t0 + 3000,
+        allowStatelessInUnitTests: true,
       });
       const verifiedHistorical = verifyWitnessReceipt(goodReceipt, { job: B.job });
       assert.equal(verifiedHistorical.ok, true);

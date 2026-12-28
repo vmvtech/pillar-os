@@ -14,6 +14,8 @@ import {
   createMemoryLinkPair,
   createPillarMeshNode,
   detectDeviceMeshCapabilities,
+  createWllamaFloorBackend,
+  obtainVerifiedWeights,
   MESH_CHARACTERISTIC_UUID,
   MESH_MEMORY_CONTRACT,
   MESH_SERVICE_UUID,
@@ -109,6 +111,9 @@ for (const btn of document.querySelectorAll(".tab-btn")) {
 }
 
 function renderCitizenStatus() {
+  $("newborn").hidden = !activeHome || activeHome.revokePending;
+  resetLesson();
+  if (!$("newborn").hidden) refreshLearning(activeHome).catch(showLearningError);
   const pill = $("citizen-status");
   const summary = $("citizen-summary");
   if (!activeHome) {
@@ -131,6 +136,118 @@ function renderCitizenStatus() {
     null,
     2,
   );
+}
+
+let lastPrediction = null;
+function setPrediction(id) {
+  lastPrediction = id;
+  $("rate-good").disabled = $("rate-bad").disabled = !id;
+}
+function resetLesson() {
+  setPrediction(null);
+  for (const id of ["learn-field", "learn-answer", "learn-question", "lesson-source"]) $(id).value = "";
+  $("lesson-rights").checked = false;
+  for (const id of ["brain-manifest", "brain-file", "brain-pin"]) $(id).value = "";
+  $("voice-state").textContent = "Only the small student is active.";
+  $("learn-output").textContent = "Ask a question or teach a skill.";
+  $("learning-state").textContent = "";
+}
+async function refreshLearning(home) {
+  const s = await home.brain.newborn.status();
+  if (home !== activeHome) return;
+  const storage = home.storageMode === "session" ? "Session only. Reload forgets this home." : "Encrypted on this device.";
+  const fields = s.expertise.map(f => f.name + ": " + f.weight + "×").join(" · ");
+  $("learning-state").textContent = [storage, "Focus: " + s.field, s.lessons + " lessons",
+    s.parameters + " weights", s.entries + " signed records", fields].filter(Boolean).join(" · ");
+}
+function showLearningError(error) {
+  $("learn-output").textContent = error.message?.startsWith("NEWBORN_")
+    ? error.message.split(":")[0].slice(8).toLowerCase().replaceAll("_", " ") : "Could not save. Check the home and try again.";
+}
+$("load-voice").addEventListener("click", async () => {
+  const home = activeHome;
+  const msg = $("voice-state");
+  if (home?.storageMode !== "encrypted-local") {
+    msg.textContent = "Wake an encrypted home first. Session mode does not cache files.";
+    return;
+  }
+  const metadata = $("brain-manifest").files[0];
+  const input = $("brain-file").files[0];
+  const expectedFileSha256 = $("brain-pin").value.trim().toLowerCase();
+  if (!metadata || metadata.size > 1048576 || !/^[a-f0-9]{64}$/.test(expectedFileSha256)) {
+    msg.textContent = "Choose a manifest and enter the trusted 64-digit hash.";
+    return;
+  }
+  $("load-voice").disabled = true;
+  let backend;
+  try {
+    msg.textContent = "Checking the local model…";
+    const manifest = JSON.parse(await metadata.text());
+    const verified = await obtainVerifiedWeights({
+      manifest, expectedFileSha256, url: "/local-weights/" + encodeURIComponent(manifest.file),
+      fetchImpl: async () => {
+        if (!input) throw new Error("NO_CACHE");
+        return new Response(input);
+      },
+    });
+    if (home !== activeHome) return;
+    await home.brain.status();
+    msg.textContent = "Loading the verified model…";
+    backend = await createWllamaFloorBackend({ manifest, file: verified.file, nThreads: 1, nGpuLayers: 0 });
+    if (home !== activeHome) return;
+    await home.brain.close();
+    await home.brain.attach(backend);
+    backend = null;
+    msg.textContent = manifest.file + " · verified, local, voice only";
+  } catch (e) {
+    if (home === activeHome) msg.textContent = e.message === "NO_CACHE" ? "Choose the GGUF file first." :
+      "Could not load. Check the file, hash, free storage and WASM build.";
+  } finally {
+    if (backend) await backend.close();
+    $("load-voice").disabled = false;
+  }
+});
+$("learn-weight").addEventListener("input", () => { $("weight-value").textContent = $("learn-weight").value; });
+$("learn-question").addEventListener("input", () => setPrediction(null));
+for (const id of ["learn-answer", "learn-question", "lesson-source"]) {
+  $(id).addEventListener("input", () => { $("lesson-rights").checked = false; });
+}
+for (const id of ["ask-local", "rate-good", "rate-bad", "correct-local", "focus-local", "practice-local", "undo-focus", "save-lesson"]) {
+  $(id).addEventListener("click", async () => {
+    const home = activeHome;
+    if (!home) return;
+    const brain = home.brain.newborn;
+    const field = $("learn-field").value.trim() || undefined;
+    const prompt = $("learn-question").value.trim() || $("learn-question").placeholder;
+    const answer = $("learn-answer").value;
+    const sourceId = lastPrediction;
+    setPrediction(null);
+    let message, prediction = null;
+    try {
+      if (id === "ask-local") {
+        const out = await brain.think({ prompt });
+        if (["recall", "student"].includes(out.tier)) prediction = out.entry.entryId;
+        message = out.answer + "\n\n" + out.tier + " · " + out.entry.entryId;
+      } else if (id === "rate-good" || id === "rate-bad") {
+        await brain.feedback({ sourceId, useful: id === "rate-good" });
+        message = id === "rate-good" ? "Reinforced." : "I withdrew that answer. Please add a correction.";
+      } else if (id === "correct-local" || id === "save-lesson") {
+        if (!$("learn-question").value.trim()) throw new Error("NEWBORN_ENTER_A_QUESTION");
+        if (id === "correct-local") await brain.correct({ prompt, answer, field, sourceId });
+        else await brain.teach({ prompt, answer, field, teacher: $("lesson-source").value, trainingRights: $("lesson-rights").checked });
+        message = "Saved locally. Try asking the question in different words.";
+      } else {
+        const result = id === "focus-local" ? await brain.focus({ field, weight: Number($("learn-weight").value) })
+          : id === "practice-local" ? await brain.practice() : await brain.rollback();
+        message = "Current specialty: " + result.field + ". " + result.parameters + " trainable weights.";
+      }
+      if (activeHome !== home) return;
+      $("lesson-rights").checked = false;
+      $("learn-output").textContent = message;
+      setPrediction(prediction);
+      await refreshLearning(home);
+    } catch (e) { if (activeHome === home) showLearningError(e); }
+  });
 }
 
 async function runBrowse(pathOrUrl) {

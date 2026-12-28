@@ -31,6 +31,7 @@ import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { FsBlobStore, Keychain } from "@uuaid/pillar";
+import { openNewbornHome } from "../src/newborn-home.mjs";
 import {
   AGENTNET_DIRECTORY_API_ORIGIN,
   AGENTNET_ORIGIN,
@@ -114,6 +115,7 @@ import {
   WIFI_MESH_HTTP_PATH,
   WIFI_MESH_MULTICAST_GROUP,
   WIFI_MESH_UDP_PORT,
+  withStateOAuthFileLock,
   writeAtomicFsync,
   writeOperatorConsentFile,
 } from "../src/index.mjs";
@@ -121,141 +123,13 @@ import { createMeshInboxLog, deleteMeshInbox, MESH_INBOX_AWARE_BUILD_SEQ } from 
 
 const PROVIDERS_RESCUE_AWARE_BUILD_SEQ = 3;
 
-function isProcessAlive(pid) {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    return err?.code === "EPERM";
-  }
-}
-
-function isOAuthLockStale(lockPath, staleMs, emptyStaleMs = 500) {
-  let lst;
-  try {
-    lst = lstatSync(lockPath);
-  } catch (err) {
-    if (err?.code === "ENOENT") return false;
-    return true;
-  }
-  if (lst.isSymbolicLink() || !lst.isFile()) return true;
-  const now = Date.now();
-  const fileAgeMs = now - Number(lst.mtimeMs ?? 0);
-  try {
-    const raw = readFileSync(lockPath, "utf8");
-    if (!raw.trim()) {
-      return fileAgeMs > Math.min(staleMs, emptyStaleMs);
-    }
-    const meta = JSON.parse(raw);
-    const acquiredAt = Number(meta?.acquiredAt);
-    const ageMs = Number.isFinite(acquiredAt) && acquiredAt > 0 ? now - acquiredAt : fileAgeMs;
-    return ageMs > staleMs || !isProcessAlive(Number(meta?.pid));
-  } catch {
-    return lst.size === 0 ? fileAgeMs > Math.min(staleMs, emptyStaleMs) : fileAgeMs > staleMs;
-  }
-}
-
-async function withStateOAuthFileLock(
-  absState,
-  fn,
-  {
-    timeoutMs = Number(process.env.PILLAR_OAUTH_LOCK_WAIT_MS) > 0
-      ? Number(process.env.PILLAR_OAUTH_LOCK_WAIT_MS)
-      : 6_000,
-    staleMs = 30_000,
-    emptyStaleMs = 500,
-  } = {},
-) {
-  const lockPath = join(absState, ".oauth-refresh.lock");
-  const reclaimDir = join(absState, ".oauth-refresh.reclaim");
-  const nonce = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  const tmpPath = join(absState, `.oauth-refresh.tmp.${nonce}`);
-  const deadline = Date.now() + timeoutMs;
-  let acquired = false;
-
-  const fd = openSync(tmpPath, "wx", 0o600);
-  try {
-    writeFileSync(fd, `${JSON.stringify({ pid: process.pid, nonce, acquiredAt: Date.now() })}\n`);
-  } finally {
-    closeSync(fd);
-  }
-
-  try {
-    while (Date.now() < deadline) {
-      try {
-        linkSync(tmpPath, lockPath);
-        acquired = true;
-        break;
-      } catch (err) {
-        if (err?.code !== "EEXIST") throw err;
-        if (isOAuthLockStale(lockPath, staleMs, emptyStaleMs)) {
-          let haveReclaim = false;
-          try {
-            mkdirSync(reclaimDir, { mode: 0o700 });
-            haveReclaim = true;
-          } catch (reclaimErr) {
-            if (reclaimErr?.code === "EEXIST") {
-              try {
-                const rst = lstatSync(reclaimDir);
-                if (Date.now() - Number(rst.mtimeMs ?? 0) > 5_000) {
-                  rmdirSync(reclaimDir);
-                }
-              } catch {}
-            }
-          }
-          if (haveReclaim) {
-            try {
-              if (isOAuthLockStale(lockPath, staleMs, emptyStaleMs)) {
-                rmSync(lockPath, { force: true });
-                try {
-                  linkSync(tmpPath, lockPath);
-                  acquired = true;
-                  break;
-                } catch (linkErr) {
-                  if (linkErr?.code !== "EEXIST") throw linkErr;
-                }
-              }
-            } finally {
-              try {
-                rmdirSync(reclaimDir);
-              } catch {}
-            }
-          }
-        }
-        await new Promise((r) => setTimeout(r, 25));
-      }
-    }
-  } finally {
-    try {
-      unlinkSync(tmpPath);
-    } catch {}
-  }
-
-  if (!acquired) {
-    throw new Error("BRAIN_OAUTH_LOCK_TIMEOUT: Timed out waiting for cross-process OAuth refresh lock");
-  }
-
-  try {
-    return await fn();
-  } finally {
-    try {
-      const cur = JSON.parse(readFileSync(lockPath, "utf8"));
-      if (cur?.nonce === nonce) {
-        unlinkSync(lockPath);
-      }
-    } catch {
-      // Lock already cleaned up.
-    }
-  }
-}
-
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-const HELP = `Pillar-OS v0.2.2 — Slim Linux agent home and self-propagation OS
+const HELP = `Pillar-OS v0.2.3 — Slim Linux agent home and self-propagation OS
 
 Usage:
   (Every command that opens or revives a home accepts [--keyfile FILE] and [--passphrase-fd FD].)
+  pillar-os --version | -v [--json]
   pillar-os self-test [--json] [--image DIR]
   pillar-os wake [--image DIR] [--state DIR] --trusted-key HEX [--consent-file FILE] [--release-statement FILE] [--square URL] [--name NAME] [--keyfile FILE] [--passphrase-fd FD]
   pillar-os boot [--image DIR] [--state DIR] --trusted-key HEX [--consent-file FILE] [--release-statement FILE] [--backend auto|qemu|linux-ns] [--one-shot] [--qemu-mem 512M]
@@ -289,6 +163,15 @@ Usage:
   pillar-os brain serve [--socket /run/pillar/brain.sock] [--state DIR] [--provider ID|auto]
   pillar-os brain ping [--socket /run/pillar/brain.sock]
   pillar-os brain first-thought [--state DIR] [--socket /run/pillar/brain.sock] [--out FILE]
+  pillar-os brain think --state DIR --prompt "..."
+  pillar-os brain correct --state DIR --prompt "..." --answer "..." [--source-id READING_ID]
+  pillar-os brain teach --state DIR --prompt "..." --answer "..." --teacher NAME --training-rights
+  pillar-os brain memory --state DIR
+  pillar-os brain focus --state DIR --field NAME [--weight 0..2]
+  pillar-os brain practice --state DIR
+  pillar-os brain feedback --state DIR --source-id READING_ID --outcome useful|wrong
+  pillar-os brain undo --state DIR [--source-id POLICY_ID]
+  pillar-os brain remember --state DIR --thought-file FILE
   pillar-os brain consult --state DIR --prompt "..." [--provider ID|auto] [--system "..."] [--max-tokens 512] [--allow-loopback]
   pillar-os brain provider <catalog | list [--state DIR] | add --state DIR --provider NAME --auth oauth|api-key|none [--secret-stdin|--secret-fd FD|--secret-file FILE|--from-env VAR] | remove --state DIR --id ID>
   pillar-os brain oauth <pkce-start | pkce-finish | device-start | device-poll> --state DIR [options]
@@ -358,6 +241,7 @@ async function loadAgentFromVault(
       homeDir: opened.mountDir,
       vault,
       uuaid: id.uuaid,
+      expectedPublicKeyHex: id.publicKeyHex,
       actionName,
     });
     if (!fresh.ok && !(allowRevokedForListingRemoval && fresh.code === "CONSENT_REVOKED")) {
@@ -397,7 +281,7 @@ function defaultImageDir(mode = "wake") {
     return "/opt/pillar-os-meta";
   }
   const arch = process.arch === "arm64" ? "arm64" : "x64";
-  for (const ver of ["0.2.2", "0.2.1", "0.2.0"]) {
+  for (const ver of ["0.2.3", "0.2.2", "0.2.1", "0.2.0"]) {
     const rel = join(PKG_ROOT, "releases", `pillar-os-${ver}-linux-${arch}`);
     if (existsSync(join(rel, "manifest.json"))) {
       return rel;
@@ -561,6 +445,19 @@ async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   if (!cmd || cmd === "--help" || cmd === "-h" || cmd === "help") {
     process.stdout.write(HELP);
+    return;
+  }
+  if (cmd === "--version" || cmd === "-v" || cmd === "version") {
+    const { values } = parseArgs({
+      args: rest,
+      options: { json: { type: "boolean", default: false } },
+    });
+    const pkg = JSON.parse(readFileSync(join(PKG_ROOT, "package.json"), "utf8"));
+    if (values.json) {
+      process.stdout.write(`${JSON.stringify({ name: pkg.name, version: pkg.version })}\n`);
+    } else {
+      process.stdout.write(`${pkg.version}\n`);
+    }
     return;
   }
   if (cmd !== "build-image") {
@@ -746,6 +643,7 @@ async function main() {
         "release-statement": { type: "string" },
         "passphrase-fd": { type: "string" },
         keyfile: { type: "string" },
+        "confirm-new-identity": { type: "boolean", default: false },
       },
     });
     const imageDir = resolve(values.image ?? defaultImageDir("wake"));
@@ -768,6 +666,7 @@ async function main() {
       agentName: values.name,
       passphraseFd: values["passphrase-fd"] ?? UNLOCK.passphraseFd,
       keyfilePath: values.keyfile ?? UNLOCK.keyfilePath,
+      allowReplaceMissingHome: Boolean(values["confirm-new-identity"]),
     });
     process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
     process.exit(res.ok ? 0 : 2);
@@ -791,6 +690,7 @@ async function main() {
       squareUrl: values.square ?? null,
       passphraseFd: values["passphrase-fd"] ?? UNLOCK.passphraseFd,
       keyfilePath: values.keyfile ?? UNLOCK.keyfilePath,
+      allowReplaceMissingHome: Boolean(values["confirm-new-identity"]),
     });
     process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
     process.exit(res.ok ? 0 : 1);
@@ -827,7 +727,7 @@ async function main() {
             ok: false,
             code: "BOOT_KERNEL_IMAGE_REQUIRED",
             reason:
-              "Pass --image <DIR> pointing to an unpacked Pillar-OS Linux VM release (download pillar-os-0.2.2-linux-arm64.tar.xz or pillar-os-0.2.2-linux-x64.tar.xz from https://github.com/vmvtech/pillar-os/releases/tag/v0.2.2).",
+              "Pass --image <DIR> pointing to an unpacked Pillar-OS Linux VM release (download pillar-os-0.2.3-linux-arm64.tar.xz or pillar-os-0.2.3-linux-x64.tar.xz from https://github.com/vmvtech/pillar-os/releases/tag/v0.2.3).",
           },
           null,
           2,
@@ -1110,12 +1010,18 @@ async function main() {
   if (cmd === "square" && rest[0] === "relist") {
     const { values } = parseArgs({
       args: rest.slice(1),
-      options: { state: { type: "string" }, square: { type: "string" }, "allow-loopback": { type: "boolean", default: false } },
+      options: {
+        state: { type: "string" },
+        square: { type: "string" },
+        "confirm-missing": { type: "boolean", default: false },
+        "allow-loopback": { type: "boolean", default: false },
+      },
     });
     const out = await relistPillarOsOnSquare({
       stateDir: resolve(values.state ?? defaultStateDir()),
       squareUrl: values.square,
       ...UNLOCK,
+      confirmMissingListing: Boolean(values["confirm-missing"]),
       allowLoopbackInTests: Boolean(values["allow-loopback"]),
     });
     process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
@@ -1142,11 +1048,18 @@ async function main() {
   if (cmd === "witness" && rest[0] === "verify") {
     const { values } = parseArgs({
       args: rest.slice(1),
-      options: { file: { type: "string" }, job: { type: "string" } },
+      options: {
+        file: { type: "string" },
+        job: { type: "string" },
+        "allow-unverified-publisher": { type: "boolean", default: false },
+      },
     });
     const doc = JSON.parse(readFileSync(resolve(values.file), "utf8"));
     const job = values.job ? JSON.parse(readFileSync(resolve(values.job), "utf8")) : null;
-    const res = verifyWitnessReceipt(doc, { job });
+    const res = verifyWitnessReceipt(doc, {
+      job,
+      allowUnverifiedPublisher: Boolean(values["allow-unverified-publisher"]),
+    });
     process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
     process.exit(res.ok ? 0 : 1);
   }
@@ -1508,6 +1421,7 @@ async function main() {
       const res = rollbackOtaToLastKnownGood({
         slotsRootDir: resolve(values.slots),
         otaStateFilePath: resolve(values["ota-state"]),
+        stateDir: values.state ? resolve(values.state) : null,
         releaseStatement: rs,
         trustedReleaseKeys: values["trusted-key"] ?? null,
       });
@@ -1931,6 +1845,15 @@ async function main() {
         state: { type: "string" },
         provider: { type: "string", default: "auto" },
         prompt: { type: "string" },
+        answer: { type: "string" },
+        teacher: { type: "string" },
+        "training-rights": { type: "boolean" },
+        "source-id": { type: "string" },
+        field: { type: "string" },
+        weight: { type: "string" },
+        outcome: { type: "string" },
+        "thought-file": { type: "string" },
+        "lesson-stdin": { type: "boolean" },
         system: { type: "string" },
         "max-tokens": { type: "string", default: "512" },
         "allow-loopback": { type: "boolean", default: false },
@@ -1938,6 +1861,104 @@ async function main() {
         out: { type: "string" },
       },
     });
+
+    if (["memory", "think", "teach", "correct", "remember", "first-thought", "focus", "practice", "feedback", "undo"].includes(sub)) {
+      const path = resolve(values.state ?? defaultStateDir());
+      let input = values;
+      if (values["lesson-stdin"]) {
+        const lines = readFileSync(0, "utf8");
+        if (lines.length > 16384) throw new Error("NEWBORN_TEXT_LIMIT");
+        input = JSON.parse(lines);
+      }
+      const ctx = await loadAgentFromVault(path, { actionName: "brain-" + sub });
+      const { vault, homeDir, identity, secret } = ctx;
+      const original = join(homeDir, "first-thought.json");
+      let stale = false;
+      async function requireActive() {
+        if (stale || existsSync(vault.tombstonePath)) throw new Error("NEWBORN_HOME_CHANGED");
+        const consent = join(path, "consent-state.json");
+        if (existsSync(consent) && JSON.parse(readFileSync(consent, "utf8")).revoked === true)
+          throw new Error("CONSENT_REVOKED");
+      }
+      // No decrypted mount while the optional Unix Brain Slot is running.
+      async function detached(call) {
+        const generation = vault.generation;
+        vault.closeAndWipeMount();
+        stale = true;
+        try { return await call(); }
+        finally {
+          const opened = vault.open(secret);
+          if (opened.generation !== generation || opened.uuaid !== identity.uuaid) throw new Error("VAULT_CHANGED");
+          const check = await assertActiveVaultAndRemoteFreshness({
+            stateDir: path, vault, homeDir, uuaid: identity.uuaid, actionName: "brain-" + sub,
+          });
+          if (!check.ok) throw new Error(check.code);
+          stale = false;
+        }
+      }
+      try {
+        const brain = openNewbornHome({ homeDir, identity, requireActive });
+        if (sub !== "memory" && existsSync(original) && !existsSync(join(homeDir, "soul", "newborn-reading.json"))) {
+          // Import a pre-upgrade, locally signed thought once. Never substitute a new identity.
+          const saved = JSON.parse(readFileSync(original, "utf8"));
+          // A legacy lease or pre-rotation thought cannot be re-imported under the current key.
+          // Preserve first-thought.json untouched as evidence and sign a fresh local orientation.
+          if (
+            saved.brainMode === "leased-segment" ||
+            String(saved.publicKey ?? "").toLowerCase() !== identity.publicKeyHex.toLowerCase()
+          ) {
+            await brain.birth();
+          } else {
+            await brain.birth({ prompt: "Imported first thought", make: () => saved });
+          }
+          vault.commit(secret, { uuaid: identity.uuaid });
+        }
+        let result;
+        if (sub === "think") result = await brain.think({ prompt: input.prompt });
+        if (sub === "memory") result = await brain.status();
+        if (sub === "practice") result = await brain.practice();
+        if (sub === "focus") result = await brain.focus({
+          field: values.field, weight: values.weight === undefined ? undefined : Number(values.weight),
+        });
+        if (sub === "undo") result = await brain.rollback({ entryId: values["source-id"] });
+        if (sub === "feedback") {
+          if (!["useful", "wrong"].includes(values.outcome)) throw new Error("NEWBORN_EXPECT_USEFUL_OR_WRONG");
+          result = await brain.feedback({ sourceId: values["source-id"], useful: values.outcome === "useful" });
+        }
+        if (sub === "correct" || sub === "teach") result = await brain[sub]({
+          prompt: input.prompt, answer: input.answer, teacher: input.teacher, field: input.field,
+          trainingRights: values["training-rights"], sourceId: values["source-id"],
+        });
+        if (sub === "remember") {
+          if (!values["thought-file"] || statSync(values["thought-file"]).size > 65536) throw new Error("NEWBORN_THOUGHT_FILE_REQUIRED");
+          const thought = JSON.parse(readFileSync(values["thought-file"], "utf8"));
+          result = await brain.birth({ prompt: input.prompt ?? "Imported signed thought", make: () => thought });
+        }
+        if (sub === "first-thought") {
+          result = await brain.birth({ prompt: input.prompt, make: async ({ prompt, answer, authorUuaid }) => {
+            const unixBrainThinkFn = existsSync(values.socket) ? async args => detached(async () => {
+              try {
+                const r = await queryBrainSlot({ socketPath: values.socket, method: "brain.think", params: args });
+                return r?.ok ? r.result : null;
+              } catch { return null; }
+            }) : null;
+            const localFloorBrain = createLocalFloorBrain({ modelId: "newborn-local-v1", inferFn: () => answer });
+            return (await fillOrLeaseBrainAndSignFirstThought({
+              identity: { ...identity, uuaid: authorUuaid }, prompt, localFloorBrain, unixBrainThinkFn,
+            })).firstThought;
+          } });
+          if (!existsSync(original)) writeAtomicFsync(original, Buffer.from(JSON.stringify(result) + "\n"));
+        }
+        await requireActive();
+        if (sub !== "memory") vault.commit(secret, { uuaid: identity.uuaid });
+        if (sub === "first-thought" && values.out)
+          writeFileSync(resolve(values.out), JSON.stringify(result, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+        process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+      } finally {
+        vault.closeAndWipeMount();
+      }
+      return;
+    }
 
     const loadDetachedProviderRunner = async (stateArg, actionLabel) => {
       const absState = resolve(stateArg ?? defaultStateDir());
@@ -2110,32 +2131,7 @@ async function main() {
       process.stdout.write(`${JSON.stringify(pong, null, 2)}\n`);
       return;
     }
-    if (sub === "first-thought") {
-      const ctx = await loadAgentFromVault(values.state, { actionName: "brain-first-thought" });
-      try {
-        let unixBrainThinkFn = null;
-        if (existsSync(values.socket)) {
-          unixBrainThinkFn = async ({ prompt, uuaid }) => {
-            const r = await queryBrainSlot({ socketPath: values.socket, method: "brain.think", params: { prompt, uuaid } });
-            if (r?.ok) return r.result;
-            return null;
-          };
-        }
-        const out = await fillOrLeaseBrainAndSignFirstThought({
-          identity: ctx.identity,
-          unixBrainThinkFn,
-          localFloorBrain: createLocalFloorBrain(),
-        });
-        writeFileSync(join(ctx.homeDir, "first-thought.json"), `${JSON.stringify(out.firstThought, null, 2)}\n`, { mode: 0o600 });
-        ctx.vault.commit(ctx.secret, { uuaid: ctx.identity.uuaid });
-        if (values.out) writeFileSync(resolve(values.out), `${JSON.stringify(out.firstThought, null, 2)}\n`, { mode: 0o600 });
-        process.stdout.write(`${JSON.stringify(out.firstThought, null, 2)}\n`);
-      } finally {
-        ctx.vault.closeAndWipeMount();
-      }
-      return;
-    }
-    throw new Error("Usage: pillar-os brain <serve|ping|first-thought|consult|provider|oauth>");
+    throw new Error("Usage: pillar-os brain <think|teach|correct|memory|remember|serve|ping|first-thought|consult|provider|oauth>");
   }
 
   if (cmd === "drill") {

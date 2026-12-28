@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * match-signed-release.mjs — Verify that an in-place release-signed Pillar-OS 0.2.2
+ * match-signed-release.mjs — Verify that an in-place release-signed Pillar-OS 0.2.3
  * bundle matches the exact reviewed inner binaries and package tree, differing ONLY
  * in outer Ed25519 release signatures (`manifest.json` + `release-statement.json`).
  *
@@ -17,13 +17,16 @@ import { gunzipSync } from "node:zlib";
 import { isStrictEd25519PublicKey, sha256Hex } from "../src/crypto.mjs";
 import { verifySelfManifest } from "../src/manifest.mjs";
 
-export const TEST_SIGNER_PUBKEY = "bd5b55084499aaeee99c3cb34cb344a3960614655f46ddd494da9cbd7e1672c2";
+export const TEST_SIGNER_PUBKEY = "e1f6fdf7ee32a1b359ed659ae966da7fa08ba27e0ab0945697c270f356250736";
 export const KNOWN_TEST_SIGNER_PUBKEYS = Object.freeze([
   "d88834f1f86cd6905fd462117d92c32e3961b99f004387efd6bcf604dcf380d3",
   "0a5bad91498bd4569b9665c003f745e73c6737238d8f267ec1e8674225e16286",
   "eb725e9b75e16ba021a6517028f31cfb47222fda8707f5e81f91ee56d658fa25",
   "84696c29d347882510472d5d1857f77bf5ce603143a134fb5ae8d71f7196170e",
   "a8cb51bd3d3d95e7f64ac6aaa87a98e72fcc726594c6b726be3d9b9696c50da9",
+  "bd5b55084499aaeee99c3cb34cb344a3960614655f46ddd494da9cbd7e1672c2",
+  "d381e207d95e94176bb059fe621aa6c8d24440e885eefcd723a70fa77bbb48f6",
+  "8f6718efa338a7a7afc55050a917a58afbfb4af2662c33e963e604373ca7a696",
   TEST_SIGNER_PUBKEY,
   "d24c3169754378e3f194f62705ccc309a219b3fc5c7fc22842e2d3e68b0ae45d",
   "637e7bd05212db5222ec497d9f07619a5d3df1cf9078bf06c08a94a017b3773c",
@@ -37,10 +40,10 @@ export const KNOWN_TEST_SIGNER_PUBKEYS = Object.freeze([
 ]);
 
 export const PINNED_REVIEWED_ARCHIVES = {
-  "pillar-os-0.2.2-linux-arm64.tar.xz": {
-    "archiveSha256": "1dd920a24f17af4f802eadf3c13281a4052fa43abbee50f7ed536efc9fa70263",
-    "imageSha256": "b93e54f5cf37cdd919fbc01401173f10619cd8d82cae9912cd2c68fc8f280d15",
-    "rootfsContentsSha256": "9ec82314ae3d9176f09d43c7376b8dc4f1f100cd7b196dd105bdad34912d2240",
+  "pillar-os-0.2.3-linux-arm64.tar.xz": {
+    "archiveSha256": "0916f0c59ed9d498297c9e4267ff46eb23352a8a110c0601fbf9c7c5d128c728",
+    "imageSha256": "a1212b7fafebdebc9f2339c5d75a9e4c4f66dc2a3f32ef63c09d260a6cda4c2a",
+    "rootfsContentsSha256": "5f222718f9bfc171da6ec22e8dcf71c316c2115e91024829951379001432183b",
     "kernelCmdline": "console=ttyAMA0 rdinit=/init panic=-1 quiet",
     "regularFileCount": 5,
     "binaries": {
@@ -49,19 +52,19 @@ export const PINNED_REVIEWED_ARCHIVES = {
         "size": 11092480
       },
       "boot/initramfs.cpio.xz": {
-        "sha256": "0a9a94d4bdbeac6411ec2e9603f9359c930ab3581c8fb1a4a29d68aaa4434dd2",
-        "size": 1934172
+        "sha256": "6dd17221fc89a26afa488e809d07b54a4127773b296203da2cda386830eb1a7c",
+        "size": 1934100
       },
       "rootfs.squashfs": {
-        "sha256": "a02cff1d0e69cadf939157784b09e6e48d59e3e863bdf29be7ee5cdb2ae23460",
-        "size": 24313856
+        "sha256": "9e54adf3c30244f1e4d247c379908940a9641431b4906a72816cba64774aa93b",
+        "size": 25010176
       }
     }
   },
-  "pillar-os-0.2.2-linux-x64.tar.xz": {
-    "archiveSha256": "07ccdfba36b7bfb999dcd619687771f9627fb3a98c4bc0a5fbb572349cd1eb33",
-    "imageSha256": "c4f2b5bf581de71faa4d38a4d2960c0c884e9500cd6e17bff993ad6553f5afba",
-    "rootfsContentsSha256": "85d73ea53cdd788de1cf60e21b126acd38001f008a92fc23d3b15371a78e43e1",
+  "pillar-os-0.2.3-linux-x64.tar.xz": {
+    "archiveSha256": "3ee5ccc575300ce3463cd80854f40cb58c0885410544e76026b7b9a7e2c9e01b",
+    "imageSha256": "d25115f04f7aa031c122377a787de6c807e8c61981a2995b7b0d85839380af35",
+    "rootfsContentsSha256": "9cb03373501b26cd0e6fe8a3c7b9f9c0fc058f62ac0e895df09fdcfc446aacc5",
     "kernelCmdline": "console=ttyS0 rdinit=/init panic=-1 quiet",
     "regularFileCount": 5,
     "binaries": {
@@ -70,23 +73,23 @@ export const PINNED_REVIEWED_ARCHIVES = {
         "size": 13533696
       },
       "boot/initramfs.cpio.xz": {
-        "sha256": "6c5d8471108e85085f07a9e115d010180e73b53894bf2637d78d555a7a6dcb80",
-        "size": 2155784
+        "sha256": "d5d24b4667a75bc813d1aeec8d566e33cab5ed597a4914effd4b49223c89322c",
+        "size": 2157164
       },
       "rootfs.squashfs": {
-        "sha256": "38ff67fd32965d2dc83b14eb0c42ccdc4dfe6a27a3fe57ac0145b0787d53b553",
-        "size": 25501696
+        "sha256": "62841fc66f9616df24ef8cbde5ec1dfd642e878616d2271ff064cbf57f17e41c",
+        "size": 26218496
       }
     }
   },
-  "uuaid-pillar-os-0.2.2.tgz": {
-    "archiveSha256": "a87ded86090bdc1505b472f27976b61ce2ea400fc21bf3c92af0671c9f30ec2e",
-    "imageSha256": "29f15d0c713748322d71b05d02c0823b0cea80c31d0bb5764673b825d6223985",
-    "regularFileCount": 98,
-    "nonSignatureTreeSha256": "ec5fe95110188473433e34637fb29ae6430f086c50cf5b0e1e6443ee64684a2b",
+  "uuaid-pillar-os-0.2.3.tgz": {
+    "archiveSha256": "5d73b3c8abfb6eb39351e8001824a06810a15fa889e9eca9f63e92436d63fa0b",
+    "imageSha256": "f3793918cf17914125de026444ab9342e7521157a583a103f4709967e26bee05",
+    "regularFileCount": 101,
+    "nonSignatureTreeSha256": "227ec2637ca4c57806b0ec6d9f5cbf3b7cfb06afeb5ef7ae633740e94d32555f",
     "binaries": {
       "rootfs-marker": {
-        "sha256": "d24713d0e6573d5abd2868f586f39becf83a171e5334d5ae280138d0fb7e8dcf",
+        "sha256": "32e57731fb6b9350a297da6732166d66c6f96f8f6795768d0de7de53bab2530f",
         "size": 32
       }
     }
@@ -295,8 +298,8 @@ async function checkSignedBundleDir(label, reviewedSubDir, signedSubDir, ownerKe
   if (sm.ephemeralTestSigner !== false) {
     errors.push(`${label}: still marked ephemeralTestSigner`);
   }
-  if (sm.buildSeq !== 4 || ss.minPermittedBuildSeq !== 1 || JSON.stringify(ss.revokedBuildSeqs) !== "[]") {
-    errors.push(`${label}: unexpected buildSeq (expected 4) or release floor fields (expected minPermittedBuildSeq 1)`);
+  if (sm.buildSeq !== 5 || ss.minPermittedBuildSeq !== 1 || JSON.stringify(ss.revokedBuildSeqs) !== "[]") {
+    errors.push(`${label}: unexpected buildSeq (expected 5) or release floor fields (expected minPermittedBuildSeq 1)`);
   }
   if (sm.imageSha256 !== pin.imageSha256) {
     errors.push(`${label}: imageSha256 mismatch (${sm.imageSha256} !== ${pin.imageSha256})`);

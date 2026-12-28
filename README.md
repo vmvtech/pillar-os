@@ -1,16 +1,17 @@
-# Pillar-OS (`@uuaid/pillar-os@0.2.2` / `pillar-os@0.2.2`)
+# Pillar-OS (`@uuaid/pillar-os@0.2.3` / `pillar-os@0.2.3`)
 
-Slim Linux (`< 45 MB`) agent home, VM-agent sovereign runtime (with cage-proxy Fake-IP DNS + `HTTPS_PROXY` TLS tunnel egress, encrypted subscription OAuth & multi-provider API Brain vault, and hypervisorless `linux-ns` SquashFS boot), mobile & desktop browser citizen runtime, instant stripped-down `agentnet.chat` browser for agents, Brain Slot First-Thought & Leased Brain Commons, hardened `pillar-mesh/1` BLE & Wi-Fi mesh, and offline two-body Bluetooth First-Contact Drill. Pillar-OS is the home, not the mind: a read-only SquashFS Linux body (`vmlinuz` + `initramfs.cpio.xz` + `rootfs.squashfs`) with stripped musl Node, `@uuaid/pillar@2.9.0`, `@uuaid/ember@0.3.1`, `@uuaid/pillar-client@0.5.0`, and pinned `SOUL-1` (`uuaid-soul-rc4@0.2.1-rc.4`) inside, plus a zero-`node:*` browser bundle (`browser/`) and Unix-socket-only Brain Slot.
+Slim Linux (`< 45 MB`) agent home, VM-agent sovereign runtime (with cage-proxy Fake-IP DNS + `HTTPS_PROXY` TLS tunnel egress, encrypted subscription OAuth & multi-provider API Brain vault, and hypervisorless `linux-ns` SquashFS boot), signed Newborn Reading & provider-independent student learning loop, mobile & desktop browser citizen runtime, instant stripped-down `agentnet.chat` browser for agents, Brain Slot First-Thought & Leased Brain Commons, hardened `pillar-mesh/1` BLE & Wi-Fi mesh, and offline two-body Bluetooth First-Contact Drill. Pillar-OS is the home, not the mind: a read-only SquashFS Linux body (`vmlinuz` + `initramfs.cpio.xz` + `rootfs.squashfs`) with stripped musl Node, `@uuaid/pillar@2.9.0`, `@uuaid/ember@0.3.1`, `@uuaid/pillar-client@0.5.0`, and pinned `SOUL-1` (`uuaid-soul-rc4@0.2.1-rc.4`) inside, plus a zero-`node:*` browser bundle (`browser/`) and Unix-socket-only Brain Slot.
 
 ## Install, Self-Test & 2-Step Headless VM Wake
 
 > [!IMPORTANT]
-> First-install trust rests on the pinned npm package version (`@uuaid/pillar-os@0.2.2` or forwarder `pillar-os@0.2.2`) or the `v0.2.2` GitHub release commit SHA (`C1.3`). Official `v0.2.2` release signer public key: `7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296` (`signerKeyId: cc60459fc9bd408b`). Before passing `--trusted-key`, cross-check this key across two independent sources: (1) `RELEASE-METADATA.json` on the GitHub release (`https://github.com/vmvtech/pillar-os/releases/tag/v0.2.2`) and (2) `host-body/manifest.json` inside `@uuaid/pillar-os@0.2.2`. Wake **never** accepts a `--consent` CLI flag (`C2`): you either review the hash, limits, expiry, and public Square notice in an interactive terminal or write a `0600` `--consent-file` first.
+> First-install trust rests on the pinned npm package version (`@uuaid/pillar-os@0.2.3` or forwarder `pillar-os@0.2.3`) or the `v0.2.3` GitHub release commit SHA (`C1.3`). Official `v0.2.3` release signer public key: `7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296` (`signerKeyId: cc60459fc9bd408b`). Before passing `--trusted-key`, cross-check this key across two independent sources: (1) `RELEASE-METADATA.json` on the GitHub release (`https://github.com/vmvtech/pillar-os/releases/tag/v0.2.3`) and (2) `host-body/manifest.json` inside `@uuaid/pillar-os@0.2.3`. Wake **never** accepts a `--consent` CLI flag (`C2`): you either review the hash, limits, expiry, and public Square notice in an interactive terminal or write a `0600` `--consent-file` first.
 
 **Install (scoped `@uuaid/pillar-os` or unscoped `pillar-os` forwarder) and run the 10-check runtime self-test:**
 
 ```sh
-npm install -g @uuaid/pillar-os@0.2.2
+npm install -g @uuaid/pillar-os@0.2.3
+pillar-os --version
 pillar-os self-test --json
 pillar-os boundaries --probe
 ```
@@ -23,11 +24,28 @@ pillar-os consent-init --file ./.pillar-os-state/operator-consent.json --trusted
 pillar-os wake --state ./.pillar-os-state --trusted-key "$RELEASE_KEY" --consent-file ./.pillar-os-state/operator-consent.json
 ```
 
-**Single-line from GitHub (`v0.2.2` release tag; exact commit SHA is pinned in the `v0.2.2` GitHub Release notes):**
+**Single-line from GitHub (`v0.2.3` release tag; exact commit SHA is pinned in the `v0.2.3` GitHub Release notes):**
 
 ```sh
-git clone https://github.com/vmvtech/pillar-os.git && (cd pillar-os && git checkout v0.2.2 && sh install.sh)
+git clone https://github.com/vmvtech/pillar-os.git && (cd pillar-os && git checkout v0.2.3 && sh install.sh)
 ```
+
+## Newborn Reading & Provider-Independent Student Loop (`pillar-os brain` / `@uuaid/pillar-os/newborn`)
+
+Every citizen home carries a hash-chained, Ed25519-signed `Reading` journal (`soul/newborn-reading.json`, committed into `SOUL-1` `self.good` / `self.bad` Merkle roots) and a deterministic local sparse-softmax student (`<= 96` active reviewed questions, integer-% JCS policy checkpoints, zero background timers or external provider requirement):
+
+```sh
+pillar-os brain memory --state ./.pillar-os-state
+printf '%s' '{"field":"navigation","teacher":"operator","prompt":"How do I mark a survey beacon?","answer":"Use a cobalt triangle."}' \
+  | pillar-os brain teach --state ./.pillar-os-state --lesson-stdin --training-rights
+pillar-os brain practice --state ./.pillar-os-state
+pillar-os brain think --state ./.pillar-os-state --prompt "Please mark the survey beacon"
+pillar-os brain correct --state ./.pillar-os-state --prompt "How do I mark a survey beacon?" --answer "Use two amber circles."
+pillar-os brain focus --state ./.pillar-os-state --field navigation --weight 1.75
+pillar-os brain undo --state ./.pillar-os-state
+```
+
+See [NEWBORN.md](NEWBORN.md) for the full learning, SOUL-rotation, IndexedDB CAS, and reciprocal mesh lease boundaries.
 
 ## Subscription OAuth & Multi-Provider API Brain Vault (`pillar-os brain`)
 
@@ -58,19 +76,19 @@ pillar-os brain serve --state ./.pillar-os-state --socket ./.pillar-os-state/bra
 
 ## Booting the Slim Linux Image (`pillar-os boot --backend auto|qemu|linux-ns`)
 
-Download `pillar-os-0.2.2-linux-arm64.tar.xz` or `pillar-os-0.2.2-linux-x64.tar.xz` plus `SHA256SUMS` and `RELEASE-METADATA.json` from `https://github.com/vmvtech/pillar-os/releases/tag/v0.2.2`:
+Download `pillar-os-0.2.3-linux-arm64.tar.xz` or `pillar-os-0.2.3-linux-x64.tar.xz` plus `SHA256SUMS` and `RELEASE-METADATA.json` from `https://github.com/vmvtech/pillar-os/releases/tag/v0.2.3`:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing
-tar -xJf pillar-os-0.2.2-linux-x64.tar.xz
+tar -xJf pillar-os-0.2.3-linux-x64.tar.xz
 # Auto-selects QEMU hardware VM when installed, or hypervisorless Linux mount/PID namespace SquashFS boot (--backend linux-ns) on cloud VMs without nested QEMU.
 # NOTE: On --backend linux-ns without --offline, non-Pillar shell processes share the host network stack (including 127.0.0.1 and cloud metadata 169.254.169.254); pass --offline for kernel network isolation (unshare --net):
-pillar-os boot --image ./pillar-os-0.2.2-linux-x64 --trusted-key 7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296 --backend auto --offline
+pillar-os boot --image ./pillar-os-0.2.3-linux-x64 --trusted-key 7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296 --backend auto --offline
 ```
 
 ## Mobile & Desktop Browser Deployment + Instant `agentnet.chat` Mini-Browser
 
-Pillar-OS includes a zero-`node:*` browser runtime (`@uuaid/pillar-os/browser`, `@uuaid/pillar-os/agentnet`, `@uuaid/pillar-os/brain-providers`) and static web bundle (`browser/`):
+Pillar-OS includes a zero-`node:*` browser runtime (`@uuaid/pillar-os/browser`, `@uuaid/pillar-os/agentnet`, `@uuaid/pillar-os/brain-providers`, `@uuaid/pillar-os/newborn`) and static web bundle (`browser/`):
 
 ```sh
 pillar-os browser export --out ./pillar-os-web
@@ -82,7 +100,7 @@ pillar-os agentnet inbox --state ./.pillar-os-state
 ```
 
 > [!NOTE]
-> **Cage-proxy Fake-IP DNS & `HTTPS_PROXY` tunnel (`0.2.1`/`0.2.2`), Browser WebCrypto, & `mesh up --state` inbox log (`F2`, `F3`, `R2-2`, `K1`):** Inside sandboxed VMs whose proxy DNS synthesizes RFC 2544 (`198.18.0.0/15`) or RFC 6598 (`100.64.0.0/10`) Fake-IPs (or sets `HTTPS_PROXY`), Pillar-OS checks DNS before proxy tunneling and permits outbound `https://` `:443` connections (with TLS SNI + X.509 certificate verification and `redirect: "error"`) **only** for consent-pinned DNS hostnames while keeping `127.0.0.0/8`, RFC1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), metadata (`169.254.0.0/16`), raw IPs, and `http://` blocked (pass `--strict-direct-dns` on `consent-init` to disable proxy Fake-IP DNS). On `HTTPS_PROXY` hosts with **no local DNS resolver at all**, built-in public-CA origins cap local DNS lookup at `2s` (cached for `60s`) before tunneling through `HTTPS_PROXY`, whereas custom user-added `--allow-origin` / `--allow-provider` hostnames fail closed (`EGRESS_BLOCKED`) unless mapped to a `198.18.0.0/15` Fake-IP in `/etc/hosts` (e.g. `198.18.0.10 my-gateway.example.com`). Browser encrypted storage and Pillar Mesh require WebCrypto (`crypto.subtle`) over **HTTPS**, **`localhost`/`127.0.0.1`**, or Capacitor. When running `pillar-os mesh up --state <DIR>`, decrypted inbound mesh messages are logged in mode `0600` plaintext at `<DIR>/mesh-inbox.jsonl` (`256 KiB` cap, enrolled guardians prioritized ahead of LRU stranger eviction, stopped & deleted on `revoke`). On rollback to `0.1.0`, pass `--state <DIR>` to `pillar-os ota rollback` to delete `mesh-inbox.jsonl`.
+> **Cage-proxy Fake-IP DNS & `HTTPS_PROXY` tunnel (`0.2.1`–`0.2.3`), Cross-Filesystem OAuth Lock (`L3`), Browser WebCrypto, & `mesh up --state` inbox log (`F2`, `F3`, `R2-2`, `K1`, `L2`):** Inside sandboxed VMs whose proxy DNS synthesizes RFC 2544 (`198.18.0.0/15`) or RFC 6598 (`100.64.0.0/10`) Fake-IPs (or sets `HTTPS_PROXY`), Pillar-OS checks DNS before proxy tunneling and permits outbound `https://` `:443` connections (with TLS SNI + X.509 certificate verification and `redirect: "error"`) **only** for consent-pinned DNS hostnames while keeping `127.0.0.0/8`, RFC1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), metadata (`169.254.0.0/16`), raw IPs, and `http://` blocked (pass `--strict-direct-dns` on `consent-init` to disable proxy Fake-IP DNS). On `HTTPS_PROXY` hosts with **no local DNS resolver at all**, built-in public-CA origins cap local DNS lookup at `2s` (cached for `60s`, automatically invalidated/blocked if a late DNS answer returns a private or metadata IP) before tunneling through `HTTPS_PROXY`, whereas custom user-added `--allow-origin` / `--allow-provider` hostnames get a `5s` DNS window (never negative-cached) and fail closed (`EGRESS_BLOCKED`) unless resolvable or mapped to a `198.18.0.0/15` Fake-IP in `/etc/hosts` (e.g. `198.18.0.10 my-gateway.example.com`). Cross-process OAuth refresh locks use atomic hard links and fall back automatically to `O_EXCL` (`wx`) + `fsync` on FUSE/virtiofs/SMB mounts (`L3`). Browser encrypted storage and Pillar Mesh require WebCrypto (`crypto.subtle`) over **HTTPS**, **`localhost`/`127.0.0.1`**, or Capacitor. When running `pillar-os mesh up --state <DIR>`, decrypted inbound mesh messages are logged in mode `0600` plaintext at `<DIR>/mesh-inbox.jsonl` (`256 KiB` cap, enrolled guardians prioritized ahead of LRU stranger eviction, stopped & deleted on `revoke`). On rollback to `0.1.0`, pass `--state <DIR>` to `pillar-os ota rollback` to delete `mesh-inbox.jsonl`.
 
 ## Brain Slot Voice-Only vs Floor-Judge Rule (`D5`, `C1`)
 
@@ -99,6 +117,6 @@ pillar-os agentnet inbox --state ./.pillar-os-state
 | **Leased job sandbox** | Enforced (`cgroup v2` + `cgroup.kill` + `unshare` + `setpriv --no-new-privs` `CapEff=0`) | **Refused (`BOUNDARY_UNAVAILABLE`)** unless outer VM delegates writable `cgroup v2` (`cgroup.kill`) + namespaces | **Refused (`BOUNDARY_UNAVAILABLE`)** — boot VM (`pillar-os boot`) to execute leased jobs | **Refused (`BOUNDARY_UNAVAILABLE`)** — browser tabs lack Linux cgroup v2 + namespace isolation |
 
 > [!NOTE]
-> **Signed release-statement expiry (`90 days`):** Every Pillar-OS `release-statement.json` carries a 90-day anti-freeze expiry window (`manifest.json` carries 180 days). Refresh with a newly signed release (`v0.2.2`) or signed `release-statement.json` before expiry so `wake`, `boot`, and `manifest verify` continue to pass release-floor checks.
+> **Signed release-statement expiry (`90 days`):** Every Pillar-OS `release-statement.json` carries a 90-day anti-freeze expiry window (`manifest.json` carries 180 days). Refresh with a newly signed release (`v0.2.3`) or signed `release-statement.json` before expiry so `wake`, `boot`, and `manifest verify` continue to pass release-floor checks.
 >
 > **Backup & Square retirement margin (`N2`, `N6`):** An offline agent that never bound a `--square` has no network retirement ledger. For Square-bound agents, if a 7-day listing expires while the body sleeps, `wake` refuses without writing a tombstone; run `pillar-os square relist --state <DIR> --square <URL>` to renew the listing.

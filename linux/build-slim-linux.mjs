@@ -28,7 +28,7 @@ const { values } = parseArgs({
     arch: { type: "string", default: "arm64" },
     out: { type: "string", default: join(PKG_ROOT, "releases") },
     "release-seed-file": { type: "string" },
-    "build-seq": { type: "string", default: "4" },
+    "build-seq": { type: "string", default: "5" },
     "min-permitted-build-seq": { type: "string", default: "1" },
   },
 });
@@ -150,10 +150,10 @@ exec /usr/bin/node /opt/pillar-os/linux/vault-ab.mjs client-sync
 
     const containerScript = `
       set -eu
-      apk add --no-cache -q nodejs busybox-static util-linux-misc setpriv binutils xz squashfs-tools linux-virt ca-certificates cpio kmod >/dev/null
+      apk add --no-cache -q nodejs icu-data-en busybox-static util-linux-misc setpriv binutils xz squashfs-tools linux-virt ca-certificates cpio kmod >/dev/null
 
       mkdir -p /work/rootfs/bin /work/rootfs/sbin /work/rootfs/usr/bin /work/rootfs/usr/local/bin \
-               /work/rootfs/lib /work/rootfs/usr/lib /work/rootfs/etc/ssl/certs \
+               /work/rootfs/lib /work/rootfs/usr/lib /work/rootfs/usr/share/icu /work/rootfs/etc/ssl/certs \
                /work/rootfs/proc /work/rootfs/sys /work/rootfs/dev /work/rootfs/tmp /work/rootfs/run \
                /work/rootfs/opt/pillar-os /work/rootfs/opt/pillar-os-meta \
                /work/initramfs/bin /work/initramfs/sbin /work/initramfs/etc /work/initramfs/lib \
@@ -180,10 +180,11 @@ exec /usr/bin/node /opt/pillar-os/linux/vault-ab.mjs client-sync
         done
       done
       cp -L /lib/ld-musl-*.so.1 /work/rootfs/lib/
+      cp -R /usr/share/icu/* /work/rootfs/usr/share/icu/
       strip --strip-unneeded /work/rootfs/usr/bin/* /work/rootfs/bin/setpriv /work/rootfs/usr/lib/*.so* 2>/dev/null || true
 
-      # Build-time NFAE assertions inside target rootfs chroot:
-      chroot /work/rootfs /usr/bin/env node -e 'console.log("NODE_CHROOT_OK", process.version)' >/dev/null
+      # Build-time NFAE assertions inside target rootfs chroot (including ICU NFKC normalization for RedTeam-2 B1/B1a):
+      chroot /work/rootfs /usr/bin/env node -e 'if ("ﬁ".normalize("NFKC") !== "fi") process.exit(1); console.log("NODE_CHROOT_NFKC_OK", process.version)' >/dev/null
       chroot /work/rootfs /usr/bin/setpriv --help | grep -q -- "--securebits"
 
       cp /etc/ssl/certs/ca-certificates.crt /work/rootfs/etc/ssl/certs/ca-certificates.crt
@@ -281,6 +282,22 @@ exec /usr/bin/node /opt/pillar-os/linux/vault-ab.mjs client-sync
       (cd /work/initramfs && find . -print0 | cpio --quiet -o -0 -H newc | xz -T2 --check=crc32 --lzma2=preset=6 > /work/out/boot/initramfs.cpio.xz)
       cp /boot/vmlinuz-virt /work/out/boot/vmlinuz
       mksquashfs /work/rootfs /work/out/rootfs.squashfs -comp xz -Xbcj ${sqBcj} -b 1M -noappend -all-root -quiet
+
+      # RedTeam-2 B1 mandatory gate: unpack the compiled rootfs.squashfs and start a new citizen (consent-init + wake + teach + practice + think) inside chroot!
+      unsquashfs -q -d /work/verify-sq /work/out/rootfs.squashfs
+      mkdir -p /work/verify-sq/tmp/smoke
+      chmod 1777 /work/verify-sq/tmp
+      chroot /work/verify-sq /bin/sh -eu -c '
+        export HOME=/tmp/smoke PATH=/usr/local/bin:/usr/bin:/bin:/sbin
+        KEY="$(cat /opt/pillar-os-meta/signer.pub | tr -d "[:space:]")"
+        /usr/bin/node /opt/pillar-os/bin/pillar-os.mjs --version | grep -qx "0.2.3"
+        /usr/bin/node /opt/pillar-os/bin/pillar-os.mjs consent-init --file /tmp/smoke/consent.json --image /opt/pillar-os-meta --trusted-key "$KEY" --no-square >/dev/null
+        /usr/bin/node /opt/pillar-os/bin/pillar-os.mjs wake --state /tmp/smoke/home --image /opt/pillar-os-meta --trusted-key "$KEY" --consent-file /tmp/smoke/consent.json >/dev/null
+        /usr/bin/node /opt/pillar-os/bin/pillar-os.mjs brain teach --state /tmp/smoke/home --field navigation --teacher smoke --training-rights --prompt "How do I mark a survey beacon?" --answer "Use a cobalt triangle." >/dev/null
+        /usr/bin/node /opt/pillar-os/bin/pillar-os.mjs brain practice --state /tmp/smoke/home >/dev/null
+        /usr/bin/node /opt/pillar-os/bin/pillar-os.mjs brain think --state /tmp/smoke/home --prompt "Please mark the survey beacon" | grep -q "Use a cobalt triangle."
+      '
+      rm -rf /work/verify-sq
 
       cp -R /work/out/* /out/
     `;

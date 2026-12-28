@@ -1,7 +1,7 @@
 {
   "name": "@uuaid/pillar-os",
-  "version": "0.2.2",
-  "description": "Pillar-OS 0.2.2: <45 MB Slim Linux & hypervisorless linux-ns agent home, cage-proxy egress, encrypted Subscription OAuth & multi-provider API Brain Vault, browser WASM Brain, hardened pillar-mesh/1, and built-in self-test.",
+  "version": "0.2.3",
+  "description": "Pillar-OS 0.2.3: <45 MB Slim Linux & hypervisorless linux-ns agent home, newborn Reading & student loop, cage-proxy egress, encrypted Subscription OAuth & multi-provider API Brain Vault, browser WASM Brain, hardened pillar-mesh/1, and built-in self-test.",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./src/index.mjs",
@@ -23,6 +23,8 @@
     "./mesh-ble-macos": "./src/mesh-ble-macos.mjs",
     "./mesh-inbox": "./src/mesh-inbox.mjs",
     "./brain": "./src/brain-commons.mjs",
+    "./newborn": "./src/newborn.mjs",
+    "./newborn-home": "./src/newborn-home.mjs",
     "./brain-providers": "./src/brain-providers.mjs",
     "./first-contact": "./src/first-contact-drill.mjs",
     "./first-contact-peer": "./src/first-contact-peer.mjs",
@@ -42,6 +44,7 @@
     "host-body",
     "install.sh",
     "README.md",
+    "NEWBORN.md",
     "LICENSE"
   ],
   "engines": {

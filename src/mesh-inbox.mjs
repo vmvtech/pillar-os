@@ -40,7 +40,7 @@ export function deleteMeshInbox(stateDir) {
  *   - revoke between the two checks: the second check sees it and deletes the row again;
  *   - revoke after the second check: the delete in `revoke` comes later and removes the row.
  */
-export function createMeshInboxLog({ stateDir, assertConsent, trustedSenders = [], now = Date.now }) {
+export function createMeshInboxLog({ stateDir, assertConsent, trustedSenders = [], now = Date.now, onError = null }) {
   if (typeof assertConsent !== "function") throw new Error("MESH_INBOX_CONSENT_REQUIRED: assertConsent is required");
   const inboxPath = join(resolve(stateDir), MESH_INBOX_FILE);
   const trustedSet = new Set(Array.isArray(trustedSenders) ? trustedSenders.filter((s) => typeof s === "string" && s) : []);
@@ -48,16 +48,54 @@ export function createMeshInboxLog({ stateDir, assertConsent, trustedSenders = [
   const strangerRateBySender = new Map();
   let strangerWindowStamps = [];
   let closed = false;
+  let pendingRevokeDelete = false;
+  const counters = {
+    recorded: 0,
+    droppedRateLimit: 0,
+    droppedOversize: 0,
+    evictedForSpace: 0,
+    writeErrors: 0,
+    deleteErrors: 0,
+  };
+
+  function reportError(err) {
+    if (typeof onError === "function") {
+      try {
+        onError(err);
+      } catch {}
+    } else if (typeof process?.emitWarning === "function") {
+      process.emitWarning(err.message, { code: err.code ?? "MESH_INBOX_ERROR" });
+    }
+  }
+
+  function tryRevokeDelete() {
+    const gone = deleteMeshInbox(stateDir);
+    if (gone) {
+      pendingRevokeDelete = false;
+      return true;
+    }
+    pendingRevokeDelete = true;
+    counters.deleteErrors += 1;
+    const err = new Error(`MESH_INBOX_DELETE_FAILED: could not remove ${inboxPath} after consent revocation`);
+    err.code = "MESH_INBOX_DELETE_FAILED";
+    reportError(err);
+    return false;
+  }
 
   function consentHolds() {
-    if (closed) return false;
+    if (closed) {
+      if (pendingRevokeDelete) tryRevokeDelete();
+      return false;
+    }
     try {
       assertConsent();
       return true;
     } catch (err) {
       closed = true;
       // An expired or unreadable consent stops the log but keeps the owner's file. Only a revoke deletes it.
-      if (/^CONSENT_REVOKED\b/.test(String(err?.message ?? ""))) deleteMeshInbox(stateDir);
+      if (/^CONSENT_REVOKED\b/.test(String(err?.message ?? ""))) {
+        tryRevokeDelete();
+      }
       return false;
     }
   }
@@ -117,10 +155,14 @@ export function createMeshInboxLog({ stateDir, assertConsent, trustedSenders = [
         : curSize + rowBuf.length <= MAX_STRANGER_INBOX_BYTES;
     if (fastAppendSafe) {
       appendFileSync(inboxPath, rowBuf, { mode: 0o600 });
+      counters.recorded += 1;
       return;
     }
     const strangerCap = trustedSet.size > 0 ? MAX_STRANGER_INBOX_BYTES : MAX_MESH_INBOX_BYTES;
-    if (!isTrustedRow && rowBuf.length > strangerCap) return;
+    if (!isTrustedRow && rowBuf.length > strangerCap) {
+      counters.droppedOversize += 1;
+      return;
+    }
 
     const oldLines = existsSync(inboxPath) ? readFileSync(inboxPath, "utf8").split("\n").filter(Boolean) : [];
     // RedTeam-2 J11: Reserve at least MAX_TRUSTED_INBOX_RESERVE_BYTES for trusted senders so stranger traffic never evicts trusted rows!
@@ -158,6 +200,7 @@ export function createMeshInboxLog({ stateDir, assertConsent, trustedSenders = [
     for (let i = 0; i < parsedOld.length; i += 1) {
       if (keepFlags[i]) kept.push(parsedOld[i].line);
     }
+    counters.evictedForSpace += parsedOld.length - kept.length;
     const tmpInbox = `${inboxPath}.tmp`;
     writeFileSync(
       tmpInbox,
@@ -165,6 +208,7 @@ export function createMeshInboxLog({ stateDir, assertConsent, trustedSenders = [
       { mode: 0o600 },
     );
     renameSync(tmpInbox, inboxPath);
+    counters.recorded += 1;
   }
 
   /** Returns false when consent is gone: the caller must then drop the message completely. */
@@ -172,16 +216,31 @@ export function createMeshInboxLog({ stateDir, assertConsent, trustedSenders = [
     if (!consentHolds()) return false;
     const nowMs = now();
     const sender = String(msg?.sender ?? "unknown");
-    if (allowSender(sender, nowMs)) {
-      const row = Buffer.from(`${JSON.stringify({ receivedAt: new Date(nowMs).toISOString(), ...msg })}\n`, "utf8");
-      if (row.length <= MAX_MESH_INBOX_BYTES) {
-        try {
-          writeRow(row, trustedSet.has(sender));
-        } catch {}
-      }
+    if (!allowSender(sender, nowMs)) {
+      counters.droppedRateLimit += 1;
+      return consentHolds();
+    }
+    const row = Buffer.from(`${JSON.stringify({ ...msg, receivedAt: new Date(nowMs).toISOString() })}\n`, "utf8");
+    if (row.length > MAX_MESH_INBOX_BYTES) {
+      counters.droppedOversize += 1;
+      return consentHolds();
+    }
+    try {
+      writeRow(row, trustedSet.has(sender));
+    } catch (err) {
+      counters.writeErrors += 1;
+      reportError(err instanceof Error ? err : new Error(String(err)));
     }
     return consentHolds();
   }
 
-  return Object.freeze({ record, settle: consentHolds });
+  function stats() {
+    return {
+      ...counters,
+      closed,
+      pendingRevokeDelete,
+    };
+  }
+
+  return Object.freeze({ record, settle: consentHolds, stats });
 }

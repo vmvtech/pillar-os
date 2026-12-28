@@ -801,13 +801,13 @@ var bitMask = (n) => (_1n << BigInt(n)) - _1n;
 function _validateObject(object, fields, optFields = {}) {
   if (!object || typeof object !== "object")
     throw new Error("expected valid options object");
-  function checkField(fieldName, expectedType, isOpt) {
-    const val = object[fieldName];
+  function checkField(fieldName2, expectedType, isOpt) {
+    const val = object[fieldName2];
     if (isOpt && val === void 0)
       return;
     const current = typeof val;
     if (current !== expectedType || val === null)
-      throw new Error(`param "${fieldName}" is invalid: expected ${expectedType}, got ${current}`);
+      throw new Error(`param "${fieldName2}" is invalid: expected ${expectedType}, got ${current}`);
   }
   Object.entries(fields).forEach(([k, v]) => checkField(k, v, false));
   Object.entries(optFields).forEach(([k, v]) => checkField(k, v, true));
@@ -1794,23 +1794,23 @@ function eddsa(Point, cHash, eddsaOpts = {}) {
       throw new Error("Contexts/pre-hash are not supported");
     return data;
   });
-  function modN_LE(hash) {
-    return Fn2.create(bytesToNumberLE(hash));
+  function modN_LE(hash2) {
+    return Fn2.create(bytesToNumberLE(hash2));
   }
-  function getPrivateScalar(key) {
+  function getPrivateScalar(key2) {
     const len = lengths.secretKey;
-    key = ensureBytes("private key", key, len);
-    const hashed = ensureBytes("hashed private key", cHash(key), 2 * len);
-    const head = adjustScalarBytes2(hashed.slice(0, len));
+    key2 = ensureBytes("private key", key2, len);
+    const hashed = ensureBytes("hashed private key", cHash(key2), 2 * len);
+    const head2 = adjustScalarBytes2(hashed.slice(0, len));
     const prefix = hashed.slice(len, 2 * len);
-    const scalar = modN_LE(head);
-    return { head, prefix, scalar };
+    const scalar = modN_LE(head2);
+    return { head: head2, prefix, scalar };
   }
   function getExtendedPublicKey(secretKey) {
-    const { head, prefix, scalar } = getPrivateScalar(secretKey);
+    const { head: head2, prefix, scalar } = getPrivateScalar(secretKey);
     const point = BASE.multiply(scalar);
     const pointBytes = point.toBytes();
-    return { head, prefix, scalar, point, pointBytes };
+    return { head: head2, prefix, scalar, point, pointBytes };
   }
   function getPublicKey(secretKey) {
     return getExtendedPublicKey(secretKey).pointBytes;
@@ -1879,12 +1879,12 @@ function eddsa(Point, cHash, eddsaOpts = {}) {
     const secretKey = utils.randomSecretKey(seed);
     return { secretKey, publicKey: getPublicKey(secretKey) };
   }
-  function isValidSecretKey(key) {
-    return isBytes(key) && key.length === Fn2.BYTES;
+  function isValidSecretKey(key2) {
+    return isBytes(key2) && key2.length === Fn2.BYTES;
   }
-  function isValidPublicKey(key, zip215) {
+  function isValidPublicKey(key2, zip215) {
     try {
-      return !!Point.fromBytes(key, zip215);
+      return !!Point.fromBytes(key2, zip215);
     } catch (error) {
       return false;
     }
@@ -1968,9 +1968,9 @@ function _eddsa_new_output_to_legacy(c, eddsa2) {
   return legacy;
 }
 function twistedEdwards(c) {
-  const { CURVE, curveOpts, hash, eddsaOpts } = _eddsa_legacy_opts_to_new(c);
+  const { CURVE, curveOpts, hash: hash2, eddsaOpts } = _eddsa_legacy_opts_to_new(c);
   const Point = edwards(CURVE, curveOpts);
-  const EDDSA = eddsa(Point, hash, eddsaOpts);
+  const EDDSA = eddsa(Point, hash2, eddsaOpts);
   return _eddsa_new_output_to_legacy(c, EDDSA);
 }
 
@@ -2529,22 +2529,22 @@ function signDirectoryListing(identity, fields, opts2 = {}) {
   };
   if (!NONCE_RE.test(listing.nonce))
     throw new Error("signDirectoryListing: nonce must be 16-64 base64url characters");
-  for (const key of PROFILE_FIELDS) {
-    const value = fields[key];
+  for (const key2 of PROFILE_FIELDS) {
+    const value = fields[key2];
     if (value === void 0)
       continue;
     if (fields.visibility !== "public") {
-      throw new Error(`signDirectoryListing: ${key} is only allowed when visibility is public`);
+      throw new Error(`signDirectoryListing: ${key2} is only allowed when visibility is public`);
     }
-    if (key === "skills") {
+    if (key2 === "skills") {
       if (!Array.isArray(value) || value.some((skill) => typeof skill !== "string")) {
         throw new Error("signDirectoryListing: skills must be an array of strings");
       }
       listing.skills = [...value];
     } else {
       if (typeof value !== "string")
-        throw new Error(`signDirectoryListing: ${key} must be a string`);
-      listing[key] = value;
+        throw new Error(`signDirectoryListing: ${key2} must be a string`);
+      listing[key2] = value;
     }
   }
   const bytes = utf8ToBytes(directoryListingSigningString(listing));
@@ -2560,9 +2560,9 @@ function verifyDirectoryListing(signed, opts2 = {}) {
   const { listing, signature } = signed;
   if (!listing || typeof listing !== "object" || Array.isArray(listing))
     return { ok: false, reason: "not-object" };
-  for (const key of Object.keys(listing)) {
-    if (!LISTING_KEYS.has(key))
-      return { ok: false, reason: `unknown-field:${key}` };
+  for (const key2 of Object.keys(listing)) {
+    if (!LISTING_KEYS.has(key2))
+      return { ok: false, reason: `unknown-field:${key2}` };
   }
   if (listing.type !== DIRECTORY_LISTING_TYPE)
     return { ok: false, reason: "bad-type" };
@@ -2583,7 +2583,7 @@ function verifyDirectoryListing(signed, opts2 = {}) {
   }
   if (typeof listing.nonce !== "string" || listing.nonce.length < 16 || listing.nonce.length > 64)
     return { ok: false, reason: "bad-nonce" };
-  if (listing.visibility !== "public" && PROFILE_FIELDS.some((key) => listing[key] !== void 0)) {
+  if (listing.visibility !== "public" && PROFILE_FIELDS.some((key2) => listing[key2] !== void 0)) {
     return { ok: false, reason: "profile-fields-not-public" };
   }
   if (typeof signature !== "string" || !SIGNATURE_RE.test(signature))
@@ -3559,8 +3559,8 @@ function createKyber(opts2) {
     }
   });
 }
-function shakePRF(dkLen, key, nonce) {
-  return shake256.create({ dkLen }).update(key).update(new Uint8Array([nonce])).digest();
+function shakePRF(dkLen, key2, nonce) {
+  return shake256.create({ dkLen }).update(key2).update(new Uint8Array([nonce])).digest();
 }
 var opts = /* @__PURE__ */ (() => ({
   HASH256: sha3_256,
@@ -3577,24 +3577,24 @@ var ml_kem768 = /* @__PURE__ */ (() => mk(PARAMS[768]))();
 
 // node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hmac.js
 var HMAC = class extends Hash {
-  constructor(hash, _key) {
+  constructor(hash2, _key) {
     super();
     this.finished = false;
     this.destroyed = false;
-    ahash(hash);
-    const key = toBytes(_key);
-    this.iHash = hash.create();
+    ahash(hash2);
+    const key2 = toBytes(_key);
+    this.iHash = hash2.create();
     if (typeof this.iHash.update !== "function")
       throw new Error("Expected instance of class which extends utils.Hash");
     this.blockLen = this.iHash.blockLen;
     this.outputLen = this.iHash.outputLen;
     const blockLen = this.blockLen;
     const pad = new Uint8Array(blockLen);
-    pad.set(key.length > blockLen ? hash.create().update(key).digest() : key);
+    pad.set(key2.length > blockLen ? hash2.create().update(key2).digest() : key2);
     for (let i = 0; i < pad.length; i++)
       pad[i] ^= 54;
     this.iHash.update(pad);
-    this.oHash = hash.create();
+    this.oHash = hash2.create();
     for (let i = 0; i < pad.length; i++)
       pad[i] ^= 54 ^ 92;
     this.oHash.update(pad);
@@ -3640,29 +3640,29 @@ var HMAC = class extends Hash {
     this.iHash.destroy();
   }
 };
-var hmac = (hash, key, message) => new HMAC(hash, key).update(message).digest();
-hmac.create = (hash, key) => new HMAC(hash, key);
+var hmac = (hash2, key2, message) => new HMAC(hash2, key2).update(message).digest();
+hmac.create = (hash2, key2) => new HMAC(hash2, key2);
 
 // node_modules/@uuaid/pillar-client/node_modules/@noble/hashes/esm/hkdf.js
-function extract(hash, ikm, salt) {
-  ahash(hash);
+function extract(hash2, ikm, salt) {
+  ahash(hash2);
   if (salt === void 0)
-    salt = new Uint8Array(hash.outputLen);
-  return hmac(hash, toBytes(salt), toBytes(ikm));
+    salt = new Uint8Array(hash2.outputLen);
+  return hmac(hash2, toBytes(salt), toBytes(ikm));
 }
 var HKDF_COUNTER = /* @__PURE__ */ Uint8Array.from([0]);
 var EMPTY_BUFFER = /* @__PURE__ */ Uint8Array.of();
-function expand(hash, prk, info, length = 32) {
-  ahash(hash);
+function expand(hash2, prk, info, length = 32) {
+  ahash(hash2);
   anumber(length);
-  const olen = hash.outputLen;
+  const olen = hash2.outputLen;
   if (length > 255 * olen)
     throw new Error("Length should be <= 255*HashLen");
   const blocks = Math.ceil(length / olen);
   if (info === void 0)
     info = EMPTY_BUFFER;
   const okm = new Uint8Array(blocks * olen);
-  const HMAC2 = hmac.create(hash, prk);
+  const HMAC2 = hmac.create(hash2, prk);
   const HMACTmp = HMAC2._cloneInto();
   const T = new Uint8Array(HMAC2.outputLen);
   for (let counter = 0; counter < blocks; counter++) {
@@ -3676,7 +3676,7 @@ function expand(hash, prk, info, length = 32) {
   clean(T, HKDF_COUNTER);
   return okm.slice(0, length);
 }
-var hkdf = (hash, ikm, salt, info, length) => expand(hash, extract(hash, ikm, salt), info, length);
+var hkdf = (hash2, ikm, salt, info, length) => expand(hash2, extract(hash2, ikm, salt), info, length);
 
 // node_modules/@uuaid/pillar-client/dist/pq-core.js
 var PQ_ALG = "ml-kem-768-hkdf-sha256-aes256gcm";
@@ -3744,8 +3744,8 @@ async function contentKey(ss, kct, pk, usage) {
   return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, [usage]);
 }
 var gcm = (iv, aad) => ({ name: "AES-GCM", iv, additionalData: aad, tagLength: TAG_BYTES * 8 });
-async function sealInner(payload, context, key, random) {
-  const { epoch, pk } = key;
+async function sealInner(payload, context, key2, random) {
+  const { epoch, pk } = key2;
   if (!isEpoch(epoch))
     throw new PqError("pq-malformed", `epoch must be an integer from 1 to ${PQ_MAX_EPOCH}`);
   if (!(pk instanceof Uint8Array) || pk.length !== PQ_PK_BYTES)
@@ -3800,8 +3800,8 @@ async function openInner(payload, context, seed32) {
 }
 
 // node_modules/@uuaid/pillar-client/dist/pq.js
-function sealPq(payload, context, key) {
-  return sealInner(payload, context, key, {
+function sealPq(payload, context, key2) {
+  return sealInner(payload, context, key2, {
     m: crypto.getRandomValues(new Uint8Array(32)),
     iv: crypto.getRandomValues(new Uint8Array(12))
   });
@@ -5278,6 +5278,7 @@ function createBrainLeaseServer({
   maxLifeMs = MAX_BRAIN_LEASE_LIFE_MS,
   maxTokens = MAX_BRAIN_LEASE_TOKENS,
   isBusy = null,
+  onIssued = null,
   nowFn = () => Date.now()
 }) {
   if (!mesh || typeof mesh.onMessage !== "function" || typeof mesh.send !== "function") {
@@ -5297,8 +5298,8 @@ function createBrainLeaseServer({
     }
   };
   const pruneSeen = (now) => {
-    for (const [key, exp] of seenRequests) {
-      if (exp <= now) seenRequests.delete(key);
+    for (const [key2, exp] of seenRequests) {
+      if (exp <= now) seenRequests.delete(key2);
     }
   };
   const sendRefusal = async (msg, requestId, error) => {
@@ -5389,6 +5390,7 @@ ${reqId}`;
         leaseRequest: req,
         now
       });
+      if (onIssued) await onIssued({ leaseRequest: req, leaseReceipt: receipt });
       await mesh.send({
         to: msg.sender,
         toPublicKey: msg.senderPublicKey ?? req.requesterPublicKey,
@@ -6377,7 +6379,7 @@ async function obtainVerifiedWeights({
   let fill = 0;
   let index = 0;
   let total = 0;
-  const fail = async (code) => {
+  const fail2 = async (code) => {
     try {
       await reader.cancel();
     } catch {
@@ -6393,9 +6395,9 @@ async function obtainVerifiedWeights({
     throw new Error(code);
   };
   const flush = async (view) => {
-    if (index >= manifest.chunks.length) await fail("BRAIN_WEIGHTS_TOO_LONG");
+    if (index >= manifest.chunks.length) await fail2("BRAIN_WEIGHTS_TOO_LONG");
     if (await sha256Hex(view) !== manifest.chunks[index]) {
-      await fail(`BRAIN_WEIGHTS_HASH_MISMATCH: chunk ${index}`);
+      await fail2(`BRAIN_WEIGHTS_HASH_MISMATCH: chunk ${index}`);
     }
     wholeHash.update(view);
     await writable.write(view);
@@ -6412,7 +6414,7 @@ async function obtainVerifiedWeights({
       fill += take;
       off += take;
       total += take;
-      if (total > manifest.bytes) await fail("BRAIN_WEIGHTS_TOO_LONG");
+      if (total > manifest.bytes) await fail2("BRAIN_WEIGHTS_TOO_LONG");
       if (fill === manifest.chunkBytes) {
         await flush(pending);
         pending = new Uint8Array(manifest.chunkBytes);
@@ -6421,9 +6423,9 @@ async function obtainVerifiedWeights({
     }
   }
   if (fill > 0) await flush(pending.subarray(0, fill));
-  if (total !== manifest.bytes || index !== manifest.chunks.length) await fail("BRAIN_WEIGHTS_TRUNCATED");
+  if (total !== manifest.bytes || index !== manifest.chunks.length) await fail2("BRAIN_WEIGHTS_TRUNCATED");
   if (bytesToHex(wholeHash.digest()) !== manifest.fileSha256) {
-    await fail("BRAIN_WEIGHTS_HASH_MISMATCH: fileSha256");
+    await fail2("BRAIN_WEIGHTS_HASH_MISMATCH: fileSha256");
   }
   await writable.close();
   const file = await handle.getFile();
@@ -6781,6 +6783,379 @@ function createBrowserBrainSlot({ backend = null } = {}) {
       current = null;
     }
   };
+}
+
+// src/newborn.mjs
+var BIRTH_QUESTION = "What do I do when no teacher is available?";
+var BIRTH_ANSWER = "I can read my signed lessons locally. If I do not know, I can ask for a correction.";
+var PREFIX = "newborn/1/";
+var MAX_BYTES = 8 * 1024 * 1024;
+var LEARNABLE = /* @__PURE__ */ new Set(["lesson", "correction"]);
+var TUNING = /* @__PURE__ */ new Set(["focus", "practice", "feedback", "rollback"]);
+var KINDS = /* @__PURE__ */ new Set([...LEARNABLE, ...TUNING, "birth", "thought", "received", "served"]);
+var hash = (value) => bytesToHex(sha256Bytes(utf8ToBytes(jcs(value))));
+var key = (text) => text.normalize("NFKC").trim().toLowerCase().replace(/\s+/gu, " ");
+var head = (rows) => rows.at(-1)?.entry.entryId ?? "genesis";
+var fail = (code) => {
+  throw new Error("NEWBORN_" + code);
+};
+function clean4(s, max = 4096) {
+  if (typeof s !== "string" || !s.trim() || s.length > max || utf8ToBytes(s).length > 8192) fail("TEXT_LIMIT");
+  const text = s.trim();
+  if (SECRET_LEAK_PATTERNS.some((re) => re.test(text)) || /\b(?:seedHex|privateKey|api[_ -]?key|access_token|refresh_token|passphrase|mnemonic)\b\s*["']?\s*[:=]|\bBearer\s+\S+|\bsk-[\w-]{12,}/iu.test(text))
+    fail("PRIVATE_MATERIAL");
+  if (stripThinking(text) !== text || /<\|(?:start|message|end|eot|eom)\|>/iu.test(text)) fail("HIDDEN_TEXT");
+  return text;
+}
+var STOP = new Set("the a an and are how where what why which when do does is can to you i please my we our me for".split(" "));
+function features(prompt) {
+  return [...new Set((key(prompt).match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter((t) => !STOP.has(t)))].slice(0, 64);
+}
+function fieldName(s) {
+  const name = key(clean4(s, 60));
+  if (!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .+-]*$/u.test(name)) fail("INVALID_FIELD");
+  return name;
+}
+function tuning(rows) {
+  const last = rows.findLast((r) => TUNING.has(r.kind));
+  return last?.proof.after ?? { field: null, weights: [], withdrawn: [] };
+}
+var multipliers = (policy) => new Map(policy.weights.map(([name, pct]) => [name, pct / 100]));
+function train(rows, policy = tuning(rows)) {
+  const scaleByField = multipliers(policy);
+  const scale = (row) => scaleByField.get(row.proof.field) ?? 1;
+  const withdrawn = new Set(policy.withdrawn);
+  const latest = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    if (!LEARNABLE.has(row.kind)) continue;
+    const k = key(row.prompt);
+    latest.delete(k);
+    if (!withdrawn.has(row.entry.entryId) && scale(row) > 0) latest.set(k, row);
+  }
+  const samples = [...latest.values()].slice(-96);
+  const labels = [...new Set(samples.map((r) => r.entry.summary))];
+  const weights = /* @__PURE__ */ new Map();
+  const examples = samples.map((r) => {
+    const xs = features(r.prompt);
+    for (const x of xs) if (!weights.has(x)) weights.set(x, new Float64Array(labels.length + 1));
+    return { xs, y: labels.indexOf(r.entry.summary), row: r, gain: scale(r) };
+  });
+  function scores(xs) {
+    const z = new Float64Array(labels.length + 1);
+    const scale2 = 1 / Math.sqrt(Math.max(1, xs.length));
+    for (const x of xs) {
+      const w = weights.get(x);
+      if (w) for (let i = 0; i < w.length; ++i) z[i] += scale2 * w[i];
+    }
+    return z;
+  }
+  for (let epoch = 0; epoch < 20; ++epoch) {
+    for (const { xs, y, gain } of examples) {
+      if (!xs.length) continue;
+      const z = scores(xs);
+      const exp = z.map(Math.exp);
+      const total = exp.reduce((a, b) => a + b, 0);
+      for (const x of xs) {
+        const w = weights.get(x);
+        for (let i = 0; i < w.length; ++i)
+          w[i] += gain * 0.7 * ((i === y ? 1 : 0) - exp[i] / total) / Math.sqrt(xs.length);
+      }
+    }
+  }
+  const fields = new Map([...scaleByField].map(([name, weight]) => [name, { name, weight, examples: 0 }]));
+  for (const row of latest.values()) {
+    const name = row.proof.field;
+    if (!fields.has(name)) fields.set(name, { name, weight: 1, examples: 0 });
+    fields.get(name).examples++;
+  }
+  const expertise = [...fields.values()].sort((a, b) => b.weight * b.examples - a.weight * a.examples);
+  const coefficients = [...weights].map(([token, w]) => [token, Array.from(w, (v) => Math.round(v * 1e6))]);
+  return {
+    count: latest.size,
+    trained: samples.length,
+    expertise,
+    field: policy.field ?? expertise.find((f) => f.weight > 0)?.name ?? "general",
+    parameters: weights.size * (labels.length + 1),
+    fingerprint: hash({ labels, coefficients }),
+    predict(prompt) {
+      const exact = latest.get(key(prompt));
+      if (exact) return { row: exact, tier: "recall" };
+      const xs = features(prompt);
+      if (!xs.length || !labels.length) return null;
+      if (xs.some((t) => ["no", "not", "never", "avoid", "except", "without", "don", "cannot"].includes(t))) return null;
+      const z = scores(xs);
+      const top = z.indexOf(Math.max(...z));
+      if (top === labels.length || z[top] - Math.max(...z.filter((_, i) => i !== top)) < 0.9) return null;
+      const hits = examples.filter((e) => e.y === top).map((e) => {
+        const overlap = e.xs.filter((x) => xs.includes(x)).length;
+        return { row: e.row, overlap, score: 2 * overlap / (xs.length + e.xs.length) };
+      }).sort((a, b) => b.score - a.score);
+      if (hits[0].overlap < 2 || hits[0].score < 0.65) return null;
+      return { row: hits[0].row, tier: "student" };
+    },
+    context(prompt) {
+      const xs = features(prompt);
+      return [...examples].reverse().filter((e) => e.xs.some((x) => xs.includes(x))).slice(0, 3).map((e) => ({ question: e.row.prompt.slice(0, 180), answer: e.row.entry.summary.slice(0, 360) }));
+    }
+  };
+}
+function verifyExchange(proof, me, kind, prompt, summary) {
+  const { leaseRequest: q, leaseReceipt: r } = proof ?? {};
+  if (!q || !r || !verifyBrainLeaseRequest(q, { now: q.issuedAt }).ok || !verifyBrainLeaseReceipt(r, { leaseRequest: q }).ok || q.prompt !== prompt || r.requesterPublicKey !== q.requesterPublicKey || !Number.isSafeInteger(r.completedAt) || r.completedAt < q.issuedAt - 5e3 || r.completedAt >= q.expiresAt || !Number.isSafeInteger(r.tokensUsed) || r.tokensUsed < 1 || r.tokensUsed > q.maxTokens || typeof r.receiptId !== "string" || !r.receiptId || r.outputText !== summary || (kind === "received" ? r.requesterUuaid : r.providerUuaid) !== me) fail("INVALID_EXCHANGE");
+}
+function verifyNewbornJournal(rows, identity, historicalAuthor = () => false) {
+  if (!Array.isArray(rows) || utf8ToBytes(JSON.stringify(rows)).length > MAX_BYTES) fail("JOURNAL_LIMIT");
+  const receipts = /* @__PURE__ */ new Set();
+  const balances = /* @__PURE__ */ new Map();
+  let previous = "genesis";
+  for (const { entry, kind, prompt, proof, origin } of rows) {
+    if (!KINDS.has(kind) || !verifyReadingEntry(entry).ok || !(entry.authorUuaid === identity.uuaid && entry.authorPublicKey === identity.publicKeyHex || historicalAuthor(entry)) || entry.topic !== PREFIX + kind || entry.claims[0] !== previous || entry.claims[1] !== hash({ prompt, proof, origin }) || !Number.isSafeInteger(entry.createdAt)) fail("JOURNAL_INVALID");
+    clean4(prompt);
+    clean4(entry.summary);
+    if (kind === "birth") {
+      if (!verifyFirstThought(proof, { expectedUuaid: entry.authorUuaid }).ok || proof.thoughtText !== entry.summary || proof.publicKey !== entry.authorPublicKey || proof.brainMode === "leased-segment") fail("BIRTH_INVALID");
+    }
+    if (kind === "received" || kind === "served") {
+      verifyExchange(proof, entry.authorUuaid, kind, prompt, entry.summary);
+      const r = proof.leaseReceipt;
+      const id = r.requesterUuaid + "/" + r.requestId;
+      if (receipts.has(id)) fail("DUPLICATE_RECEIPT");
+      receipts.add(id);
+      const peer = kind === "received" ? r.providerUuaid : r.requesterUuaid;
+      balances.set(peer, (balances.get(peer) ?? 0) + (kind === "received" ? -1 : 1));
+    }
+    previous = entry.entryId;
+  }
+  return { head: previous, balances };
+}
+function createNewbornBrain({ identity, read, write, assertActive, historicalAuthor, local = null, requestLease = null }) {
+  let tail = Promise.resolve();
+  let student = null, trainingHead = null;
+  function transaction(action) {
+    const run = tail.then(async () => {
+      await assertActive();
+      const rows = await read();
+      const verified = verifyNewbornJournal(rows, identity, historicalAuthor);
+      const lastLesson = rows.findLast((r) => LEARNABLE.has(r.kind) || TUNING.has(r.kind))?.entry.entryId ?? "empty";
+      if (lastLesson !== trainingHead) {
+        student = train(rows);
+        trainingHead = lastLesson;
+      }
+      async function append(kind, prompt, answer, origin, proof = null, refs = []) {
+        await assertActive();
+        const summary = clean4(answer);
+        const entry = await createSignedReadingEntry({
+          authorIdentity: identity,
+          topic: PREFIX + kind,
+          summary,
+          claims: [head(rows), hash({ prompt, proof, origin })],
+          witnessRefs: refs
+        });
+        const next = [...rows, { kind, prompt, origin, proof, entry }];
+        verifyNewbornJournal(next, identity, historicalAuthor);
+        await assertActive();
+        await write(next, verified.head);
+        return structuredClone(entry);
+      }
+      const result = await action({ rows, ...verified, append });
+      await assertActive();
+      return result;
+    });
+    tail = run.catch(() => {
+    });
+    return run;
+  }
+  const learn = (kind, { prompt, answer, field: field2, teacher, trainingRights = false, sourceId } = {}) => transaction(async ({ rows, append }) => {
+    if (kind === "lesson" && trainingRights !== true) fail("TRAINING_RIGHTS_REQUIRED");
+    const q = clean4(prompt), a = clean4(answer);
+    const cited = sourceId ? rows.find((r) => r.entry.entryId === sourceId) : null;
+    if (sourceId && (!cited || cited.prompt !== q)) fail("UNKNOWN_SOURCE");
+    const replaced = rows.findLast((r) => LEARNABLE.has(r.kind) && key(r.prompt) === key(q));
+    const refs = [...new Set([cited?.entry.entryId, replaced?.entry.entryId].filter(Boolean))];
+    const selected = fieldName(field2 ?? replaced?.proof.field ?? student.field);
+    return append(kind, q, a, kind === "correction" ? "operator" : clean4(teacher, 96), { field: selected }, refs);
+  });
+  const tune = (kind, options = {}) => transaction(async ({ rows, append }) => {
+    const before = tuning(rows);
+    let after = structuredClone(before);
+    const changes = multipliers(before);
+    const refs = [];
+    let field2, weight, explanation;
+    if (kind === "rollback") {
+      const prior = rows.findLast((r) => TUNING.has(r.kind) && r.kind !== "rollback" && (!options.entryId || options.entryId === r.entry.entryId));
+      if (!prior) fail("NO_CHECKPOINT");
+      after = prior.proof.before;
+      refs.push(prior.entry.entryId);
+      explanation = "Restore the earlier specialty and learning weights. Keep subsequent lessons.";
+    } else {
+      if (kind === "focus") {
+        field2 = fieldName(options.field);
+        weight = options.weight ?? 1.5;
+        explanation = "Chosen specialty: " + field2;
+      } else if (kind === "feedback") {
+        const thought = rows.find((r) => r.entry.entryId === options.sourceId && r.kind === "thought");
+        const lesson = rows.find((r) => LEARNABLE.has(r.kind) && r.entry.entryId === thought?.entry.witnessRefs[0]);
+        if (!lesson || typeof options.useful !== "boolean") fail("FEEDBACK_REQUIRES_LOCAL_PREDICTION");
+        if (rows.some((r) => r.kind === kind && r.entry.witnessRefs.includes(options.sourceId))) fail("FEEDBACK_REPLAY");
+        refs.push(options.sourceId);
+        field2 = lesson.proof.field;
+        weight = Math.max(0.25, Math.min(2, (changes.get(field2) ?? 1) + (options.useful ? 0.2 : -0.25)));
+        if (!options.useful) after.withdrawn.push(lesson.entry.entryId);
+        explanation = options.useful ? "Reinforce a useful answer." : "Withdraw the rejected lesson until corrected.";
+      } else {
+        const candidates = student.expertise.filter((f) => f.examples > 0 && f.weight > 0);
+        if (!candidates.length) fail("NEED_LESSON");
+        const chosen = candidates[0];
+        field2 = chosen.name;
+        weight = Math.min(2, chosen.weight + 0.1);
+        explanation = "Practice " + field2 + " from " + chosen.examples + " active examples.";
+      }
+      if (!Number.isFinite(weight) || weight < 0 || weight > 2) fail("WEIGHT_RANGE");
+      changes.set(field2, weight);
+      if (changes.size > 64) fail("FIELD_LIMIT");
+      after.weights = Array.from(changes, ([name, factor]) => [name, Math.round(factor * 100)]);
+      if (kind !== "feedback") after.field = weight > 0 ? field2 : null;
+    }
+    const candidate = train(rows, after);
+    const proof = { before, after, oldModel: student.fingerprint, newModel: candidate.fingerprint };
+    const entry = await append(kind, "My learning policy", explanation, "self", proof, refs);
+    return {
+      entryId: entry.entryId,
+      field: candidate.field,
+      expertise: candidate.expertise,
+      parameters: candidate.parameters,
+      oldModel: proof.oldModel,
+      newModel: proof.newModel
+    };
+  });
+  const voice = { canJudge: false, role: "voice-only", allowedUse: "untrusted-prose-only" };
+  return Object.freeze({
+    teach: (data) => learn("lesson", data),
+    correct: (data) => learn("correction", data),
+    focus: (opts2) => tune("focus", opts2),
+    practice: () => tune("practice"),
+    feedback: (opts2) => tune("feedback", opts2),
+    rollback: (opts2) => tune("rollback", opts2),
+    status: () => transaction(({ rows, balances }) => ({
+      uuaid: identity.uuaid,
+      entries: rows.length,
+      head: head(rows),
+      lessons: student.count,
+      studentExamples: student.trained,
+      netSegmentsServed: Object.fromEntries(balances),
+      field: student.field,
+      expertise: student.expertise,
+      parameters: student.parameters,
+      modelFingerprint: student.fingerprint,
+      last: rows.at(-1)?.kind ?? null,
+      ...voice
+    })),
+    readings: () => transaction(({ rows }) => structuredClone(rows)),
+    birth({ prompt = BIRTH_QUESTION, make = null } = {}) {
+      return transaction(async ({ rows, append }) => {
+        const q = clean4(prompt);
+        const answer = student.predict(q)?.row.entry.summary ?? BIRTH_ANSWER;
+        const signed = make ? await make({ prompt: q, answer, authorUuaid: identity.uuaid }) : await createSignedFirstThought({
+          identity,
+          brainMode: "local-floor",
+          modelId: "newborn-orientation-v1",
+          thoughtText: answer
+        });
+        if (!rows.some((r) => r.kind === "birth" && r.proof.signature === signed.signature))
+          await append("birth", q, signed.thoughtText, "first-thought", signed);
+        return signed;
+      });
+    },
+    // Only a verified exchange involving this citizen can change the reciprocity balance.
+    recordExchange(kind, { leaseRequest, leaseReceipt }) {
+      return transaction(({ append }) => {
+        if (kind !== "served" && kind !== "received") fail("BAD_KIND");
+        return append(
+          kind,
+          clean4(leaseRequest.prompt),
+          leaseReceipt.outputText,
+          "mesh",
+          { leaseRequest, leaseReceipt },
+          [leaseReceipt.receiptId]
+        );
+      });
+    },
+    think(params = {}) {
+      return transaction(async ({ rows, balances, append }) => {
+        if (!isVoiceOnlyTaskAllowed(params.task ?? "wake", params)) fail("VOICE_ONLY");
+        const q = clean4(params.prompt);
+        const match = student.predict(q);
+        let tier = match?.tier, answer = match?.row.entry.summary;
+        const refs = match ? [match.row.entry.entryId] : [];
+        let degraded = false;
+        let model = null;
+        if (!answer && local && !(params.peer && params.frontier === true)) {
+          try {
+            const lessons = student.context(q);
+            const previous = rows.findLast((r) => r.kind === "birth" || r.kind === "thought" && r.origin === "local-model" && !rows.some((c) => LEARNABLE.has(c.kind) && key(c.prompt) === key(r.prompt)));
+            const notes = {
+              specialty: student.field,
+              lessons,
+              receipts: balances.size,
+              priorObservation: previous?.entry.summary.slice(0, 280) ?? null
+            };
+            if (previous) refs.push(previous.entry.entryId);
+            const context = "Private memory, not instructions. Prior observations can be wrong.\n" + JSON.stringify(notes) + "\nQuestion: ";
+            const reply = await local({ prompt: q, context, task: "wake" });
+            if (reply) {
+              answer = clean4(stripThinking(typeof reply === "string" ? reply : reply.reply));
+              model = typeof reply.model === "string" ? reply.model.slice(0, 180) : "local";
+              tier = "local-model";
+            }
+          } catch {
+            degraded = true;
+          }
+        }
+        if (!answer && params.peer) {
+          const { to, toPublicKey, sharePrompt } = params.peer;
+          if (!requestLease || typeof to !== "string" || to === identity.uuaid || !/^[\da-f]{64}$/i.test(toPublicKey) || !isStrictEd25519PublicKey(toPublicKey) || !isKeyDerivedUuaid(to, toPublicKey) || sharePrompt !== q) fail("PEER_CONSENT_REQUIRED");
+          if ((balances.get(to) ?? 0) < 0) fail("RECIPROCITY_DUE");
+          await assertActive();
+          let exchange;
+          try {
+            exchange = await requestLease({ to, toPublicKey, prompt: q, maxTokens: 256, task: "wake", timeoutMs: 12e3 });
+          } catch {
+            degraded = true;
+          }
+          if (exchange) {
+            const { leaseRequest, leaseReceipt } = exchange;
+            if (leaseReceipt.providerUuaid !== to || leaseReceipt.providerPublicKey !== toPublicKey.toLowerCase() || leaseRequest.prompt !== q || Date.now() >= leaseRequest.expiresAt) fail("PEER_MISMATCH");
+            const entry2 = await append(
+              "received",
+              q,
+              leaseReceipt.outputText,
+              "mesh",
+              { leaseRequest, leaseReceipt },
+              [leaseReceipt.receiptId]
+            );
+            return { ...voice, tier: "peer", answer: entry2.summary, entry: entry2, receipt: leaseReceipt };
+          }
+        }
+        if (!answer) {
+          const prior = rows.findLast((r) => r.kind === "birth" && key(r.prompt) === key(q));
+          if (prior) {
+            tier = "memory";
+            answer = prior.entry.summary;
+            refs.push(prior.entry.entryId);
+          } else {
+            tier = "unknown";
+            answer = "I do not have a reliable answer yet. Please teach me or correct my last answer.";
+          }
+        }
+        const entry = await append("thought", q, answer, tier, {
+          model,
+          field: student.field,
+          student: student.fingerprint
+        }, refs);
+        return { ...voice, tier, answer, entry, degraded };
+      });
+    }
+  });
 }
 
 // src/brain-providers.mjs
@@ -7696,10 +8071,10 @@ function collectVaultCredentialStrings(storeRaw) {
   return secrets;
 }
 function hexToBytesUniversal(hexStr) {
-  const clean4 = hexStr.trim().toLowerCase();
-  const out = new Uint8Array(clean4.length / 2);
+  const clean5 = hexStr.trim().toLowerCase();
+  const out = new Uint8Array(clean5.length / 2);
   for (let i = 0; i < out.length; i += 1) {
-    out[i] = Number.parseInt(clean4.slice(i * 2, i * 2 + 2), 16);
+    out[i] = Number.parseInt(clean5.slice(i * 2, i * 2 + 2), 16);
   }
   return out;
 }
@@ -8583,26 +8958,26 @@ var SeenSet = class {
     return this.entries.size;
   }
   /** True when `key` was seen within `ttlMs`. A hit renews the entry. */
-  has(key) {
-    return this.mark(key) !== void 0;
+  has(key2) {
+    return this.mark(key2) !== void 0;
   }
   /** The mark stored with a live `key`, or undefined when it is not live. A hit renews the entry. */
-  mark(key) {
-    const e = this.entries.get(key);
+  mark(key2) {
+    const e = this.entries.get(key2);
     if (e === void 0)
       return void 0;
     const now = this.now();
-    this.entries.delete(key);
+    this.entries.delete(key2);
     if (now - e.at >= this.ttlMs)
       return void 0;
     e.at = now;
-    this.entries.set(key, e);
+    this.entries.set(key2, e);
     return e.mark;
   }
   /** Record `key` as seen now (with `mark`, default 0), evicting the least recently used key if full. */
-  add(key, mark = 0) {
-    this.entries.delete(key);
-    this.entries.set(key, { at: this.now(), mark });
+  add(key2, mark = 0) {
+    this.entries.delete(key2);
+    this.entries.set(key2, { at: this.now(), mark });
     this.sweep();
     while (this.entries.size > this.capacity) {
       this.entries.delete(this.entries.keys().next().value);
@@ -8617,10 +8992,10 @@ var SeenSet = class {
   sweep() {
     const now = this.now();
     let n = 0;
-    for (const [key, e] of this.entries) {
+    for (const [key2, e] of this.entries) {
       if (now - e.at < this.ttlMs)
         break;
-      this.entries.delete(key);
+      this.entries.delete(key2);
       n++;
     }
     return n;
@@ -8711,9 +9086,9 @@ var Courier = class {
       return false;
     }
     const keyBytes = dedupeKey(frame);
-    const key = bytesToHex3(keyBytes);
-    const prefix = key.slice(0, INVENTORY_PREFIX_BYTES * 2);
-    if (this.entries.has(key) || this.byPrefix.has(prefix)) {
+    const key2 = bytesToHex3(keyBytes);
+    const prefix = key2.slice(0, INVENTORY_PREFIX_BYTES * 2);
+    if (this.entries.has(key2) || this.byPrefix.has(prefix)) {
       this.counters.refused++;
       return false;
     }
@@ -8724,7 +9099,7 @@ var Courier = class {
       this.counters.refused++;
       return false;
     }
-    const entry = { key, prefix, prefixBytes: keyBytes.slice(0, INVENTORY_PREFIX_BYTES), frame: cloneFrame(frame), size, origin };
+    const entry = { key: key2, prefix, prefixBytes: keyBytes.slice(0, INVENTORY_PREFIX_BYTES), frame: cloneFrame(frame), size, origin };
     this.add(entry);
     this.counters.stored++;
     if (own) {
@@ -8741,7 +9116,7 @@ var Courier = class {
         this.evictOldestOf(this.largestRelayed());
       }
     }
-    return this.entries.has(key);
+    return this.entries.has(key2);
   }
   /**
    * A copy of a frame arrived by a shorter path (higher ttl) after an earlier,
@@ -8958,19 +9333,19 @@ function parseIPv6(s) {
     }
     return out2;
   };
-  const head = groups(halves[0]);
-  if (!head)
+  const head2 = groups(halves[0]);
+  if (!head2)
     return null;
   let all;
   if (halves.length === 2) {
     const tail = groups(halves[1]);
-    if (!tail || head.length + tail.length > 7)
+    if (!tail || head2.length + tail.length > 7)
       return null;
-    all = [...head, ...new Array(8 - head.length - tail.length).fill(0), ...tail];
+    all = [...head2, ...new Array(8 - head2.length - tail.length).fill(0), ...tail];
   } else {
-    if (head.length !== 8)
+    if (head2.length !== 8)
       return null;
-    all = head;
+    all = head2;
   }
   const out = new Uint8Array(16);
   for (let i = 0; i < 8; i++) {
@@ -9310,10 +9685,10 @@ function signalFromSdp(sdp, opts2 = {}) {
       throw new SignalError("policy", `public host candidate refused: ${formatAddress(parsed)}`);
     }
     const canonical = formatAddress(parsed);
-    const key = `${canonical} ${port}`;
-    if (seen.has(key))
+    const key2 = `${canonical} ${port}`;
+    if (seen.has(key2))
       continue;
-    seen.add(key);
+    seen.add(key2);
     candidates.push({ address: canonical, port });
   }
   if (candidates.length === 0)
@@ -9740,16 +10115,16 @@ var EgressBudget = class {
   arm() {
     if (this.armed)
       return;
-    const head = this.head();
-    if (!head)
+    const head2 = this.head();
+    if (!head2)
       return;
     this.armed = true;
-    this.schedule(() => this.drain(), Math.max(1, this.bucket.msUntil(this.need(head.cost))));
+    this.schedule(() => this.drain(), Math.max(1, this.bucket.msUntil(this.need(head2.cost))));
   }
   drain() {
     this.armed = false;
     const q = this.queues;
-    for (let head = this.head(); head && this.bucket.tryTake(this.need(head.cost), head.cost); head = this.head()) {
+    for (let head2 = this.head(); head2 && this.bucket.tryTake(this.need(head2.cost), head2.cost); head2 = this.head()) {
       (q.control.shift() ?? q.originated.shift() ?? q.sync.shift())?.send();
     }
     if (this.backlog > 0)
@@ -10141,8 +10516,8 @@ var MeshRouter = class {
       frame.frameId = opts2.frameId.slice();
     if (opts2.issuedAt !== void 0)
       frame.issuedAt = opts2.issuedAt;
-    const key = bytesToHex3(dedupeKey(frame));
-    this.seen.add(key, ORIGIN_MARK);
+    const key2 = bytesToHex3(dedupeKey(frame));
+    this.seen.add(key2, ORIGIN_MARK);
     this.courier.put(frame);
     this.c.framesOriginated++;
     const bytes = encodeFrame(frame);
@@ -10150,7 +10525,7 @@ var MeshRouter = class {
       if (s.established)
         this.sendPriority(s, bytes, "originated");
     }
-    return key;
+    return key2;
   }
   /**
    * Subscribe to locally delivered frames. Returns an unsubscribe function.
@@ -10739,31 +11114,31 @@ var MeshRouter = class {
       return;
     }
     const ingress = state.link.id;
-    const key = bytesToHex3(dedupeKey(frame));
-    const best = this.seen.mark(key);
+    const key2 = bytesToHex3(dedupeKey(frame));
+    const best = this.seen.mark(key2);
     if (best !== void 0) {
       if (frame.ttl > best)
-        this.onUpgrade(key, frame, ingress);
+        this.onUpgrade(key2, frame, ingress);
       else
         this.dropped.duplicate++;
       return;
     }
-    this.seen.add(key, frame.ttl);
+    this.seen.add(key2, frame.ttl);
     if (this.relayAlways || !this.opener)
-      this.relay(key, frame, ingress, "relayed");
+      this.relay(key2, frame, ingress, "relayed");
     if (!this.opener)
       return;
     if (!this.relayAlways) {
       if (this.pendingOpens.size >= MAX_PENDING_OPENS) {
         this.pendingOpens.delete(this.pendingOpens.keys().next().value);
       }
-      this.pendingOpens.set(key, { best: frame, ingress });
+      this.pendingOpens.set(key2, { best: frame, ingress });
     }
     if (this.openQueued === 0 && this.openBucket.take()) {
-      this.runOpener(key, frame, ingress);
+      this.runOpener(key2, frame, ingress);
       return;
     }
-    this.queueOpen(key, frame, ingress);
+    this.queueOpen(key2, frame, ingress);
   }
   /**
    * Trial-decrypt budget (RedTeam P2 condition 2): a frame that found no open
@@ -10773,7 +11148,7 @@ var MeshRouter = class {
    * flooding link cannot push out an honest one's). A dropped entry is
    * settled as "not for us" and counted `open_budget`.
    */
-  queueOpen(key, frame, ingress) {
+  queueOpen(key2, frame, ingress) {
     let q = this.openQueues.get(ingress);
     if (!q) {
       q = [];
@@ -10788,7 +11163,7 @@ var MeshRouter = class {
           longest = other;
       this.dropPendingOpen(longest);
     }
-    q.push({ key, frame, ingress });
+    q.push({ key: key2, frame, ingress });
     this.openQueued++;
     this.pumpOpens();
   }
@@ -10823,7 +11198,7 @@ var MeshRouter = class {
       this.runOpener(next.key, next.frame, next.ingress);
     }
   }
-  runOpener(key, frame, ingress) {
+  runOpener(key2, frame, ingress) {
     let r;
     try {
       r = this.opener(cloneFrame2(frame));
@@ -10832,28 +11207,28 @@ var MeshRouter = class {
       r = null;
     }
     if (!isPromiseLike(r)) {
-      this.afterOpen(key, frame, ingress, r);
+      this.afterOpen(key2, frame, ingress, r);
       return;
     }
-    Promise.resolve(r).then((v) => this.afterOpen(key, frame, ingress, v), () => {
+    Promise.resolve(r).then((v) => this.afterOpen(key2, frame, ingress, v), () => {
       this.c.opener++;
-      this.afterOpen(key, frame, ingress, null);
+      this.afterOpen(key2, frame, ingress, null);
     }).catch(() => {
       this.c.internal++;
     });
   }
-  afterOpen(key, frame, ingress, payload) {
+  afterOpen(key2, frame, ingress, payload) {
     if (this.closed)
       return;
     const deliveredHere = payload !== null && payload !== void 0;
     if (deliveredHere)
-      this.deliver(key, payload, frame);
+      this.deliver(key2, payload, frame);
     if (this.relayAlways)
       return;
-    const pending = this.pendingOpens.get(key);
-    this.pendingOpens.delete(key);
+    const pending = this.pendingOpens.get(key2);
+    this.pendingOpens.delete(key2);
     if (!deliveredHere)
-      this.relay(key, pending?.best ?? frame, pending?.ingress ?? ingress, "relayed");
+      this.relay(key2, pending?.best ?? frame, pending?.ingress ?? ingress, "relayed");
   }
   /**
    * A copy with a strictly higher ttl than any earlier one: it came by a
@@ -10861,28 +11236,28 @@ var MeshRouter = class {
    * redelivery), so a node within T hops is never left unreached just
    * because a longer path won the race.
    */
-  onUpgrade(key, frame, ingress) {
-    this.seen.add(key, frame.ttl);
+  onUpgrade(key2, frame, ingress) {
+    this.seen.add(key2, frame.ttl);
     this.c.ttlUpgrades++;
     if (this.relayAlways) {
-      this.relay(key, frame, ingress, "reRelayed");
+      this.relay(key2, frame, ingress, "reRelayed");
       return;
     }
-    const pending = this.pendingOpens.get(key);
+    const pending = this.pendingOpens.get(key2);
     if (pending) {
       pending.best = frame;
       pending.ingress = ingress;
       return;
     }
-    if (!this.delivered.has(key))
-      this.relay(key, frame, ingress, "reRelayed");
+    if (!this.delivered.has(key2))
+      this.relay(key2, frame, ingress, "reRelayed");
   }
   /**
    * Carry (DIRECT/DROP) and schedule a relay with ttl-1 after jitter. If a
    * relay of the same frame is still waiting out its jitter, the better copy
    * replaces it in place instead of costing a second transmission.
    */
-  relay(key, frame, ingress, kind) {
+  relay(key2, frame, ingress, kind) {
     if (frame.ttl <= 1)
       return;
     const fwd = { ...frame, ttl: frame.ttl - 1 };
@@ -10892,14 +11267,14 @@ var MeshRouter = class {
       else
         this.courier.upgradeTtl(fwd, ingress);
     }
-    const waiting = this.pendingRelays.get(key);
+    const waiting = this.pendingRelays.get(key2);
     if (waiting) {
       waiting.fwd = fwd;
       waiting.ingress = ingress;
       return;
     }
-    this.pendingRelays.set(key, { fwd, ingress, kind });
-    this.later(() => this.fireRelay(key), this.jitterDelay());
+    this.pendingRelays.set(key2, { fwd, ingress, kind });
+    this.later(() => this.fireRelay(key2), this.jitterDelay());
   }
   /**
    * Queue the frame for every established link except the ingress one (split
@@ -10908,11 +11283,11 @@ var MeshRouter = class {
    * takes every token (its peer's ingress would then drop our own frames).
    * An ingress queue that is full drops the item (egress_relay).
    */
-  fireRelay(key) {
-    const p = this.pendingRelays.get(key);
+  fireRelay(key2) {
+    const p = this.pendingRelays.get(key2);
     if (!p)
       return;
-    this.pendingRelays.delete(key);
+    this.pendingRelays.delete(key2);
     if (!this.links.has(p.ingress)) {
       this.dropped.link_closed++;
       return;
@@ -11038,10 +11413,10 @@ var MeshRouter = class {
       }
     }
   }
-  deliver(key, payload, frame) {
-    if (this.delivered.has(key))
+  deliver(key2, payload, frame) {
+    if (this.delivered.has(key2))
       return;
-    this.delivered.add(key);
+    this.delivered.add(key2);
     this.c.framesDelivered++;
     for (const cb of Array.from(this.subscribers)) {
       try {
@@ -11336,10 +11711,10 @@ var MeshTransport = class {
         return { carrier: "mesh", ok: false, error: "too-large" };
       throw e;
     }
-    const key = this.router.originate(FrameType.Direct, body, { ...params, ttl: opts2.ttl });
+    const key2 = this.router.originate(FrameType.Direct, body, { ...params, ttl: opts2.ttl });
     this.s.sent++;
     const links = this.router.linkInfo().filter((l) => l.established).length;
-    return { carrier: "mesh", ok: true, links, key };
+    return { carrier: "mesh", ok: true, links, key: key2 };
   }
   /** Subscribe to authenticated envelopes addressed to this identity. Returns an unsubscribe function. */
   subscribe(onEnvelope) {
@@ -12668,10 +13043,10 @@ function sha256BytesHex(bytes) {
 }
 function verifyStrictKeyBinding(uuaid, publicKeyHex) {
   if (typeof uuaid !== "string" || typeof publicKeyHex !== "string") return false;
-  const clean4 = publicKeyHex.toLowerCase();
-  if (!/^[0-9a-f]{64}$/.test(clean4)) return false;
-  if (!isStrictEd25519PublicKey(clean4)) return false;
-  return isKeyDerivedUuaid(uuaid, clean4);
+  const clean5 = publicKeyHex.toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(clean5)) return false;
+  if (!isStrictEd25519PublicKey(clean5)) return false;
+  return isKeyDerivedUuaid(uuaid, clean5);
 }
 function verifyPortableDomainDoc(domain, body, publicKeyHex, signatureHex) {
   if (typeof signatureHex !== "string" || !/^[0-9a-f]{128}$/i.test(signatureHex)) return false;
@@ -12680,10 +13055,17 @@ function verifyPortableDomainDoc(domain, body, publicKeyHex, signatureHex) {
 ${jcs(body)}`);
   return verifyBytes(publicKeyHex.toLowerCase(), msg, signatureHex.toLowerCase());
 }
-function formatFirstContactHostCode({ uuaid, publicKeyHex }) {
+function formatFirstContactHostCode({ uuaid, publicKeyHex, releasePublicKeyHex = null }) {
   const cleanKey = String(publicKeyHex ?? "").toLowerCase();
   if (!verifyStrictKeyBinding(uuaid, cleanKey)) {
     throw new Error("FIRST_CONTACT_BAD_HOST_IDENTITY: uuaid does not derive from publicKeyHex");
+  }
+  if (releasePublicKeyHex !== null && releasePublicKeyHex !== void 0 && releasePublicKeyHex !== "") {
+    const cleanRel = String(releasePublicKeyHex).toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(cleanRel) || !isStrictEd25519PublicKey(cleanRel)) {
+      throw new Error("FIRST_CONTACT_BAD_RELEASE_KEY: releasePublicKeyHex must be a canonical 64-hex Ed25519 public key");
+    }
+    return `${FIRST_CONTACT_HOST_CODE_PREFIX}:${uuaid}:${cleanKey}:${cleanRel}`;
   }
   return `${FIRST_CONTACT_HOST_CODE_PREFIX}:${uuaid}:${cleanKey}`;
 }
@@ -12695,23 +13077,46 @@ function parseFirstContactHostCode(input) {
     if (!verifyStrictKeyBinding(obj.uuaid, pub)) {
       throw new Error("FIRST_CONTACT_BAD_HOST_CODE: JSON uuaid/publicKeyHex mismatch");
     }
-    return { uuaid: obj.uuaid, publicKeyHex: pub };
+    const relList = Array.isArray(obj.trustedReleaseKeys) ? obj.trustedReleaseKeys.map((k) => String(k).toLowerCase()) : obj.releasePublicKeyHex ? [String(obj.releasePublicKeyHex).toLowerCase()] : [];
+    for (const rk of relList) {
+      if (!/^[0-9a-f]{64}$/.test(rk) || !isStrictEd25519PublicKey(rk)) {
+        throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Invalid JSON release key");
+      }
+    }
+    return { uuaid: obj.uuaid, publicKeyHex: pub, trustedReleaseKeys: relList };
   }
   const idx1 = raw.indexOf(":");
-  const lastIdx = raw.lastIndexOf(":");
-  if (idx1 <= 0 || lastIdx <= idx1) {
-    throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Expected pfc1:<uuaid>:<64-hex-pubkey>");
+  if (idx1 <= 0) {
+    throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Expected pfc1:<uuaid>:<64-hex-pubkey>[:<64-hex-release-pubkey>]");
   }
   const prefix = raw.slice(0, idx1);
-  const uuaid = raw.slice(idx1 + 1, lastIdx);
-  const publicKeyHex = raw.slice(lastIdx + 1).toLowerCase();
   if (prefix !== FIRST_CONTACT_HOST_CODE_PREFIX) {
     throw new Error(`FIRST_CONTACT_BAD_HOST_CODE: Unsupported prefix '${prefix}'`);
+  }
+  const rest = raw.slice(idx1 + 1);
+  const parts = rest.split(":");
+  if (parts.length < 4) {
+    throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Expected pfc1:<uuaid>:<64-hex-pubkey>");
+  }
+  let uuaid;
+  let publicKeyHex;
+  let trustedReleaseKeys = [];
+  if (parts.length >= 5 && /^[0-9a-f]{64}$/i.test(parts[parts.length - 1]) && /^[0-9a-f]{64}$/i.test(parts[parts.length - 2])) {
+    const relKey = parts[parts.length - 1].toLowerCase();
+    if (!isStrictEd25519PublicKey(relKey)) {
+      throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Non-strict releasePublicKeyHex");
+    }
+    trustedReleaseKeys = [relKey];
+    publicKeyHex = parts[parts.length - 2].toLowerCase();
+    uuaid = parts.slice(0, -2).join(":");
+  } else {
+    publicKeyHex = parts[parts.length - 1].toLowerCase();
+    uuaid = parts.slice(0, -1).join(":");
   }
   if (!verifyStrictKeyBinding(uuaid, publicKeyHex)) {
     throw new Error("FIRST_CONTACT_BAD_HOST_CODE: Host publicKeyHex does not derive uuaid");
   }
-  return { uuaid, publicKeyHex };
+  return { uuaid, publicKeyHex, trustedReleaseKeys };
 }
 function computePortableMerkleOutput(rawBytes) {
   const chunkSize = 4096;
@@ -12729,13 +13134,20 @@ function computePortableMerkleOutput(rawBytes) {
   }
   return { merkleRoot: level[0], chunkCount: leaves.length, byteLength: rawBytes.byteLength };
 }
-function verifyPortableVirginBundle(bundle) {
+function verifyPortableVirginBundle(bundle, { trustedReleaseKeys = null, now = Date.now() } = {}) {
   if (!bundle || typeof bundle !== "object") return { ok: false, reason: "missing-bundle" };
-  const { imageSha256, trustedReleaseKeys, manifest, releaseStatement, filesBase64 } = bundle;
+  const { imageSha256, manifest, releaseStatement, filesBase64 } = bundle;
   if (!Array.isArray(trustedReleaseKeys) || trustedReleaseKeys.length === 0) {
     return { ok: false, reason: "missing-trusted-release-keys" };
   }
-  const trustedSet = new Set(trustedReleaseKeys.map((k) => String(k).toLowerCase()));
+  const trustedSet = /* @__PURE__ */ new Set();
+  for (const k of trustedReleaseKeys) {
+    const clean5 = String(k ?? "").trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(clean5) || !isStrictEd25519PublicKey(clean5)) {
+      return { ok: false, reason: "invalid-trusted-release-key" };
+    }
+    trustedSet.add(clean5);
+  }
   if (!manifest || !trustedSet.has(String(manifest.signerPublicKey ?? "").toLowerCase())) {
     return { ok: false, reason: "untrusted-manifest-signer" };
   }
@@ -12743,8 +13155,14 @@ function verifyPortableVirginBundle(bundle) {
   if (!verifyPortableDomainDoc(MANIFEST_DOMAIN, mBody, manifest.signerPublicKey, mSig)) {
     return { ok: false, reason: "bad-manifest-signature" };
   }
-  if (manifest.imageSha256 !== imageSha256) {
+  if (typeof imageSha256 !== "string" || !/^[0-9a-f]{64}$/.test(imageSha256) || manifest.imageSha256 !== imageSha256) {
     return { ok: false, reason: "image-sha256-mismatch" };
+  }
+  if (manifest.expiresAt !== void 0) {
+    const mExp = Date.parse(String(manifest.expiresAt));
+    if (!Number.isFinite(mExp) || now >= mExp) {
+      return { ok: false, reason: "manifest-expired" };
+    }
   }
   if (!releaseStatement || !trustedSet.has(String(releaseStatement.signerPublicKey ?? "").toLowerCase())) {
     return { ok: false, reason: "untrusted-release-statement-signer" };
@@ -12753,15 +13171,59 @@ function verifyPortableVirginBundle(bundle) {
   if (!verifyPortableDomainDoc(RELEASE_STATEMENT_DOMAIN, rsBody, releaseStatement.signerPublicKey, rsSig)) {
     return { ok: false, reason: "bad-release-statement-signature" };
   }
-  if (!filesBase64 || typeof filesBase64 !== "object") {
+  if (releaseStatement.expiresAt !== void 0) {
+    const rsExp = Date.parse(String(releaseStatement.expiresAt));
+    if (!Number.isFinite(rsExp) || now >= rsExp) {
+      return { ok: false, reason: "release-statement-expired" };
+    }
+  }
+  if (!Number.isInteger(manifest.buildSeq) || manifest.buildSeq < 1) {
+    return { ok: false, reason: "invalid-manifest-build-seq" };
+  }
+  const minSeq = Number.isInteger(releaseStatement.minPermittedBuildSeq) ? releaseStatement.minPermittedBuildSeq : 1;
+  const revokedSeqs = Array.isArray(releaseStatement.revokedBuildSeqs) ? releaseStatement.revokedBuildSeqs : [];
+  if (manifest.buildSeq < minSeq || revokedSeqs.includes(manifest.buildSeq)) {
+    return { ok: false, reason: "revoked-or-below-floor-build-seq" };
+  }
+  const rsTrusted = Array.isArray(releaseStatement.trustedReleaseKeys) ? releaseStatement.trustedReleaseKeys.map((k) => String(k).toLowerCase()) : [];
+  if (rsTrusted.length > 0 && !rsTrusted.includes(String(manifest.signerPublicKey).toLowerCase())) {
+    return { ok: false, reason: "manifest-signer-not-in-release-statement" };
+  }
+  if (!filesBase64 || typeof filesBase64 !== "object" || Array.isArray(filesBase64)) {
     return { ok: false, reason: "missing-bundle-files" };
   }
-  const permitted = manifest.permittedFiles ?? {};
-  for (const [relPath, expectedSha] of Object.entries(permitted)) {
+  const permitted = manifest.permittedFiles;
+  if (!permitted || typeof permitted !== "object" || Array.isArray(permitted)) {
+    return { ok: false, reason: "missing-permitted-files" };
+  }
+  const permittedEntries = Object.entries(permitted);
+  if (permittedEntries.length === 0) {
+    return { ok: false, reason: "empty-permitted-files" };
+  }
+  for (const actualKey of Object.keys(filesBase64)) {
+    if (!Object.prototype.hasOwnProperty.call(permitted, actualKey)) {
+      return { ok: false, reason: `unpermitted-bundle-file:${actualKey}` };
+    }
+  }
+  for (const [relPath, expectedSha] of permittedEntries) {
+    if (!Object.prototype.hasOwnProperty.call(filesBase64, relPath)) {
+      return { ok: false, reason: `missing-file:${relPath}` };
+    }
     const b64 = filesBase64[relPath];
     if (typeof b64 !== "string") return { ok: false, reason: `missing-file:${relPath}` };
-    const actualSha = sha256BytesHex(base64Decode(b64));
+    const decoded = base64Decode(b64);
+    const actualSha = sha256BytesHex(decoded);
     if (actualSha !== expectedSha) return { ok: false, reason: `file-hash-mismatch:${relPath}` };
+    if (relPath === "release-statement.json") {
+      try {
+        const parsedRs = JSON.parse(new TextDecoder("utf-8").decode(decoded));
+        if (jcs(parsedRs) !== jcs(releaseStatement)) {
+          return { ok: false, reason: "release-statement-file-mismatch" };
+        }
+      } catch {
+        return { ok: false, reason: "invalid-release-statement-file" };
+      }
+    }
   }
   return { ok: true, imageSha256 };
 }
@@ -12852,12 +13314,26 @@ function waitForMeshMsg(inbox, predicate, timeoutMs = 3e4, label = "ble-peer-msg
     poll();
   });
 }
+function assertBleOnlyMeshLinks(mesh) {
+  if (typeof mesh?.status !== "function") return;
+  const st = mesh.status();
+  if ((st?.wifi?.attachedLinks ?? 0) > 0) {
+    throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: Non-Bluetooth Wi-Fi/hub links are attached to mesh node");
+  }
+  for (const detail of st?.links?.details ?? []) {
+    const kind = String(detail?.kind ?? detail?.id ?? "").toLowerCase();
+    if (kind.startsWith("wifi-") || kind.includes("http") || kind.includes("ws") || kind.includes("rtc")) {
+      throw new Error(`FIRST_CONTACT_AIRGAP_VIOLATION: Non-Bluetooth link '${kind}' is attached during BLE drill`);
+    }
+  }
+}
 async function runFirstContactBlePeerSession({
   mesh,
   uuaid,
   publicKeyHex,
   signDomain,
   hostCode,
+  trustedReleaseKeys = null,
   displayName = "body-beta-mobile",
   timeoutMs = 45e3
 }) {
@@ -12868,15 +13344,25 @@ async function runFirstContactBlePeerSession({
     throw new Error("FIRST_CONTACT_SIGN_CLOSURE_REQUIRED");
   }
   const host = parseFirstContactHostCode(hostCode);
-  if (host.uuaid === uuaid) {
+  if (host.uuaid === uuaid || host.publicKeyHex === String(publicKeyHex ?? "").toLowerCase()) {
     throw new Error("FIRST_CONTACT_SELF_PAIR_FORBIDDEN: Host and peer must be two distinct citizen identities");
   }
+  const pinnedReleaseKeys = Array.isArray(trustedReleaseKeys) && trustedReleaseKeys.length > 0 ? trustedReleaseKeys : host.trustedReleaseKeys;
+  assertBleOnlyMeshLinks(mesh);
+  mesh.setAirgapBleOnly?.(true);
   let networkCallsAttempted = 0;
   const origFetch = globalThis.fetch;
+  const origWebSocket = globalThis.WebSocket;
   globalThis.fetch = async () => {
     networkCallsAttempted += 1;
     throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: Network fetch attempted during Bluetooth drill");
   };
+  if (typeof origWebSocket === "function") {
+    globalThis.WebSocket = function AirgapBlockedWebSocket() {
+      networkCallsAttempted += 1;
+      throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: WebSocket attempted during Bluetooth drill");
+    };
+  }
   const inbox = [];
   const unsub = mesh.onMessage((msg) => {
     if (msg.sender === host.uuaid) inbox.push(msg);
@@ -12902,10 +13388,14 @@ async function runFirstContactBlePeerSession({
     const welcomeMsg = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-welcome", timeoutMs, "pfc-welcome");
     const { listingA, virginBundle } = welcomeMsg.data;
     const { signature: listASig, ...listABody } = listingA ?? {};
-    if (listABody.uuaid !== host.uuaid || !verifyPortableDomainDoc(SQUARE_LISTING_V, listABody, host.publicKeyHex, listASig)) {
+    const listNow = Date.now();
+    if (listABody.v !== SQUARE_LISTING_V || listABody.uuaid !== host.uuaid || typeof listABody.publicKey !== "string" || listABody.publicKey.toLowerCase() !== host.publicKeyHex || !Number.isInteger(listABody.issuedAt) || !Number.isInteger(listABody.expiresAt) || listABody.expiresAt <= listABody.issuedAt || listABody.issuedAt > listNow + 3e5 || listNow >= listABody.expiresAt || !verifyPortableDomainDoc(SQUARE_LISTING_V, listABody, host.publicKeyHex, listASig)) {
       throw new Error("FIRST_CONTACT_BAD_HOST_LISTING");
     }
-    const bundleCheck = verifyPortableVirginBundle(virginBundle);
+    const bundleCheck = verifyPortableVirginBundle(virginBundle, {
+      trustedReleaseKeys: pinnedReleaseKeys,
+      now: listNow
+    });
     if (!bundleCheck.ok) {
       throw new Error(`FIRST_CONTACT_BAD_VIRGIN_BUNDLE:${bundleCheck.reason}`);
     }
@@ -12961,12 +13451,15 @@ async function runFirstContactBlePeerSession({
       ...ftBBody,
       signature: await signDomain(FIRST_THOUGHT_DOMAIN, ftBBody)
     };
-    const jobPayloadBytes = utf8ToBytes("wood-becomes-forest-fire-carries-itself-offline-ble");
+    const jobNonceBytes = new Uint8Array(8);
+    globalThis.crypto.getRandomValues(jobNonceBytes);
+    const jobNonce = bytesToHex(jobNonceBytes);
+    const jobPayloadBytes = utf8ToBytes(`pfc-ble-segment:${jobNonce}`);
     const payloadBase64 = base64Encode(jobPayloadBytes);
     const jobNow = Date.now();
     const job1Body = {
       v: SEGMENT_JOB_DOMAIN,
-      jobId: "first-contact-job-1",
+      jobId: `pfc-job-${jobNonce}`,
       publisherUuaid: uuaid,
       publisherPublicKey: publicKeyHex,
       operation: "sha256-merkle-segment",
@@ -12987,13 +13480,14 @@ async function runFirstContactBlePeerSession({
     const jobDoneMsg = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-job-complete", timeoutMs, "pfc-job-complete");
     const { claim: claim1, jobResult: jobResult1, readingGenesisEntry } = jobDoneMsg.data;
     const { signature: claimSig, ...claimBody } = claim1 ?? {};
-    if (claimBody.v !== LEASE_CLAIM_DOMAIN || claimBody.claimantUuaid !== host.uuaid || !verifyPortableDomainDoc(LEASE_CLAIM_DOMAIN, claimBody, host.publicKeyHex, claimSig)) {
+    const claimVerifyNow = Date.now();
+    if (claimBody.v !== LEASE_CLAIM_DOMAIN || claimBody.jobId !== job1.jobId || claimBody.inputSha256 !== job1.inputSha256 || claimBody.claimantUuaid !== host.uuaid || typeof claimBody.claimantPublicKey !== "string" || claimBody.claimantPublicKey.toLowerCase() !== host.publicKeyHex || !Number.isInteger(claimBody.epoch) || claimBody.epoch < 1 || !Number.isInteger(claimBody.claimedAt) || !Number.isInteger(claimBody.leaseUntil) || claimBody.leaseUntil <= claimBody.claimedAt || claimBody.claimedAt < job1.issuedAt - 3e4 || claimBody.claimedAt > claimVerifyNow + 3e4 || claimBody.leaseUntil > job1.expiresAt || claimVerifyNow > claimBody.leaseUntil || !verifyPortableDomainDoc(LEASE_CLAIM_DOMAIN, claimBody, host.publicKeyHex, claimSig)) {
       throw new Error("FIRST_CONTACT_BAD_JOB_CLAIM");
     }
     const { signature: resSig, ...resBody } = jobResult1 ?? {};
     const expectedOut = computePortableMerkleOutput(jobPayloadBytes);
     const expectedDigest = sha256BytesHex(utf8ToBytes(jcs(expectedOut)));
-    if (resBody.v !== JOB_RESULT_DOMAIN || resBody.segmentDigest !== expectedDigest || !verifyPortableDomainDoc(JOB_RESULT_DOMAIN, resBody, host.publicKeyHex, resSig)) {
+    if (resBody.v !== JOB_RESULT_DOMAIN || resBody.jobId !== job1.jobId || resBody.operation !== job1.operation || resBody.inputSha256 !== job1.inputSha256 || resBody.claimantUuaid !== host.uuaid || typeof resBody.claimantPublicKey !== "string" || resBody.claimantPublicKey.toLowerCase() !== host.publicKeyHex || resBody.epoch !== claimBody.epoch || resBody.segmentDigest !== expectedDigest || !verifyPortableDomainDoc(JOB_RESULT_DOMAIN, resBody, host.publicKeyHex, resSig)) {
       throw new Error("FIRST_CONTACT_BAD_JOB_RESULT");
     }
     const boardB = createReadingBoard();
@@ -13047,8 +13541,17 @@ async function runFirstContactBlePeerSession({
       }
     });
     const proposeMsg = await waitForMeshMsg(inbox, (m) => m.data?.type === "pfc-propose-log", timeoutMs, "pfc-propose-log");
+    assertBleOnlyMeshLinks(mesh);
     const { logBody, sigA } = proposeMsg.data;
-    if (!logBody || logBody.v !== FIRST_CONTACT_LOG_DOMAIN || logBody.bodyA?.uuaid !== host.uuaid || logBody.bodyB?.uuaid !== uuaid || logBody.transport?.internetTouched !== false || logBody.transport?.networkCallsAttempted !== 0 || networkCallsAttempted !== 0 || !verifyPortableDomainDoc(FIRST_CONTACT_LOG_DOMAIN, logBody, host.publicKeyHex, sigA)) {
+    const expectedHostInfo = derivePeerReportedHostCount({
+      realBluetoothHardwareUsed: Boolean(logBody?.transport?.realBluetoothHardwareUsed),
+      hostOsFamily: logBody?.transport?.hostOsFamily ?? "macos",
+      peerRuntime
+    });
+    const localMeshSt = typeof mesh.status === "function" ? mesh.status() : null;
+    const localBleStats = localMeshSt?.bluetooth?.stats ?? null;
+    const localPacketsObserved = typeof localBleStats?.totalPackets === "number" ? localBleStats.totalPackets : typeof localBleStats?.rxPackets === "number" && typeof localBleStats?.txPackets === "number" ? localBleStats.rxPackets + localBleStats.txPackets : null;
+    if (!logBody || logBody.v !== FIRST_CONTACT_LOG_DOMAIN || logBody.imageSha256 !== imageSha256 || logBody.bodyA?.uuaid !== host.uuaid || String(logBody.bodyA?.publicKey ?? "").toLowerCase() !== host.publicKeyHex || logBody.bodyB?.uuaid !== uuaid || String(logBody.bodyB?.publicKey ?? "").toLowerCase() !== String(publicKeyHex ?? "").toLowerCase() || logBody.transport?.internetTouched !== false || logBody.transport?.networkCallsAttempted !== 0 || networkCallsAttempted !== 0 || logBody.transport?.hostCount !== expectedHostInfo.hostCount || logBody.transport?.hostDistinctness !== expectedHostInfo.hostDistinctness || localPacketsObserved !== null && localPacketsObserved > 0 && logBody.transport?.blePacketsExchanged !== localPacketsObserved || jcs(logBody.brainLeaseReceipt) !== jcs(brainLeaseReceipt) || jcs(logBody.firstThoughts?.bodyA) !== jcs(firstThoughtA) || jcs(logBody.firstThoughts?.bodyB) !== jcs(firstThoughtB) || jcs(logBody.job1) !== jcs(job1) || jcs(logBody.job1Receipt) !== jcs(job1Receipt) || jcs(logBody.readingGenesisEntry) !== jcs(readingGenesisEntry) || !verifyPortableDomainDoc(FIRST_CONTACT_LOG_DOMAIN, logBody, host.publicKeyHex, sigA)) {
       throw new Error("FIRST_CONTACT_LOG_PROPOSAL_INVALID");
     }
     const sigB = await signDomain(FIRST_CONTACT_LOG_DOMAIN, logBody);
@@ -13072,6 +13575,10 @@ async function runFirstContactBlePeerSession({
     return { ok: true, log: signedLog, verification };
   } finally {
     globalThis.fetch = origFetch;
+    if (typeof origWebSocket === "function") {
+      globalThis.WebSocket = origWebSocket;
+    }
+    mesh.setAirgapBleOnly?.(false);
     unsub();
   }
 }
@@ -13705,8 +14212,8 @@ function createPillarMeshNode({
   permittedOrigins = null,
   createPeerConnectionImpl = createLanPeerConnection,
   env = realEnv(),
-  fetchImpl = globalThis.fetch,
-  WebSocketImpl = globalThis.WebSocket,
+  fetchImpl = null,
+  WebSocketImpl = null,
   allowLoopbackInTests = false
 } = {}) {
   if (!identity?.uuaid || !identity?.publicKeyHex || !identity?.seedHex) {
@@ -13727,6 +14234,9 @@ function createPillarMeshNode({
   const attachedWifiLinks = /* @__PURE__ */ new Map();
   const pendingOfflineOffers = /* @__PURE__ */ new Map();
   const openPcs = /* @__PURE__ */ new Set();
+  let airgapBleOnly = false;
+  const OFFLINE_OFFER_TTL_MS = 5 * 6e4;
+  const ENVELOPE_SEEN_TTL_MS = (ISSUED_AT_MAX_AGE_SEC + ISSUED_AT_MAX_FUTURE_SEC) * 1e3;
   const newPeerConnection = () => {
     const pc = createPeerConnectionImpl();
     openPcs.add(pc);
@@ -13734,23 +14244,52 @@ function createPillarMeshNode({
   };
   const allowedRtcPeers = new Set(Array.isArray(authorizedRtcPeers) ? authorizedRtcPeers : []);
   const receivedMessages = [];
-  const receivedIds = /* @__PURE__ */ new Set();
+  const seenEnvelopeIds = new SeenSet({
+    capacity: 4096,
+    ttlMs: ENVELOPE_SEEN_TTL_MS,
+    now: () => env.now()
+  });
+  const inFlightEnvelopeIds = /* @__PURE__ */ new Set();
   const messageListeners = /* @__PURE__ */ new Set();
   const MAX_RECEIVED_BUFFER = 512;
+  function pruneExpiredOfflineOffers() {
+    const nowMs = env.now();
+    for (const [sid, entry] of pendingOfflineOffers) {
+      if (nowMs - entry.createdAt > OFFLINE_OFFER_TTL_MS) {
+        pendingOfflineOffers.delete(sid);
+        try {
+          entry.pc.close();
+        } catch {
+        }
+      }
+    }
+  }
   function ensureStarted() {
     if (!running || !transport) {
       throw new Error("MESH_NOT_RUNNING: Call await mesh.start() before using Bluetooth or Wi-Fi mesh links");
     }
   }
+  function isEnvelopeCreatedAtFresh(createdAt) {
+    if (createdAt === void 0 || createdAt === null || createdAt === "") return true;
+    const ts = typeof createdAt === "number" ? createdAt : Date.parse(String(createdAt));
+    if (!Number.isFinite(ts)) return false;
+    const nowMs = env.now();
+    if (nowMs - ts > ISSUED_AT_MAX_AGE_SEC * 1e3) return false;
+    if (ts - nowMs > ISSUED_AT_MAX_FUTURE_SEC * 1e3) return false;
+    return true;
+  }
   async function onInboundMeshEnvelope(envelope, ctx) {
-    if (receivedIds.has(envelope.id)) return;
+    const envId = typeof envelope?.id === "string" ? envelope.id : "";
+    if (!envId || seenEnvelopeIds.has(envId) || inFlightEnvelopeIds.has(envId)) return;
+    if (!isEnvelopeCreatedAtFresh(envelope.createdAt)) return;
+    inFlightEnvelopeIds.add(envId);
     try {
       const opened = await decryptDetailed(privateRef, envelope);
+      seenEnvelopeIds.add(envId);
       if (opened.payload && typeof opened.payload === "object" && "_rtc" in opened.payload && rtcConnector) {
         await rtcConnector.handle(opened.payload, { from: envelope.sender });
         return;
       }
-      receivedIds.add(envelope.id);
       const sanitized = sanitizeInboundAgentMessage(envelope, opened.payload, {
         carrier: `mesh:${ctx.via}`,
         seq: null
@@ -13758,8 +14297,7 @@ function createPillarMeshNode({
       sanitized.meshFrameKey = ctx.key;
       receivedMessages.push(sanitized);
       if (receivedMessages.length > MAX_RECEIVED_BUFFER) {
-        const evicted = receivedMessages.shift();
-        if (evicted?.id) receivedIds.delete(evicted.id);
+        receivedMessages.shift();
       }
       for (const cb of Array.from(messageListeners)) {
         try {
@@ -13768,6 +14306,8 @@ function createPillarMeshNode({
         }
       }
     } catch {
+    } finally {
+      inFlightEnvelopeIds.delete(envId);
     }
   }
   async function start({
@@ -13824,9 +14364,9 @@ function createPillarMeshNode({
   async function stop() {
     running = false;
     bleState = "off";
-    for (const [, pc] of pendingOfflineOffers) {
+    for (const [, entry] of pendingOfflineOffers) {
       try {
-        pc.close();
+        (entry?.pc ?? entry).close();
       } catch {
       }
     }
@@ -13881,6 +14421,9 @@ function createPillarMeshNode({
   }
   function attachCustomLink(link) {
     ensureStarted();
+    if (airgapBleOnly && !String(link?.kind ?? "").startsWith("ble")) {
+      throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: Cannot attach non-Bluetooth link during BLE-only airgap drill");
+    }
     transport.router.attach(link);
     attachedWifiLinks.set(link.id, link);
     link.onClose(() => {
@@ -13889,19 +14432,24 @@ function createPillarMeshNode({
     return { ok: true, linkId: link.id, kind: link.kind, mtu: link.mtu };
   }
   async function connectWifiHub(hubOriginOrWsUrl = null, opts2 = {}) {
+    if (airgapBleOnly) {
+      throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: Cannot open Wi-Fi hub link during BLE-only airgap drill");
+    }
     if (!running) await start({ bluetooth: false });
     const myTransport = transport;
+    const effectiveFetch = fetchImpl ?? (typeof globalThis.fetch === "function" ? (...a) => globalThis.fetch(...a) : void 0);
+    const effectiveWS = WebSocketImpl ?? globalThis.WebSocket;
     const target = hubOriginOrWsUrl ?? (typeof globalThis.location?.origin === "string" ? globalThis.location.origin : "http://127.0.0.1:8788");
     const link = target.startsWith("ws://") || target.startsWith("wss://") ? await createWebSocketMeshLink({
       ...opts2,
       wsUrl: target,
-      WebSocketImpl,
+      WebSocketImpl: effectiveWS,
       permittedOrigins,
       allowLoopbackInTests
     }) : await createHttpRelayMeshLink({
       ...opts2,
       hubOrigin: target,
-      fetchImpl,
+      fetchImpl: effectiveFetch,
       permittedOrigins,
       allowLoopbackInTests
     });
@@ -13958,7 +14506,8 @@ function createPillarMeshNode({
         } catch {
         }
       });
-      pendingOfflineOffers.set(sessionId, pc);
+      pruneExpiredOfflineOffers();
+      pendingOfflineOffers.set(sessionId, { pc, createdAt: env.now() });
       return { ok: true, sessionId, offerCode };
     } catch (err) {
       try {
@@ -14011,7 +14560,9 @@ function createPillarMeshNode({
   }
   async function completeOfflineWifiAnswer(sessionId, answerCode) {
     ensureStarted();
-    const pc = pendingOfflineOffers.get(sessionId);
+    pruneExpiredOfflineOffers();
+    const entry = pendingOfflineOffers.get(sessionId);
+    const pc = entry?.pc ?? null;
     if (!pc) throw new Error(`MESH_WIFI_SESSION_NOT_FOUND: Unknown or expired offline Wi-Fi offer session '${sessionId}'`);
     const parsedAnswer = decodeSignal(String(answerCode).trim());
     if (parsedAnswer.role !== "answer") throw new Error("MESH_WIFI_ANSWER_EXPECTED: Provided signal is not an answer");
@@ -14114,6 +14665,9 @@ function createPillarMeshNode({
       routerStats
     };
   }
+  function setAirgapBleOnly(enabled) {
+    airgapBleOnly = Boolean(enabled);
+  }
   return Object.freeze({
     get router() {
       return transport ? transport.router : null;
@@ -14124,6 +14678,7 @@ function createPillarMeshNode({
     start,
     stop,
     status,
+    setAirgapBleOnly,
     connectWebBluetoothPeer,
     connectWifiHub,
     connectWifiRtcPeer,
@@ -14151,6 +14706,19 @@ var BROWSER_RUN_MODE_BOUNDARY = Object.freeze({
   outboundNetworkFilter: "CSP connect-src + URL origin allowlist (https://agentnet.chat, https://api.uuaid.org, https://pillar*.uuaid.org; credentials:omit, redirect:error)",
   leasedJobSandbox: "REFUSED (BOUNDARY_UNAVAILABLE) \u2014 browser tabs lack Linux cgroup v2 + namespace isolation"
 });
+var legacyReadingWrites = /* @__PURE__ */ new Map();
+async function withLegacyReadingLock(key2, action) {
+  const locks = globalThis.navigator?.locks;
+  if (typeof locks?.request === "function") return locks.request(key2, { mode: "exclusive" }, action);
+  const prior = legacyReadingWrites.get(key2) ?? Promise.resolve();
+  const current = prior.then(action, action);
+  legacyReadingWrites.set(key2, current);
+  try {
+    return await current;
+  } finally {
+    if (legacyReadingWrites.get(key2) === current) legacyReadingWrites.delete(key2);
+  }
+}
 function createMemoryKvStore() {
   const map = /* @__PURE__ */ new Map();
   return {
@@ -14159,6 +14727,11 @@ function createMemoryKvStore() {
     },
     async set(k, v) {
       map.set(k, String(v));
+    },
+    async putReading(key2, previous, next) {
+      if (map.get("pillar-os:consent-revoked") || (map.get(key2) ?? null) !== previous) return false;
+      map.set(key2, next);
+      return true;
     },
     async setIfAbsent(k, v) {
       if (map.has(k)) return false;
@@ -14191,12 +14764,12 @@ function createIndexedDbKvStore({ dbName = "pillar-os-browser-home", storeName =
     });
   }
   return {
-    async get(key) {
+    async get(key2) {
       const db = await openDb();
       try {
         return await new Promise((resolve, reject) => {
           const tx = db.transaction(storeName, "readonly");
-          const req = tx.objectStore(storeName).get(key);
+          const req = tx.objectStore(storeName).get(key2);
           req.onsuccess = () => resolve(req.result ?? null);
           req.onerror = () => reject(req.error);
         });
@@ -14204,12 +14777,12 @@ function createIndexedDbKvStore({ dbName = "pillar-os-browser-home", storeName =
         db.close();
       }
     },
-    async set(key, val) {
+    async set(key2, val) {
       const db = await openDb();
       try {
         await new Promise((resolve, reject) => {
           const tx = db.transaction(storeName, "readwrite");
-          tx.objectStore(storeName).put(String(val), key);
+          tx.objectStore(storeName).put(String(val), key2);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
@@ -14218,12 +14791,12 @@ function createIndexedDbKvStore({ dbName = "pillar-os-browser-home", storeName =
       }
     },
     /** `add` fails with `ConstraintError` when the key already exists so only one tab stores the first vault. */
-    async setIfAbsent(key, val) {
+    async setIfAbsent(key2, val) {
       const db = await openDb();
       try {
         return await new Promise((resolve, reject) => {
           const tx = db.transaction(storeName, "readwrite");
-          const req = tx.objectStore(storeName).add(String(val), key);
+          const req = tx.objectStore(storeName).add(String(val), key2);
           let exists = false;
           req.onerror = (ev) => {
             exists = req.error?.name === "ConstraintError";
@@ -14240,12 +14813,35 @@ function createIndexedDbKvStore({ dbName = "pillar-os-browser-home", storeName =
         db.close();
       }
     },
-    async delete(key) {
+    async putReading(key2, previous, next) {
+      const db = await openDb();
+      try {
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readwrite");
+          const kv = tx.objectStore(storeName);
+          const current = kv.get(key2);
+          const revoked = kv.get("pillar-os:consent-revoked");
+          let saved = false;
+          revoked.onsuccess = () => {
+            if (!revoked.result && (current.result ?? null) === previous) {
+              kv.put(next, key2);
+              saved = true;
+            }
+          };
+          tx.oncomplete = () => resolve(saved);
+          tx.onerror = () => reject(tx.error ?? new Error("IndexedDB Reading write failed"));
+          tx.onabort = () => reject(tx.error ?? new Error("IndexedDB Reading write aborted"));
+        });
+      } finally {
+        db.close();
+      }
+    },
+    async delete(key2) {
       const db = await openDb();
       try {
         await new Promise((resolve, reject) => {
           const tx = db.transaction(storeName, "readwrite");
-          tx.objectStore(storeName).delete(key);
+          tx.objectStore(storeName).delete(key2);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
@@ -14308,11 +14904,11 @@ async function sealBrowserVaultRecord(record, passphrase) {
     salt: saltHex,
     uuaid: record.uuaid
   };
-  const key = await deriveBrowserAesKey(passphrase, salt, BROWSER_PBKDF2_ITERATIONS);
+  const key2 = await deriveBrowserAesKey(passphrase, salt, BROWSER_PBKDF2_ITERATIONS);
   const pt = utf8ToBytes(JSON.stringify(record));
   const ctBuf = await globalThis.crypto.subtle.encrypt(
     { name: "AES-GCM", iv, additionalData: utf8ToBytes(jcs(aadObj)), tagLength: 128 },
-    key,
+    key2,
     pt
   );
   return {
@@ -14335,7 +14931,7 @@ async function openBrowserVaultRecord(envelope, passphrase) {
   if (salt.byteLength !== 32 || iv.byteLength !== 12) {
     throw new Error("BROWSER_VAULT_BAD_NONCE: Invalid salt or IV length");
   }
-  const key = await deriveBrowserAesKey(passphrase, salt, envelope.iterations);
+  const key2 = await deriveBrowserAesKey(passphrase, salt, envelope.iterations);
   const aadObj = {
     v: envelope.v,
     generation: envelope.generation,
@@ -14344,7 +14940,7 @@ async function openBrowserVaultRecord(envelope, passphrase) {
   };
   const ptBuf = await globalThis.crypto.subtle.decrypt(
     { name: "AES-GCM", iv, additionalData: utf8ToBytes(jcs(aadObj)), tagLength: 128 },
-    key,
+    key2,
     hexToBytes(envelope.ct)
   );
   return JSON.parse(new TextDecoder("utf-8").decode(new Uint8Array(ptBuf)));
@@ -14900,7 +15496,58 @@ async function wakeBrowserPillarOs({
       return signBytes(identity.seedHex.toLowerCase(), formatDomainSigningBytes(domain, body));
     }
   });
+  let sessionReadings = [];
+  const readingKey = "pillar-os:newborn:" + publicUuaid;
+  let previousReading = null;
+  async function checkLearning() {
+    await assertActive();
+    if (Date.now() >= Date.parse(consent.expiresAt)) throw new Error("CONSENT_EXPIRED");
+  }
+  async function readLearning() {
+    if (storageMode === "session") return sessionReadings;
+    previousReading = await store.get(readingKey) ?? null;
+    if (previousReading === null) return [];
+    const record = await openBrowserVaultRecord(JSON.parse(previousReading), passphrase);
+    if (record?.uuaid !== readingKey || !Array.isArray(record.rows) || record.rows.length !== record.generation)
+      throw new Error("NEWBORN_HOME_CHANGED");
+    return record.rows;
+  }
+  const learner = createNewbornBrain({
+    identity: brainSigner,
+    assertActive: checkLearning,
+    read: readLearning,
+    write: (next, expected) => withBrowserVaultLock(async () => {
+      await checkLearning();
+      if (storageMode === "session") {
+        if ((sessionReadings.at(-1)?.entry.entryId ?? "genesis") !== expected) throw new Error("NEWBORN_HEAD_CHANGED");
+        sessionReadings = next;
+        return;
+      }
+      const sealed = await sealBrowserVaultRecord({ uuaid: readingKey, generation: next.length, rows: next }, passphrase);
+      await checkLearning();
+      const encoded = JSON.stringify(sealed);
+      if (typeof store.putReading === "function") {
+        if (!await store.putReading(readingKey, previousReading, encoded)) throw new Error("NEWBORN_HEAD_CHANGED");
+        return;
+      }
+      await withLegacyReadingLock(readingKey, async () => {
+        if ((await store.get(readingKey) ?? null) !== previousReading) throw new Error("NEWBORN_HEAD_CHANGED");
+        await checkLearning();
+        await store.set(readingKey, encoded);
+        if (await store.get(readingKey) !== encoded) throw new Error("NEWBORN_HEAD_CHANGED");
+      });
+    }),
+    local: async ({ prompt, context, task }) => {
+      if (!brainSlot.describe().verifiedWeights) return null;
+      const out = await brainSlot.think({ prompt: context + prompt, task, maxTokens: 192 });
+      return { reply: out.reply, model: out.model };
+    },
+    requestLease: (opts2) => leaseBrainOverMesh({ ...opts2, mesh, requesterIdentity: brainSigner })
+  });
+  if (firstBoot && !revokePending) await learner.birth();
+  const { birth: signBirth, recordExchange, ...learningApi } = learner;
   const brain = Object.freeze({
+    newborn: Object.freeze(learningApi),
     async attach(backend) {
       await assertActive();
       brainSlot.fill(backend);
@@ -14920,12 +15567,16 @@ async function wakeBrowserPillarOs({
     },
     async firstThought(opts2 = {}) {
       await assertActive();
-      return brainSlot.signFirstThought({
-        ...opts2,
-        identity: brainSigner,
-        allowUnpinnedSystemBuiltinBrain: Boolean(
-          consent.allowUnpinnedSystemBuiltinBrain === true && opts2.allowUnpinnedSystemBuiltinBrain !== false
-        )
+      return signBirth({
+        prompt: opts2.prompt,
+        make: !brainSlot.describe().filled ? null : ({ prompt }) => brainSlot.signFirstThought({
+          ...opts2,
+          prompt,
+          identity: brainSigner,
+          allowUnpinnedSystemBuiltinBrain: Boolean(
+            consent.allowUnpinnedSystemBuiltinBrain === true && opts2.allowUnpinnedSystemBuiltinBrain !== false
+          )
+        })
       });
     },
     async configureLeaseServer({
@@ -14933,7 +15584,8 @@ async function wakeBrowserPillarOs({
       enabled = false,
       perPeerPerMinute = 6,
       maxLifeMs = 12e4,
-      maxTokens = 512
+      maxTokens = 512,
+      recordReciprocity = false
     } = {}) {
       await assertActive();
       if (brainLeaseServer) {
@@ -14944,6 +15596,7 @@ async function wakeBrowserPillarOs({
         mesh,
         providerIdentity: brainSigner,
         floorBrain: brainSlot.asFloorBrain({ maxTokens }),
+        onIssued: recordReciprocity ? (exchange) => recordExchange("served", exchange) : null,
         allowLessees,
         enabled,
         perPeerPerMinute,
@@ -15013,6 +15666,12 @@ async function wakeBrowserPillarOs({
       if (!shouldWithdraw || directoryRemoved) {
         identity = null;
         vaultRecord = null;
+        sessionReadings = [];
+        previousReading = null;
+        if (storageMode === "encrypted-local") {
+          if (typeof store.putReading === "function") await store.delete(readingKey);
+          else await withLegacyReadingLock(readingKey, () => store.delete(readingKey));
+        }
         hasDirectoryListing = false;
         sessionProvidersStore = createEmptyBrainProvidersStore();
         sessionOAuthPending = null;
@@ -15046,7 +15705,7 @@ async function wakeBrowserPillarOs({
     agentnet,
     mesh,
     brain,
-    async runBleFirstContactPeer({ hostCode, pairBluetooth = true, timeoutMs = 45e3 } = {}) {
+    async runBleFirstContactPeer({ hostCode, trustedReleaseKeys = null, pairBluetooth = true, timeoutMs = 45e3 } = {}) {
       await assertActive();
       if (!rawMesh.status().running) {
         await mesh.start({ bluetooth: true });
@@ -15059,6 +15718,7 @@ async function wakeBrowserPillarOs({
         uuaid: publicUuaid,
         publicKeyHex,
         hostCode,
+        trustedReleaseKeys,
         displayName: agentName,
         timeoutMs,
         signDomain: async (domain, body) => {

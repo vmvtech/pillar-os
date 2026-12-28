@@ -633,10 +633,10 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
           { uuaid: witness2.uuaid, publicKey: witness2.publicKeyHex, hostId: "host-us-2" },
         ],
       });
-      const claim = claimSegmentLease({ job, claimantIdentity: claimant });
+      const claim = claimSegmentLease({ job, claimantIdentity: claimant, allowStatelessInUnitTests: true });
       if (process.platform !== "linux") {
         await assert.rejects(
-          () => executeLeasedSegmentJob({ job, claim, payloadBase64, claimantIdentity: claimant }),
+          () => executeLeasedSegmentJob({ job, claim, payloadBase64, claimantIdentity: claimant, allowStatelessInUnitTests: true }),
           /BOUNDARY_UNAVAILABLE/,
         );
       }
@@ -666,6 +666,7 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
         jobResult,
         witnessIdentities: [witness1],
         payloadBase64,
+        allowStatelessInUnitTests: true,
       });
       assert.equal(singleReceipt.independence, "independence-not-proven");
       assert.equal(singleReceipt.creditAwarded, null);
@@ -677,6 +678,7 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
         jobResult,
         witnessIdentities: [witness1, witness2],
         payloadBase64,
+        allowStatelessInUnitTests: true,
       });
       assert.equal(quorumReceipt.independence, "publisher-quorum-verified");
       assert.deepEqual(quorumReceipt.creditAwarded, { standingPoints: 1, witnessCredit: 1 });
@@ -721,6 +723,7 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
         trustedReleaseKeys: [releaseKeys.publicKeyHex],
         releaseStatement: floor2Statement,
         consentDoc: consentOta,
+        allowUnattendedInUnitTests: true,
       });
       assert.equal(applied.ok, true);
       assert.equal(applied.highestBootedBuildSeq, 1); // Not advanced before boot health confirmation!
@@ -852,7 +855,7 @@ describe("Pillar-OS Full Specification & RedTeam C1..C12 Verification Suite", ()
       assert.match(oldNodeRes.stderr, /Node\.js >= 22 is required/);
 
       // R1 & V1 B1: If real compiled release image exists, verify wakePillarOs succeeds on it with release-statement.json!
-      const realRel = join(process.cwd(), "releases", "pillar-os-0.2.2-linux-arm64");
+      const realRel = join(process.cwd(), "releases", "pillar-os-0.2.3-linux-arm64");
       if (existsSync(join(realRel, "manifest.json"))) {
         const realMeta = JSON.parse(readFileSync(join(realRel, "manifest.json"), "utf8"));
         const realState = join(tmp, "real-rel-state");

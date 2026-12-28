@@ -573,6 +573,7 @@ export function createBrainLeaseServer({
   maxLifeMs = MAX_BRAIN_LEASE_LIFE_MS,
   maxTokens = MAX_BRAIN_LEASE_TOKENS,
   isBusy = null,
+  onIssued = null,
   nowFn = () => Date.now(),
 }) {
   if (!mesh || typeof mesh.onMessage !== "function" || typeof mesh.send !== "function") {
@@ -719,6 +720,7 @@ export function createBrainLeaseServer({
         leaseRequest: req,
         now,
       });
+      if (onIssued) await onIssued({ leaseRequest: req, leaseReceipt: receipt });
       await mesh.send({
         to: msg.sender,
         toPublicKey: msg.senderPublicKey ?? req.requesterPublicKey,

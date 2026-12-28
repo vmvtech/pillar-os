@@ -248,37 +248,58 @@ function hostBypassedByNoProxy(hostname, noProxyEnv = process.env.NO_PROXY ?? pr
 const DEFAULT_PROXY_DNS_UNAVAILABLE_CACHE = new Map();
 const MAX_PROXY_DNS_CACHE_ENTRIES = 128;
 
-function lookupWithTimeout(lookupFn, host, timeoutMs) {
+function lookupWithTimeout(lookupFn, host, timeoutMs, onLateResult = null) {
   if (!(timeoutMs > 0)) {
     return lookupFn(host, { all: true });
   }
   return new Promise((resolvePromise, rejectPromise) => {
     let settled = false;
+    let timedOut = false;
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
+      timedOut = true;
       const err = new Error(`DNS lookup timed out after ${timeoutMs}ms for ${host}`);
       err.code = "ETIMEOUT";
       rejectPromise(err);
     }, timeoutMs);
-    timer.unref?.();
     Promise.resolve()
       .then(() => lookupFn(host, { all: true }))
       .then(
         (res) => {
-          if (settled) return;
-          settled = true;
           clearTimeout(timer);
+          if (settled) {
+            if (timedOut && typeof onLateResult === "function") {
+              try {
+                onLateResult(res);
+              } catch {}
+            }
+            return;
+          }
+          settled = true;
           resolvePromise(res);
         },
         (err) => {
+          clearTimeout(timer);
           if (settled) return;
           settled = true;
-          clearTimeout(timer);
           rejectPromise(err);
         },
       );
   });
+}
+
+function findForbiddenResolvedIp(records, canUseCageProxy) {
+  if (!Array.isArray(records)) return null;
+  for (const rec of records) {
+    if (isForbiddenPrivateOrMetadataIp(rec?.address)) {
+      if (canUseCageProxy && isProxySynthesizedIp(rec.address)) {
+        continue;
+      }
+      return rec.address;
+    }
+  }
+  return null;
 }
 
 function readProxyDnsFailureCache(cacheMap, hostKey, nowMs) {
@@ -292,13 +313,17 @@ function readProxyDnsFailureCache(cacheMap, hostKey, nowMs) {
   return entry;
 }
 
-function writeProxyDnsFailureCache(cacheMap, hostKey, code, ttlMs, nowMs) {
+function writeProxyDnsFailureCache(cacheMap, hostKey, code, ttlMs, nowMs, blockedIp = null) {
   if (!cacheMap || !(ttlMs > 0)) return;
+  const existing = cacheMap.get(hostKey);
+  if (existing && nowMs < existing.expiresAt && existing.blockedIp && !blockedIp) {
+    return;
+  }
   if (cacheMap.size >= MAX_PROXY_DNS_CACHE_ENTRIES && !cacheMap.has(hostKey)) {
     const oldestKey = cacheMap.keys().next().value;
     if (oldestKey !== undefined) cacheMap.delete(oldestKey);
   }
-  cacheMap.set(hostKey, { code, expiresAt: nowMs + ttlMs });
+  cacheMap.set(hostKey, { code, blockedIp, expiresAt: nowMs + ttlMs });
 }
 
 export async function assertPermittedEgressUrl(
@@ -310,7 +335,8 @@ export async function assertPermittedEgressUrl(
     allowProxyDnsForPinnedOrigins = true,
     httpsProxyUrl = undefined,
     lookupFn = lookup,
-    proxyDnsTimeoutMs = 2_000,
+    proxyDnsTimeoutMs = undefined,
+    customProxyDnsTimeoutMs = 5_000,
     proxyDnsCacheTtlMs = 60_000,
     proxyDnsCache = undefined,
   } = {},
@@ -381,7 +407,7 @@ export async function assertPermittedEgressUrl(
     }
     if (isIP(proxyHost) === 0 && !isLoopbackHost(proxyHost) && lookupFn === lookup) {
       try {
-        const proxyRecs = await lookupWithTimeout(lookup, proxyHost, proxyDnsTimeoutMs);
+        const proxyRecs = await lookupWithTimeout(lookup, proxyHost, proxyDnsTimeoutMs ?? 2_000);
         for (const pr of proxyRecs) {
           if (isMetadataOrQemuGatewayHost(pr.address)) {
             throw new Error(`EGRESS_BLOCKED: HTTPS_PROXY host ${proxyHost} resolved to forbidden metadata/gateway IP ${pr.address}`);
@@ -393,10 +419,24 @@ export async function assertPermittedEgressUrl(
     }
   }
 
+  const isBuiltInPublicCaOrigin = BUILTIN_PUBLIC_CA_HTTPS_ORIGINS.has(url.origin);
+  const effectiveProxyDnsTimeoutMs =
+    proxyDnsTimeoutMs !== undefined ? proxyDnsTimeoutMs : isBuiltInPublicCaOrigin ? 2_000 : customProxyDnsTimeoutMs;
   const effectiveDnsCache =
-    proxyDnsCache !== undefined ? proxyDnsCache : lookupFn === lookup ? DEFAULT_PROXY_DNS_UNAVAILABLE_CACHE : null;
+    isBuiltInPublicCaOrigin
+      ? proxyDnsCache !== undefined
+        ? proxyDnsCache
+        : lookupFn === lookup
+          ? DEFAULT_PROXY_DNS_UNAVAILABLE_CACHE
+          : null
+      : null;
   const hostKey = host.toLowerCase();
-  const cachedDnsFailure = useHttpsProxy ? readProxyDnsFailureCache(effectiveDnsCache, hostKey, Date.now()) : null;
+  const cachedDnsFailure = useHttpsProxy && isBuiltInPublicCaOrigin
+    ? readProxyDnsFailureCache(effectiveDnsCache, hostKey, Date.now())
+    : null;
+  if (cachedDnsFailure?.blockedIp) {
+    throw new Error(`EGRESS_BLOCKED: Host ${host} resolved to forbidden private/metadata IP ${cachedDnsFailure.blockedIp}`);
+  }
 
   let records = null;
   let dnsErr = null;
@@ -406,10 +446,30 @@ export async function assertPermittedEgressUrl(
     });
   } else {
     try {
+      const onLateDnsResult =
+        useHttpsProxy && isBuiltInPublicCaOrigin && effectiveDnsCache
+          ? (lateRecords) => {
+              const badLateIp = findForbiddenResolvedIp(lateRecords, canUseCageProxy);
+              if (badLateIp) {
+                writeProxyDnsFailureCache(
+                  effectiveDnsCache,
+                  hostKey,
+                  "EGRESS_BLOCKED_LATE_DNS",
+                  proxyDnsCacheTtlMs,
+                  Date.now(),
+                  badLateIp,
+                );
+              } else if (Array.isArray(lateRecords) && lateRecords.length > 0) {
+                const existing = effectiveDnsCache.get(hostKey);
+                if (!(existing && Date.now() < existing.expiresAt && existing.blockedIp)) {
+                  effectiveDnsCache.delete(hostKey);
+                }
+              }
+            }
+          : null;
       records = await (useHttpsProxy
-        ? lookupWithTimeout(lookupFn, host, proxyDnsTimeoutMs)
+        ? lookupWithTimeout(lookupFn, host, effectiveProxyDnsTimeoutMs, onLateDnsResult)
         : lookupFn(host, { all: true }));
-      effectiveDnsCache?.delete(hostKey);
     } catch (err) {
       dnsErr = err;
     }
@@ -427,13 +487,13 @@ export async function assertPermittedEgressUrl(
       code === "ESERVFAIL" ||
       code === "EREFUSED" ||
       code === "ETIMEOUT";
-    if (isDnsUnavailable && !cachedDnsFailure) {
+    if (isDnsUnavailable && isBuiltInPublicCaOrigin && !cachedDnsFailure) {
       writeProxyDnsFailureCache(effectiveDnsCache, hostKey, code, proxyDnsCacheTtlMs, Date.now());
     }
     const allowBuiltInZeroDnsFallback =
       (lookupFn === lookup || proxyDnsCache !== undefined) &&
       isDnsUnavailable &&
-      BUILTIN_PUBLIC_CA_HTTPS_ORIGINS.has(url.origin);
+      isBuiltInPublicCaOrigin;
     if (!allowBuiltInZeroDnsFallback) {
       throw new Error(
         `EGRESS_BLOCKED: DNS lookup failed for ${host} under HTTPS_PROXY (${code || dnsErr?.message || dnsErr}); for custom origins in zero-DNS environments, map ${host} to a 198.18.0.0/15 Fake-IP in /etc/hosts`,
@@ -443,14 +503,11 @@ export async function assertPermittedEgressUrl(
     if (!Array.isArray(records) || !records.length) {
       throw new Error(`EGRESS_BLOCKED: DNS returned 0 addresses for ${host}`);
     }
-    for (const rec of records) {
-      if (isForbiddenPrivateOrMetadataIp(rec.address)) {
-        if (canUseCageProxy && isProxySynthesizedIp(rec.address)) {
-          continue;
-        }
-        throw new Error(`EGRESS_BLOCKED: Host ${host} resolved to forbidden private/metadata IP ${rec.address}`);
-      }
+    const badIp = findForbiddenResolvedIp(records, canUseCageProxy);
+    if (badIp) {
+      throw new Error(`EGRESS_BLOCKED: Host ${host} resolved to forbidden private/metadata IP ${badIp}`);
     }
+    effectiveDnsCache?.delete(hostKey);
   }
 
   if (useHttpsProxy && parsedProxy) {
@@ -845,11 +902,12 @@ export async function checkRemoteGeneration({
     if (requireSource || expectListed) {
       return {
         ok: false,
+        remoteChecked: false,
         code: "GENERATION_SOURCE_UNREACHABLE",
         reason: "No Square generation source configured while requireSource=true",
       };
     }
-    return { ok: true, remote: null };
+    return { ok: true, remote: null, remoteChecked: false, skippedReason: "no-square-configured" };
   }
   try {
     const base = squareUrl.replace(/\/+$/, "");
@@ -866,13 +924,14 @@ export async function checkRemoteGeneration({
       if (expectListed || requireSource) {
         return {
           ok: false,
+          remoteChecked: true,
           code: "STALE_OR_RETIRED_GENERATION",
           notListed: true,
           higherRemoteGeneration: false,
           reason: `Identity ${uuaid} is not listed (expired, empty Square, or withdrawn) on Square ${base}. Run 'pillar-os square relist' if expired.`,
         };
       }
-      return { ok: true, remote: null };
+      return { ok: true, remote: null, remoteChecked: true, notListed: true };
     }
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
@@ -881,27 +940,29 @@ export async function checkRemoteGeneration({
     const listing = payload?.listing ?? payload;
     const v = verifySquareListing(listing, { expectedUuaid: uuaid });
     if (!v.ok) {
-      return { ok: false, code: "GENERATION_RECORD_INVALID", reason: v.reason };
+      return { ok: false, remoteChecked: true, code: "GENERATION_RECORD_INVALID", reason: v.reason };
     }
     if (Number.isInteger(localLastIssuedAt) && listing.issuedAt > localLastIssuedAt) {
       return {
         ok: false,
+        remoteChecked: true,
         code: "STALE_OR_RETIRED_GENERATION",
         notListed: false,
         higherRemoteGeneration: true,
         reason: `Local vault listing (${localLastIssuedAt}) is older than Square high-water (${listing.issuedAt}) at gen ${localGeneration}`,
       };
     }
-    return { ok: true, remote: listing };
+    return { ok: true, remote: listing, remoteChecked: true };
   } catch (err) {
     if (requireSource || expectListed) {
       return {
         ok: false,
+        remoteChecked: false,
         code: "GENERATION_SOURCE_UNREACHABLE",
         reason: `Could not verify generation freshness against ${squareUrl}: ${err?.message ?? err}`,
       };
     }
-    return { ok: true, remote: null };
+    return { ok: true, remote: null, remoteChecked: false, skippedReason: String(err?.message ?? err) };
   }
 }
 

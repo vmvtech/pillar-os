@@ -5,9 +5,9 @@
   "trustedReleaseKeys": [
     "7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296"
   ],
-  "issuedAt": "2026-12-27T23:09:05.345Z",
-  "expiresAt": "2027-03-27T23:09:05.345Z",
+  "issuedAt": "2026-12-28T11:18:43.922Z",
+  "expiresAt": "2027-03-28T11:18:43.922Z",
   "signerPublicKey": "7a9e1a087c643e803ec77660d271089e892f4e8bd73a511b6a08ed0a0e77a296",
   "signerKeyId": "cc60459fc9bd408b",
-  "signature": "a671dffee5bbb80b18212eca05fd9aa861588a6e8eb7af5c3534964fbe1c72a43acb3e7eb11054331a5049546667edd787601156021c032e3eb19d049eb54007"
+  "signature": "16bfc18c3f35634ae6b0892b6dd182b702cd7c1118b24b087b4c24fdc9304f5e9fceee7ed15f3981d11a0c0b3e5d8eeb42caa0b39ead179c13928b21f9c7000b"
 }

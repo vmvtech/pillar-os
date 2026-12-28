@@ -27,17 +27,22 @@ import {
   existsSync,
   fstatSync,
   fsyncSync,
+  linkSync,
+  lstatSync,
   mkdirSync,
   openSync,
   readdirSync,
   readFileSync,
   renameSync,
+  rmdirSync,
   rmSync,
   statSync,
+  unlinkSync,
   writeFileSync,
   writeSync,
 } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
+import { Keychain } from "@uuaid/pillar";
 import { jcs } from "./crypto.mjs";
 
 export const HOME_VAULT_DOMAIN = "pillar-os/home-vault/1";
@@ -388,9 +393,29 @@ function trackMount(dir) {
   }
 }
 
+const vaultActiveSeeds = new WeakMap();
+
+export function sweepDeadVaultMounts(stateDir) {
+  const parent = resolve(stateDir);
+  if (!existsSync(parent)) return 0;
+  let removed = 0;
+  for (const name of readdirSync(parent)) {
+    const m = /^(?:active-[^/]+|.+\.mount)\.p(\d+)$/.exec(name);
+    if (!m) continue;
+    if (isPidDead(Number(m[1]))) {
+      try {
+        rmSync(join(parent, name), { recursive: true, force: true });
+        removed += 1;
+      } catch {}
+    }
+  }
+  return removed;
+}
+
 function sweepDeadMounts(base) {
   const parent = dirname(base);
   if (!existsSync(parent)) return;
+  sweepDeadVaultMounts(parent);
   const prefix = `${basename(base)}.p`;
   for (const name of readdirSync(parent)) {
     if (!name.startsWith(prefix)) continue;
@@ -438,11 +463,11 @@ export class EncryptedHomeVault {
     return { uuaid: envelope.uuaid ?? null, generation: envelope.generation ?? 0 };
   }
 
-  open(passphrase) {
-    this.assertNotTombstoned();
+  open(passphrase, { allowRevoked = false } = {}) {
     rmSync(this.mountBase, { recursive: true, force: true });
     sweepDeadMounts(this.mountBase);
     rmSync(this.mountDir, { recursive: true, force: true });
+    this.assertNotTombstoned();
     trackMount(this.mountDir);
     mkdirSync(this.mountDir, { recursive: true, mode: 0o700 });
     chmodSync(this.mountDir, 0o700);
@@ -450,6 +475,7 @@ export class EncryptedHomeVault {
     if (!this.exists()) {
       this.generation = 0;
       this.savedGeneration = 0;
+      vaultActiveSeeds.delete(this);
       return { initialized: false, generation: 0, uuaid: null, mountDir: this.mountDir };
     }
 
@@ -481,7 +507,21 @@ export class EncryptedHomeVault {
           "VAULT_WITHOUT_KEY: this home has no keychain; refusing to use it or to mint a replacement identity",
         );
       }
+      if (!allowRevoked && "pillar/revoked.json" in (parsed.files ?? {})) {
+        this.closeAndWipeMount();
+        throw new Error(
+          "HOME_REVOKED: This Pillar-OS home carries an internal revocation marker and refuses further boots or signing.",
+        );
+      }
       materializeDirectoryTree(this.mountDir, parsed.files ?? {});
+      const kcFile = join(this.mountDir, "pillar", "keychain.json");
+      vaultActiveSeeds.set(this, () => {
+        const loaded = new Keychain(kcFile).load({ passphrase });
+        const privDer = loaded.privateKey.export({ type: "pkcs8", format: "der" });
+        const seedHex = Buffer.from(privDer.subarray(privDer.length - 32)).toString("hex");
+        privDer.fill(0);
+        return seedHex;
+      });
       this.generation = envelope.generation;
       this.savedGeneration = envelope.generation;
       this.uuaid = envelope.uuaid ?? parsed.uuaid ?? null;
@@ -583,28 +623,47 @@ export class EncryptedHomeVault {
     }
     const { forbiddenSeedHexes = [], forbiddenSecretStrings = [] } = opts;
     this.assertNotTombstoned();
+    const trackedGetter = vaultActiveSeeds.get(this);
+    const trackedSeed = typeof trackedGetter === "function" ? trackedGetter() : trackedGetter;
+    const effectiveSeedHexes = [
+      ...forbiddenSeedHexes,
+      ...(typeof trackedSeed === "string" && /^[0-9a-f]{64}$/i.test(trackedSeed) ? [trackedSeed] : []),
+    ].filter((s) => typeof s === "string" && /^[0-9a-f]{64}$/i.test(s));
+    if (existsSync(join(this.mountDir, "pillar", "keychain.json")) && effectiveSeedHexes.length === 0) {
+      throw new Error(
+        "RESCUE_AGENT_SEED_REQUIRED: exportStateOnlySnapshotBuffer requires the active agent seedHex in forbiddenSeedHexes to scan all files",
+      );
+    }
     const autoSecrets = [...forbiddenSecretStrings];
-    try {
-      const provPath = join(this.mountDir, "brain", "providers.secrets.json");
-      if (existsSync(provPath)) {
-        const provDoc = JSON.parse(readFileSync(provPath, "utf8"));
-        for (const p of provDoc?.profiles ?? []) {
-          for (const f of ["apiKey", "accessToken", "refreshToken"]) {
-            if (typeof p?.[f] === "string" && p[f].length >= 8) autoSecrets.push(p[f]);
-          }
+    const provPath = join(this.mountDir, "brain", "providers.secrets.json");
+    if (existsSync(provPath)) {
+      let provDoc;
+      try {
+        provDoc = JSON.parse(readFileSync(provPath, "utf8"));
+      } catch (err) {
+        throw new Error(`RESCUE_CORRUPT_SECRET_STORE: Cannot parse brain/providers.secrets.json during rescue scan (${err?.message ?? err})`);
+      }
+      for (const p of provDoc?.profiles ?? []) {
+        for (const f of ["apiKey", "accessToken", "refreshToken"]) {
+          if (typeof p?.[f] === "string" && p[f].length >= 8) autoSecrets.push(p[f]);
         }
       }
-      const pendPath = join(this.mountDir, "brain", "oauth-pending.json");
-      if (existsSync(pendPath)) {
-        const pendDoc = JSON.parse(readFileSync(pendPath, "utf8"));
-        for (const f of ["codeVerifier", "deviceCode"]) {
-          if (typeof pendDoc?.[f] === "string" && pendDoc[f].length >= 8) autoSecrets.push(pendDoc[f]);
-        }
+    }
+    const pendPath = join(this.mountDir, "brain", "oauth-pending.json");
+    if (existsSync(pendPath)) {
+      let pendDoc;
+      try {
+        pendDoc = JSON.parse(readFileSync(pendPath, "utf8"));
+      } catch (err) {
+        throw new Error(`RESCUE_CORRUPT_SECRET_STORE: Cannot parse brain/oauth-pending.json during rescue scan (${err?.message ?? err})`);
       }
-    } catch {}
+      for (const f of ["codeVerifier", "deviceCode"]) {
+        if (typeof pendDoc?.[f] === "string" && pendDoc[f].length >= 8) autoSecrets.push(pendDoc[f]);
+      }
+    }
     const files = serializeDirectoryTree(this.mountDir, {
       excludeSecrets: true,
-      forbiddenSeedHexes,
+      forbiddenSeedHexes: effectiveSeedHexes,
       forbiddenSecretStrings: autoSecrets,
     });
     if ("pillar/keychain.json" in files) {
@@ -635,9 +694,187 @@ export class EncryptedHomeVault {
   }
 
   closeAndWipeMount() {
+    vaultActiveSeeds.delete(this);
     liveMounts.delete(this.mountDir);
     if (existsSync(this.mountDir)) {
       rmSync(this.mountDir, { recursive: true, force: true });
+    }
+  }
+}
+
+const HARDLINK_UNSUPPORTED_CODES = new Set([
+  "ENOTSUP",
+  "EOPNOTSUPP",
+  "ENOSYS",
+  "EXDEV",
+  "EPERM",
+  "EACCES",
+]);
+
+function isProcessAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err?.code === "EPERM";
+  }
+}
+
+export function isOAuthLockStale(lockPath, staleMs, emptyStaleMs = 500) {
+  let lst;
+  try {
+    lst = lstatSync(lockPath);
+  } catch (err) {
+    if (err?.code === "ENOENT") return false;
+    return true;
+  }
+  if (lst.isSymbolicLink() || !lst.isFile()) return true;
+  const now = Date.now();
+  const fileAgeMs = now - Number(lst.mtimeMs ?? 0);
+  try {
+    const raw = readFileSync(lockPath, "utf8");
+    if (!raw.trim()) {
+      return fileAgeMs > Math.min(staleMs, emptyStaleMs);
+    }
+    const meta = JSON.parse(raw);
+    const acquiredAt = Number(meta?.acquiredAt);
+    const ageMs = Number.isFinite(acquiredAt) && acquiredAt > 0 ? now - acquiredAt : fileAgeMs;
+    return ageMs > staleMs || !isProcessAlive(Number(meta?.pid));
+  } catch {
+    return lst.size === 0 ? fileAgeMs > Math.min(staleMs, emptyStaleMs) : fileAgeMs > staleMs;
+  }
+}
+
+export async function withStateOAuthFileLock(
+  absState,
+  fn,
+  {
+    timeoutMs = Number(process.env.PILLAR_OAUTH_LOCK_WAIT_MS) > 0
+      ? Number(process.env.PILLAR_OAUTH_LOCK_WAIT_MS)
+      : 6_000,
+    staleMs = 30_000,
+    emptyStaleMs = 500,
+    linkFn = linkSync,
+  } = {},
+) {
+  const lockPath = join(absState, ".oauth-refresh.lock");
+  const reclaimDir = join(absState, ".oauth-refresh.reclaim");
+  const nonce = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const tmpPath = join(absState, `.oauth-refresh.tmp.${nonce}`);
+  const deadline = Date.now() + timeoutMs;
+  let acquired = false;
+  let useWxFallback = false;
+
+  const writeLockRecord = (fdToWrite) => {
+    writeFileSync(fdToWrite, `${JSON.stringify({ pid: process.pid, nonce, acquiredAt: Date.now() })}\n`);
+    fsyncSync(fdToWrite);
+  };
+
+  const fd = openSync(tmpPath, "wx", 0o600);
+  try {
+    writeLockRecord(fd);
+  } finally {
+    closeSync(fd);
+  }
+
+  const tryAcquireOnce = () => {
+    if (!useWxFallback) {
+      try {
+        linkFn(tmpPath, lockPath);
+        return true;
+      } catch (err) {
+        if (err?.code === "EEXIST") return false;
+        if (HARDLINK_UNSUPPORTED_CODES.has(err?.code)) {
+          useWxFallback = true;
+          try {
+            unlinkSync(tmpPath);
+          } catch {}
+        } else {
+          throw err;
+        }
+      }
+    }
+    try {
+      const lfd = openSync(lockPath, "wx", 0o600);
+      try {
+        writeLockRecord(lfd);
+      } catch (writeErr) {
+        try {
+          closeSync(lfd);
+        } catch {}
+        try {
+          unlinkSync(lockPath);
+        } catch {}
+        throw writeErr;
+      }
+      closeSync(lfd);
+      return true;
+    } catch (wxErr) {
+      if (wxErr?.code === "EEXIST") return false;
+      throw wxErr;
+    }
+  };
+
+  try {
+    while (Date.now() < deadline) {
+      if (tryAcquireOnce()) {
+        acquired = true;
+        break;
+      }
+      if (isOAuthLockStale(lockPath, staleMs, emptyStaleMs)) {
+        let haveReclaim = false;
+        try {
+          mkdirSync(reclaimDir, { mode: 0o700 });
+          haveReclaim = true;
+        } catch (reclaimErr) {
+          if (reclaimErr?.code === "EEXIST") {
+            try {
+              const rst = lstatSync(reclaimDir);
+              if (Date.now() - Number(rst.mtimeMs ?? 0) > 5_000) {
+                rmdirSync(reclaimDir);
+              }
+            } catch {}
+          }
+        }
+        if (haveReclaim) {
+          try {
+            if (isOAuthLockStale(lockPath, staleMs, emptyStaleMs)) {
+              rmSync(lockPath, { force: true });
+              if (tryAcquireOnce()) {
+                acquired = true;
+                break;
+              }
+            }
+          } finally {
+            try {
+              rmdirSync(reclaimDir);
+            } catch {}
+          }
+        }
+      }
+      await new Promise((r) => setTimeout(r, 25));
+    }
+  } finally {
+    try {
+      unlinkSync(tmpPath);
+    } catch {}
+  }
+
+  if (!acquired) {
+    throw new Error("BRAIN_OAUTH_LOCK_TIMEOUT: Timed out waiting for cross-process OAuth refresh lock");
+  }
+
+  try {
+    return await fn();
+  } finally {
+    try {
+      const cur = JSON.parse(readFileSync(lockPath, "utf8"));
+      if (cur?.nonce === nonce) {
+        unlinkSync(lockPath);
+      }
+    } catch {
+      // Lock already cleaned up.
     }
   }
 }

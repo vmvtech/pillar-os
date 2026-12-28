@@ -51,6 +51,8 @@ import {
   DEFAULT_BLE_MAX_LINKS,
   DEFAULT_RTC_MTU,
   encodeSignal,
+  ISSUED_AT_MAX_AGE_SEC,
+  ISSUED_AT_MAX_FUTURE_SEC,
   MESH_MEMORY_CONTRACT,
   MESH_PROTOCOL_VERSION,
   MeshRouter,
@@ -61,6 +63,7 @@ import {
   RtcConnector,
   RtcSignalGuard,
   sdpFromSignal,
+  SeenSet,
   signalFromSdp,
 } from "./vendor/mesh/index.js";
 
@@ -451,8 +454,8 @@ export function createPillarMeshNode({
   permittedOrigins = null,
   createPeerConnectionImpl = createLanPeerConnection,
   env = realEnv(),
-  fetchImpl = globalThis.fetch,
-  WebSocketImpl = globalThis.WebSocket,
+  fetchImpl = null,
+  WebSocketImpl = null,
   allowLoopbackInTests = false,
 } = {}) {
   if (!identity?.uuaid || !identity?.publicKeyHex || !identity?.seedHex) {
@@ -477,6 +480,9 @@ export function createPillarMeshNode({
   const attachedWifiLinks = new Map();
   const pendingOfflineOffers = new Map();
   const openPcs = new Set();
+  let airgapBleOnly = false;
+  const OFFLINE_OFFER_TTL_MS = 5 * 60_000;
+  const ENVELOPE_SEEN_TTL_MS = (ISSUED_AT_MAX_AGE_SEC + ISSUED_AT_MAX_FUTURE_SEC) * 1000;
   const newPeerConnection = () => {
     const pc = createPeerConnectionImpl();
     openPcs.add(pc);
@@ -484,9 +490,26 @@ export function createPillarMeshNode({
   };
   const allowedRtcPeers = new Set(Array.isArray(authorizedRtcPeers) ? authorizedRtcPeers : []);
   const receivedMessages = [];
-  const receivedIds = new Set();
+  const seenEnvelopeIds = new SeenSet({
+    capacity: 4096,
+    ttlMs: ENVELOPE_SEEN_TTL_MS,
+    now: () => env.now(),
+  });
+  const inFlightEnvelopeIds = new Set();
   const messageListeners = new Set();
   const MAX_RECEIVED_BUFFER = 512;
+
+  function pruneExpiredOfflineOffers() {
+    const nowMs = env.now();
+    for (const [sid, entry] of pendingOfflineOffers) {
+      if (nowMs - entry.createdAt > OFFLINE_OFFER_TTL_MS) {
+        pendingOfflineOffers.delete(sid);
+        try {
+          entry.pc.close();
+        } catch {}
+      }
+    }
+  }
 
   function ensureStarted() {
     if (!running || !transport) {
@@ -494,10 +517,24 @@ export function createPillarMeshNode({
     }
   }
 
+  function isEnvelopeCreatedAtFresh(createdAt) {
+    if (createdAt === undefined || createdAt === null || createdAt === "") return true;
+    const ts = typeof createdAt === "number" ? createdAt : Date.parse(String(createdAt));
+    if (!Number.isFinite(ts)) return false;
+    const nowMs = env.now();
+    if (nowMs - ts > ISSUED_AT_MAX_AGE_SEC * 1000) return false;
+    if (ts - nowMs > ISSUED_AT_MAX_FUTURE_SEC * 1000) return false;
+    return true;
+  }
+
   async function onInboundMeshEnvelope(envelope, ctx) {
-    if (receivedIds.has(envelope.id)) return;
+    const envId = typeof envelope?.id === "string" ? envelope.id : "";
+    if (!envId || seenEnvelopeIds.has(envId) || inFlightEnvelopeIds.has(envId)) return;
+    if (!isEnvelopeCreatedAtFresh(envelope.createdAt)) return;
+    inFlightEnvelopeIds.add(envId);
     try {
       const opened = await decryptDetailed(privateRef, envelope);
+      seenEnvelopeIds.add(envId);
       // Automatically route `_rtc` LAN signaling envelopes if authorized!
       if (
         opened.payload &&
@@ -508,7 +545,6 @@ export function createPillarMeshNode({
         await rtcConnector.handle(opened.payload, { from: envelope.sender });
         return;
       }
-      receivedIds.add(envelope.id);
       const sanitized = sanitizeInboundAgentMessage(envelope, opened.payload, {
         carrier: `mesh:${ctx.via}`,
         seq: null,
@@ -516,8 +552,7 @@ export function createPillarMeshNode({
       sanitized.meshFrameKey = ctx.key;
       receivedMessages.push(sanitized);
       if (receivedMessages.length > MAX_RECEIVED_BUFFER) {
-        const evicted = receivedMessages.shift();
-        if (evicted?.id) receivedIds.delete(evicted.id);
+        receivedMessages.shift();
       }
       for (const cb of Array.from(messageListeners)) {
         try {
@@ -525,7 +560,9 @@ export function createPillarMeshNode({
         } catch {}
       }
     } catch {
-      // Malformed inner ciphertext dropped cleanly.
+      // Malformed inner ciphertext dropped cleanly; inFlightEnvelopeIds releases without poisoning seenEnvelopeIds.
+    } finally {
+      inFlightEnvelopeIds.delete(envId);
     }
   }
 
@@ -588,9 +625,9 @@ export function createPillarMeshNode({
   async function stop() {
     running = false;
     bleState = "off";
-    for (const [, pc] of pendingOfflineOffers) {
+    for (const [, entry] of pendingOfflineOffers) {
       try {
-        pc.close();
+        (entry?.pc ?? entry).close();
       } catch {}
     }
     pendingOfflineOffers.clear();
@@ -645,6 +682,9 @@ export function createPillarMeshNode({
   /** Attach any custom `MeshLink` (e.g., Node UDP Wi-Fi multicast link, memory simulation link, custom BLE bridge). */
   function attachCustomLink(link) {
     ensureStarted();
+    if (airgapBleOnly && !String(link?.kind ?? "").startsWith("ble")) {
+      throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: Cannot attach non-Bluetooth link during BLE-only airgap drill");
+    }
     transport.router.attach(link);
     attachedWifiLinks.set(link.id, link);
     link.onClose(() => {
@@ -655,8 +695,14 @@ export function createPillarMeshNode({
 
   /** Connect to a local Wi-Fi Mesh Hub over HTTP (`/pillar-mesh/1`, CSP `'self'` safe) or WebSocket (`ws://`/`wss://`). */
   async function connectWifiHub(hubOriginOrWsUrl = null, opts = {}) {
+    if (airgapBleOnly) {
+      throw new Error("FIRST_CONTACT_AIRGAP_VIOLATION: Cannot open Wi-Fi hub link during BLE-only airgap drill");
+    }
     if (!running) await start({ bluetooth: false });
     const myTransport = transport;
+    const effectiveFetch =
+      fetchImpl ?? (typeof globalThis.fetch === "function" ? (...a) => globalThis.fetch(...a) : undefined);
+    const effectiveWS = WebSocketImpl ?? globalThis.WebSocket;
     const target =
       hubOriginOrWsUrl ??
       (typeof globalThis.location?.origin === "string" ? globalThis.location.origin : "http://127.0.0.1:8788");
@@ -665,14 +711,14 @@ export function createPillarMeshNode({
         ? await createWebSocketMeshLink({
             ...opts,
             wsUrl: target,
-            WebSocketImpl,
+            WebSocketImpl: effectiveWS,
             permittedOrigins,
             allowLoopbackInTests,
           })
         : await createHttpRelayMeshLink({
             ...opts,
             hubOrigin: target,
-            fetchImpl,
+            fetchImpl: effectiveFetch,
             permittedOrigins,
             allowLoopbackInTests,
           });
@@ -738,7 +784,8 @@ export function createPillarMeshNode({
           pc.close();
         } catch {}
       });
-      pendingOfflineOffers.set(sessionId, pc);
+      pruneExpiredOfflineOffers();
+      pendingOfflineOffers.set(sessionId, { pc, createdAt: env.now() });
       return { ok: true, sessionId, offerCode };
     } catch (err) {
       try {
@@ -799,7 +846,9 @@ export function createPillarMeshNode({
    */
   async function completeOfflineWifiAnswer(sessionId, answerCode) {
     ensureStarted();
-    const pc = pendingOfflineOffers.get(sessionId);
+    pruneExpiredOfflineOffers();
+    const entry = pendingOfflineOffers.get(sessionId);
+    const pc = entry?.pc ?? null;
     if (!pc) throw new Error(`MESH_WIFI_SESSION_NOT_FOUND: Unknown or expired offline Wi-Fi offer session '${sessionId}'`);
     const parsedAnswer = decodeSignal(String(answerCode).trim());
     if (parsedAnswer.role !== "answer") throw new Error("MESH_WIFI_ANSWER_EXPECTED: Provided signal is not an answer");
@@ -908,6 +957,10 @@ export function createPillarMeshNode({
     };
   }
 
+  function setAirgapBleOnly(enabled) {
+    airgapBleOnly = Boolean(enabled);
+  }
+
   return Object.freeze({
     get router() {
       return transport ? transport.router : null;
@@ -918,6 +971,7 @@ export function createPillarMeshNode({
     start,
     stop,
     status,
+    setAirgapBleOnly,
     connectWebBluetoothPeer,
     connectWifiHub,
     connectWifiRtcPeer,
